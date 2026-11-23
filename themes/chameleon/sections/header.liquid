@@ -2,6 +2,16 @@
 {{ 'ui.search.css' | asset_url | stylesheet_tag }}
 {{ 'ui.drawer.js' | asset_url | script_tag_deferred }}
 
+{%- liquid
+  assign account_url = routes.account_url | default: '/account'
+
+  if customer
+    assign account_label = 'account.title' | t
+  else
+    assign account_label = 'account.login.title' | t
+  endif
+-%}
+
 <header
   layout="header"
   {% if section.settings.header_sticky %}
@@ -55,6 +65,13 @@
         {% render 'ui-language-selector', context: 'header', label_style: section.settings.language_selector_label %}
       </li>
     {%- endif -%}
+    {% if section.settings.show_account %}
+      <li data-account>
+        <a class="action" href="{{ account_url }}" aria-label="{{ account_label }}">
+          {% render 'ui-icon', name: 'person' %}
+        </a>
+      </li>
+    {% endif %}
     <li>
       {% render 'ui-search' %}
     </li>
@@ -62,7 +79,7 @@
       {% render 'ui-cart-drawer' %}
     </li>
     <li>
-      {% render 'ui-menu-drawer' %}
+      {% render 'ui-menu-drawer', show_account: section.settings.show_account %}
     </li>
   </ul>
 </header>
@@ -157,6 +174,12 @@
         }
       ],
       "default": "name"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_account",
+      "label": "t:sections.header.show_account",
+      "default": true
     }
   ]
 }
