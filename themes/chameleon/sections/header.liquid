@@ -65,11 +65,13 @@
         {% render 'ui-language-selector', context: 'header', label_style: section.settings.language_selector_label %}
       </li>
     {%- endif -%}
-    <li data-account>
-      <a class="action" href="{{ account_url }}" aria-label="{{ account_label }}">
-        {% render 'ui-icon', name: 'person' %}
-      </a>
-    </li>
+    {% if store.customer_accounts_enabled %}
+      <li data-account>
+        <a class="action" href="{{ account_url }}" aria-label="{{ account_label }}">
+          {% render 'ui-icon', name: 'person' %}
+        </a>
+      </li>
+    {% endif %}
     <li>
       {% render 'ui-search' %}
     </li>
