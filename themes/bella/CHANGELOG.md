@@ -1,5 +1,15 @@
 # bella
 
+## 1.5.0
+
+### Minor Changes
+
+- 63d5c50: Bella > add a comparison slider section where sellers upload before and after images and visitors drag a handle to compare them, horizontally or vertically, with an optional product link below the images
+
+### Patch Changes
+
+- 86a345c: Kinder, Bella > show the coupon discount above the estimated total on the cart page
+
 ## 1.4.2
 
 ### Patch Changes
