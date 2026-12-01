@@ -8,8 +8,9 @@
     width: 100%;
     max-width: 440px;
 
-    &[data-view="login"] [data-auth-view="recover"],
-    &[data-view="recover"] [data-auth-view="login"] {
+    /* Recover card shows on /account/recover or when it carries feedback */
+    &:is([data-view="recover"], :has([data-auth-view="recover"] :is([data-form-has-errors], [role="status"]))) [data-auth-view="login"],
+    &:not([data-view="recover"], :has([data-auth-view="recover"] :is([data-form-has-errors], [role="status"]))) [data-auth-view="recover"] {
       display: none;
     }
   }
