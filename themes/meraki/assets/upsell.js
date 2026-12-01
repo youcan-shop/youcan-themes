@@ -39,6 +39,6 @@ async function submitAnswer(upsellParams) {
 
     window.location.reload();
   } catch (error) {
-    window.location.href = `${window.Dotshop.routes.root}checkout/thankyou`;
+    window.location.href = `${routes.root}checkout/thankyou`;
   }
 }
