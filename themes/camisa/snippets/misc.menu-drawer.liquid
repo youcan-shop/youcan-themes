@@ -20,7 +20,7 @@
   <div ui-slot="sheet-header">
     <div class="logo">
       {% if settings.logo_desktop.src or settings.logo_mobile.src %}
-        <a href="/">
+        <a href="{{ routes.root_url }}">
           <picture>
             {% if settings.logo_mobile.src %}
               <source srcset="{{ settings.logo_mobile.src }}" media="(max-width: 768px)">
@@ -41,7 +41,7 @@
           </picture>
         </a>
       {% else %}
-        <a class="name" ui-slot="link-button" href="/">
+        <a class="name" ui-slot="link-button" href="{{ routes.root_url }}">
           {{ store.name }}
         </a>
       {% endif %}
@@ -57,7 +57,7 @@
       {% render 'misc.icon', name: 'hgi-cancel-01' %}
     </button>
   </div>
-  <form action="/search">
+  <form action="{{ routes.search_url }}">
     <fieldset role="group">
       {% render 'misc.icon', name: 'hgi-search-01' %}
       <input name="q" type="text" placeholder="{{ 'search.placeholder' | t }}">
