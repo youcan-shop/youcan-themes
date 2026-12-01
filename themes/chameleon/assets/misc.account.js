@@ -72,7 +72,6 @@ if (!window.uiAccountFormsReady) {
     if (trigger && !window.confirm(trigger.dataset.confirmMessage)) event.preventDefault();
   });
 
-  // Block the submit while the typed phone number is invalid
   document.addEventListener("submit", (event) => {
     const phone = event.target.querySelector?.("ui-phone-validation");
     if (!phone?.phoneNumber) return;

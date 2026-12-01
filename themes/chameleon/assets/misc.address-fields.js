@@ -38,7 +38,6 @@ if (!customElements.get("ui-address-fields")) {
         if (loadId === this.loadId) this.fill(this.region, states.map(({ name }) => [name, name]), selected);
       } catch (error) {
         delete window.storeRegions[key];
-        // Keep the saved region on first load, drop the previous country's regions otherwise
         if (loadId === this.loadId && !selected) this.region.replaceChildren();
         console.warn("Regions could not be loaded.", error);
       } finally {
