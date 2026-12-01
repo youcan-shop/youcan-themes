@@ -93,6 +93,9 @@
             </div>
           {%- when 'search_and_cart' %}
             <div class="corner">
+              {%- if section.settings.show_language_selector -%}
+                {% render 'language-selector', label_style: section.settings.language_selector_label %}
+              {%- endif -%}
               <button
                 class="search"
                 onclick="openSearch()"
@@ -134,7 +137,7 @@
       {%- endfor -%}
     </nav>
   </header>
-  <section class="navigation-drawer navbar-drawer block md:hidden">
+  <section class="navigation-drawer navbar-drawer flex flex-col md:hidden">
     <div class="close-drawer-btn">
       <ion-icon name="close-outline" class="close-svg"></ion-icon>
     </div>
@@ -173,6 +176,9 @@
         {% render 'menu-drawer-link', item: item %}
       {% endfor %}
     </div>
+    {%- if section.settings.show_language_selector -%}
+      {% render 'language-selector', variant: 'drawer' %}
+    {%- endif -%}
   </section>
 {% endif %}
 
@@ -342,6 +348,36 @@
       "id": "navbar_always_on_top",
       "label": "Navbar always on top",
       "default": false
+    },
+    {
+      "type": "header",
+      "content": "Localization"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_language_selector",
+      "label": "Language selector",
+      "default": true
+    },
+    {
+      "type": "paragraph",
+      "content": "[Manage languages](https:\/\/seller-area.youcan.shop\/admin\/settings\/languages)"
+    },
+    {
+      "type": "select",
+      "id": "language_selector_label",
+      "label": "Language selector label",
+      "options": [
+        {
+          "value": "code",
+          "label": "Code (EN)"
+        },
+        {
+          "value": "name",
+          "label": "Name (English)"
+        }
+      ],
+      "default": "name"
     }
   ]
 }

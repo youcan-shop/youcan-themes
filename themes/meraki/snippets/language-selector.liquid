@@ -1,0 +1,56 @@
+{% comment %}
+  Renders language selector
+
+  Accepts:
+  - variant: {String} 'dropdown' (header, default) or 'drawer'
+  - label_style: {String} 'name' (English, default) or 'code' (EN)
+
+  Usage:
+  {% render 'language-selector', variant: 'drawer' %}
+{% endcomment %}
+
+{%- liquid
+  assign variant = variant | default: 'dropdown'
+  assign current_code = localization.language.iso_code
+  assign current_name = localization.language.endonym_name | capitalize
+-%}
+
+{%- if localization.available_languages.size > 1 -%}
+  <div class="language-selector language-selector--{{ variant }}">
+    {%- form 'localization' -%}
+      <details class="language-selector__details">
+        <summary
+          class="language-selector__trigger"
+          aria-label="{{ 'navbar.language' | t }}: {{ current_name }}"
+        >
+          <span class="language-selector__label">
+            {%- if variant == 'dropdown' and label_style == 'code' -%}
+              {{ current_code | upcase }}
+            {%- else -%}
+              {{ current_name }}
+            {%- endif -%}
+          </span>
+          <ion-icon name="chevron-down-outline" class="language-selector__caret" aria-hidden="true"></ion-icon>
+        </summary>
+        <ul class="language-selector__list">
+          {%- for language in localization.available_languages -%}
+            <li>
+              <button
+                type="submit"
+                name="language_code"
+                value="{{ language.iso_code }}"
+                lang="{{ language.iso_code }}"
+                class="language-selector__option"
+                {% if language.iso_code == current_code %}
+                  aria-current="true"
+                {% endif %}
+              >
+                {{ language.endonym_name | capitalize }}
+              </button>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </details>
+    {%- endform -%}
+  </div>
+{%- endif -%}
