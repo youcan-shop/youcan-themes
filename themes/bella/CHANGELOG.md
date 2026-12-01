@@ -1,5 +1,11 @@
 # bella
 
+## 1.6.0
+
+### Minor Changes
+
+- 2cf2a2a: Add language selector
+
 ## 1.5.2
 
 ### Patch Changes

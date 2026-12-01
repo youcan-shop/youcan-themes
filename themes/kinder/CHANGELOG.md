@@ -1,5 +1,11 @@
 # kinder
 
+## 1.3.0
+
+### Minor Changes
+
+- 2cf2a2a: Add language selector
+
 ## 1.2.5
 
 ### Patch Changes
