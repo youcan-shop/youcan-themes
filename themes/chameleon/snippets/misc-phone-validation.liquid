@@ -3,13 +3,9 @@
 {{ 'https://unpkg.com/libphonenumber-js@1.12.27/bundle/libphonenumber-min.js' | script_tag_deferred }}
 {{ 'misc.phone-validation.js' | asset_url | script_tag_deferred }}
 
-
 {% assign phone_name = name | default: field.name %}
 {% assign phone_label = label | default: field.display_name %}
-{% assign phone_type = type | default: field.type %}
-{% if standalone %}
-  {% assign phone_type = type | default: 'tel' %}
-{% endif %}
+{% assign phone_type = type | default: field.type | default: 'tel' %}
 {% assign phone_placeholder = placeholder | default: field.placeholder %}
 {% assign phone_required = required | default: field.required %}
 

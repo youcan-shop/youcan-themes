@@ -23,6 +23,7 @@
         {% endif %}
       </div>
       {% form 'customer_login' %}
+        <input type="hidden" name="return_to" value="{{ routes.account_url | default: '/account' }}#orders">
         {% render 'misc-form-errors', form: form %}
         <div class="fields">
           <div class="field">
@@ -40,7 +41,7 @@
           <div class="field">
             <div class="field-row">
               <label for="login-password">{{ 'account.password' | t }}</label>
-              <a href="{{ recover_url }}" class="link" data-auth-switch="recover">
+              <a href="{{ recover_url }}" class="link">
                 {{- 'account.login.forgot' | t -}}
               </a>
             </div>
@@ -99,7 +100,7 @@
         {% endif %}
       {% endform %}
       <p class="card-foot">
-        <a href="{{ login_url }}" class="link" data-auth-switch="login">{{ 'account.recover.back' | t }}</a>
+        <a href="{{ login_url }}" class="link">{{ 'account.recover.back' | t }}</a>
       </p>
     </div>
   </ui-account-view>
