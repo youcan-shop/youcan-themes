@@ -337,7 +337,7 @@ class CartDrawerItems extends BaseCartItem {
         return;
       }
 
-      payload.skipCart ? (window.location.href = routes.cart_url) : this.cart.showPopover();
+      payload.skipCart ? (window.location.href = Theme.routes.cart_url) : this.cart.showPopover();
     }
 
     this.updateCartSubTotal(sub_total);

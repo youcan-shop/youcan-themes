@@ -39,6 +39,6 @@ async function submitAnswer(upsellParams) {
 
     window.location.reload();
   } catch (error) {
-    window.location.href = `${routes.root}checkout/thankyou`;
+    window.location.href = `${Theme.routes.root}checkout/thankyou`;
   }
 }
