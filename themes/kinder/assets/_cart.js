@@ -152,7 +152,7 @@ class BaseCartItem extends HTMLElement {
 
   updateItemTitle(titleElement, product) {
     titleElement.textContent = product.name;
-    titleElement.href = product.url ?? `/products/${product.slug}`;
+    titleElement.href = product.url ?? `${window.Dotshop.routes.root}products/${product.slug}`;
   }
 
   updateItemVariant(variantElement, variations) {
@@ -226,7 +226,7 @@ class CartDrawerItems extends BaseCartItem {
     const { sub_total } = payload.cartData;
 
     if (payload.source === "product-form") {
-      payload.skipCart ? (window.location.href = "/cart") : this.cart.showPopover();
+      payload.skipCart ? (window.location.href = `${window.Dotshop.routes.root}cart`) : this.cart.showPopover();
     }
 
     this.updateCartSubTotal(sub_total);

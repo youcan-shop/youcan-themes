@@ -312,14 +312,14 @@ class CartDrawerItems extends BaseCartItem {
     const { sub_total } = payload.cartData;
 
     if (payload.source === "product-form") {
-      payload.skipCart ? (window.location.href = "/cart") : this.cart.toggle();
+      payload.skipCart ? (window.location.href = `${window.Dotshop.routes.root}cart`) : this.cart.toggle();
     }
 
     if (payload.source === "quick-view") {
       const quickViewModal = document.querySelector("yc-product yc-modal:has(yc-modal-content[data-visible])");
 
       quickViewModal.close();
-      payload.skipCart ? (window.location.href = "/cart") : this.cart.toggle();
+      payload.skipCart ? (window.location.href = `${window.Dotshop.routes.root}cart`) : this.cart.toggle();
     }
 
     this.updateCartSubTotal(sub_total);
