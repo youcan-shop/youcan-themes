@@ -1,5 +1,11 @@
 # bella
 
+## 1.5.2
+
+### Patch Changes
+
+- 8c42bcb: Bella, Camisa, Kinder > build breadcrumb and empty state links from `routes` and object URLs
+
 ## 1.5.1
 
 ### Patch Changes
