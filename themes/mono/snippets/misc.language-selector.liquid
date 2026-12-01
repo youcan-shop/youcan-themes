@@ -1,0 +1,43 @@
+{% comment %}
+  Renders language selector
+
+  Usage:
+  {% render 'misc.language-selector' %}
+{% endcomment %}
+
+{%- if localization.available_languages.size > 1 -%}
+  {%- assign current_code = localization.language.iso_code -%}
+  <div class="group language-selector">
+    <div class="head">
+      <h4 class="title">{{ 'general.language' | t }}</h4>
+    </div>
+    {%- form 'localization' -%}
+      {%- for language in localization.available_languages -%}
+        <button
+          type="submit"
+          class="opt"
+          ui-slot="button"
+          data-mode="ghost"
+          data-size="md"
+          name="language_code"
+          value="{{ language.iso_code }}"
+          lang="{{ language.iso_code }}"
+          {% if language.iso_code == current_code %}
+            aria-current="true"
+          {% endif %}
+        >
+          {{ language.endonym_name | capitalize }}
+          <input
+            ui-slot="radio"
+            type="radio"
+            tabindex="-1"
+            aria-hidden="true"
+            {% if language.iso_code == current_code %}
+              checked
+            {% endif %}
+          >
+        </button>
+      {%- endfor -%}
+    {%- endform -%}
+  </div>
+{%- endif -%}
