@@ -1,5 +1,11 @@
 # chameleon
 
+## 4.11.0
+
+### Minor Changes
+
+- 2cf2a2a: Add language selector
+
 ## 4.10.2
 
 ### Patch Changes
