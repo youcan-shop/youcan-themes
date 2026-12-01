@@ -490,3 +490,26 @@ async function fetchReviewsForProduct(productId, closetParent, averageRating) {
     noDataSetter();
   }
 };
+
+/* ----------------------------- */
+/* ----- language selector ----- */
+/* ----------------------------- */
+function closeLanguageSelectors(except) {
+  document.querySelectorAll('.language-selector__details[open]').forEach((details) => {
+    if (details !== except) details.removeAttribute('open');
+  });
+}
+
+document.addEventListener('click', (event) => {
+  closeLanguageSelectors(event.target.closest('.language-selector__details'));
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+
+  const openSelector = document.querySelector('.language-selector__details[open]');
+  if (!openSelector) return;
+
+  closeLanguageSelectors();
+  openSelector.querySelector('summary')?.focus();
+});

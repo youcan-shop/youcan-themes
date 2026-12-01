@@ -1,0 +1,54 @@
+{% comment %}
+  Renders language selector
+
+  Accepts:
+  - context: {String} 'header' (default) or 'menu'
+  - label_style: {String} 'name' (English, default) or 'code' (EN)
+
+  Usage:
+  {% render 'ui-language-selector', context: 'menu' %}
+{% endcomment %}
+
+{%- liquid
+  assign context = context | default: 'header'
+  assign current_code = localization.language.iso_code
+  assign current_name = localization.language.endonym_name | capitalize
+-%}
+
+{%- if localization.available_languages.size > 1 -%}
+  <div class="language-selector" data-context="{{ context }}">
+    {%- form 'localization' -%}
+      <details class="language-selector-details">
+        <summary class="action language-selector-trigger" aria-label="{{ 'general.language' | t }}: {{ current_name }}">
+          {%- if context == 'header' and label_style == 'code' -%}
+            {{ current_code | upcase }}
+          {%- else -%}
+            {{ current_name }}
+          {%- endif -%}
+          {% render 'ui-icon', name: 'expand_more', size: 20 %}
+        </summary>
+        <div class="language-selector-list">
+          {%- for language in localization.available_languages -%}
+            <button
+              type="submit"
+              ui-button
+              data-variant="secondary"
+              data-size="sm"
+              name="language_code"
+              value="{{ language.iso_code }}"
+              lang="{{ language.iso_code }}"
+              {% if language.iso_code == current_code %}
+                aria-current="true"
+              {% endif %}
+            >
+              <span>{{ language.endonym_name | capitalize }}</span>
+              {%- if language.iso_code == current_code -%}
+                {% render 'ui-icon', name: 'check', size: 18 %}
+              {%- endif -%}
+            </button>
+          {%- endfor -%}
+        </div>
+      </details>
+    {%- endform -%}
+  </div>
+{%- endif -%}

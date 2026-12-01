@@ -387,3 +387,112 @@
     transform: translateY(-8px) scale(0.95);
   }
 }
+
+.language-selector {
+  position: relative;
+
+  .language-selector-trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    list-style: none;
+    cursor: pointer;
+    font: var(--font-body-md);
+    color: var(--color-on-background);
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    [ui-icon] {
+      transition: rotate var(--transition-standard-default-effects);
+    }
+  }
+
+  .language-selector-details[open] .language-selector-trigger [ui-icon] {
+    rotate: 180deg;
+  }
+
+  .language-selector-list {
+    z-index: 50;
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-start: calc(100% + var(--spacing-8));
+    width: max-content;
+    min-width: 160px;
+    max-height: 320px;
+    overflow-y: auto;
+    border-radius: var(--radius-md);
+    padding: var(--spacing-4);
+    background-color: var(--color-background);
+    box-shadow: color-mix(in srgb, currentColor 5%, transparent) 0px 7px 14px 0px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    transform-origin: top right;
+    animation: language-selector-in var(--transition-expressive-fast-spatial) forwards;
+
+    &:dir(rtl) {
+      transform-origin: top left;
+    }
+
+    [ui-button] {
+      width: 100%;
+      justify-content: space-between;
+
+      [ui-icon] {
+        flex-shrink: 0;
+      }
+    }
+  }
+
+  .language-selector-details[data-closing] .language-selector-list {
+    animation: language-selector-out var(--transition-standard-slow-effects) forwards;
+    pointer-events: none;
+  }
+
+  &[data-context="menu"] .language-selector-list {
+    inset-block-start: auto;
+    inset-block-end: calc(100% + var(--spacing-8));
+    transform-origin: bottom right;
+    --language-selector-shift: 6px;
+
+    &:dir(rtl) {
+      transform-origin: bottom left;
+    }
+  }
+}
+
+@keyframes language-selector-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(var(--language-selector-shift, -6px)) scale(0.94);
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes language-selector-out {
+  from {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(var(--language-selector-shift, -6px)) scale(0.94);
+  }
+}
+
+@media (max-width: 769px) {
+  [layout="header"] .actions .language {
+    display: none;
+  }
+}
