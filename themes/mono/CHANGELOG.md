@@ -1,5 +1,11 @@
 # bella
 
+## 1.3.3
+
+### Patch Changes
+
+- 6660d12: Aura, Bella, Camisa, Chameleon, Harmony, Kinder, Meraki, Mono > build links, forms and redirects from `routes`, object URLs and the locale root
+
 ## 1.3.2
 
 ### Patch Changes
