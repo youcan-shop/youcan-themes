@@ -142,6 +142,9 @@
         >
           {% render 'misc.icon', name: 'hgi-menu-01' %}
         </button>
+        {%- if section.settings.show_language_selector -%}
+          {% render 'misc.language-selector', part: 'trigger', context: 'header', label_style: section.settings.language_selector_label %}
+        {%- endif -%}
         <button
           class="search"
           ui-slot="button"
@@ -212,6 +215,9 @@
       >
         {% render 'misc.icon', name: 'hgi-menu-01' %}
       </button>
+      {%- if section.settings.show_language_selector -%}
+        {% render 'misc.language-selector', part: 'trigger', context: 'header', label_style: section.settings.language_selector_label %}
+      {%- endif -%}
       <button
         class="search"
         ui-slot="button"
@@ -244,6 +250,9 @@
 </ui-navbar>
 
 {% render 'misc.menu-drawer' %}
+{%- if section.settings.show_language_selector -%}
+  {% render 'misc.language-selector', part: 'sheet' %}
+{%- endif -%}
 {% render 'misc.search-drawer',
   recently_viewed_id: section.settings.search_recently_viewed.id,
   show_cart_recommendations: section.settings.show_search_recommendations
@@ -380,6 +389,30 @@
         "setting_id": "show_cart_recommendations",
         "value": true
       }
+    },
+    {
+      "type": "header",
+      "content": "t:sections.navbar.localization.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_language_selector",
+      "label": "t:sections.navbar.localization.show_language_selector",
+      "default": true
+    },
+    {
+      "type": "paragraph",
+      "content": "t:sections.navbar.localization.manage_languages"
+    },
+    {
+      "type": "select",
+      "id": "language_selector_label",
+      "label": "t:sections.navbar.localization.language_selector_label.label",
+      "options": [
+        { "label": "t:sections.navbar.localization.language_selector_label.options.name", "value": "name" },
+        { "label": "t:sections.navbar.localization.language_selector_label.options.code", "value": "code" }
+      ],
+      "default": "name"
     },
     {
       "type": "header",
