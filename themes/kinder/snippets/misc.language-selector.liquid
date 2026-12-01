@@ -1,0 +1,96 @@
+{% comment %}
+  Renders language selector
+
+  Accepts:
+  - part: {String} 'trigger' (default) or 'sheet'
+  - context: {String} 'header' (default) or 'menu'
+  - label_style: {String} 'name' (English, default) or 'code' (EN)
+
+  Usage:
+  {% render 'misc.language-selector', part: 'trigger', context: 'menu' %}
+{% endcomment %}
+
+{%- liquid
+  assign part = part | default: 'trigger'
+  assign context = context | default: 'header'
+  assign current_code = localization.language.iso_code
+  assign current_name = localization.language.endonym_name | capitalize
+-%}
+
+{%- if localization.available_languages.size > 1 -%}
+  {%- if part == 'sheet' -%}
+    <div ui-slot="sheet-content" id="language" popover>
+      <div ui-slot="sheet-header">
+        <h2 ui-slot="sheet-title">{{ 'general.language' | t }}</h2>
+        <button
+          ui-slot="button"
+          data-variant="secondary"
+          data-size="lg"
+          aria-label="Close"
+          popovertarget="language"
+          data-as-icon
+          data-flip-icon-in-rtl
+        >
+          <span ui-slot="button-front">
+            {% render 'misc.icon', name: 'hgi-arrow-right-03', size: 24 %}
+          </span>
+        </button>
+      </div>
+      <div ui-slot="sheet-body">
+        {%- form 'localization' -%}
+          <fieldset class="options">
+            {%- for language in localization.available_languages -%}
+              <button
+                type="submit"
+                class="opt"
+                ui-slot="button"
+                data-variant="primary"
+                data-mode="ghost"
+                data-size="md"
+                name="language_code"
+                value="{{ language.iso_code }}"
+                lang="{{ language.iso_code }}"
+                {% if language.iso_code == current_code %}
+                  aria-current="true"
+                {% endif %}
+              >
+                <input
+                  ui-slot="radio"
+                  type="radio"
+                  tabindex="-1"
+                  aria-hidden="true"
+                  {% if language.iso_code == current_code %}
+                    checked
+                  {% endif %}
+                >
+                {{ language.endonym_name | capitalize }}
+              </button>
+            {%- endfor -%}
+          </fieldset>
+        {%- endform -%}
+      </div>
+    </div>
+  {%- else -%}
+    <button
+      class="language-trigger"
+      ui-slot="button"
+      data-variant="secondary"
+      data-size="lg"
+      popovertarget="language"
+      aria-label="{{ 'general.language' | t }}: {{ current_name }}"
+    >
+      <span ui-slot="button-front">
+        {%- if context == 'header' -%}
+          {% render 'misc.icon', name: 'hgi-globe-02', size: 24 %}
+        {%- endif -%}
+        <span>
+          {%- if context == 'menu' or label_style == 'code' -%}
+            {{ current_code | upcase }}
+          {%- else -%}
+            {{ current_name }}
+          {%- endif -%}
+        </span>
+      </span>
+    </button>
+  {%- endif -%}
+{%- endif -%}
