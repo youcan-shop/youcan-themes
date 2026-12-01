@@ -1,131 +1,56 @@
 if (!customElements.get("ui-address-fields")) {
   class AddressFields extends HTMLElement {
-    constructor() {
-      super();
-      this.loadId = 0;
-    }
-
     connectedCallback() {
       if (this.country) return;
 
-      this.country = this.querySelector("select[data-address-country]");
+      this.country = this.querySelector("[data-address-country]");
       this.region = this.querySelector("[data-address-region]");
-      if (!this.country) return;
+      if (!this.country || !this.region) return;
 
+      this.loadId = 0;
       this.country.addEventListener("change", () => this.loadRegions());
       this.loadCountries();
     }
 
     async loadCountries() {
-      const countries = await this.fetchCountries();
+      const countries = (await window.storeMarketCountries)?.countries || [];
       if (!countries.length) return;
 
-      const saved = this.dataset.country;
-      const preferred = [saved, typeof CUSTOMER_COUNTRY_CODE !== "undefined" ? CUSTOMER_COUNTRY_CODE : ""].find((code) =>
-        countries.some((country) => country.code === code),
-      );
+      const codes = countries.map((country) => country.code);
+      const customer = typeof CUSTOMER_COUNTRY_CODE !== "undefined" ? CUSTOMER_COUNTRY_CODE : "";
+      const selected = [this.dataset.country, customer].find((code) => codes.includes(code)) || codes[0];
 
-      this.fillSelect(
-        this.country,
-        countries.map(({ code, name }) => ({ value: code, label: name })),
-        preferred || countries[0].code,
-      );
+      this.fill(this.country, countries.map(({ code, name }) => [code, name]), selected);
       await this.loadRegions(this.dataset.region);
     }
 
-    async fetchCountries() {
-      try {
-        const data = await window.storeMarketCountries;
-        if (data?.countries?.length) return data.countries;
-      } catch {}
-
-      console.error("Store countries could not be loaded.");
-      return [];
-    }
-
-    async fetchRegions(countryCode) {
+    async loadRegions(selected = "") {
+      const loadId = ++this.loadId;
       const locale = document.documentElement.lang || "en";
-      const key = `${countryCode}_${locale}`;
-      window.storeRegions ??= {};
+      const key = `${this.country.value}_${locale}`;
 
-      if (!window.storeRegions[key]) {
-        window.storeRegions[key] = youcanjs.misc.getCountryRegions(countryCode, locale);
-      }
+      window.storeRegions ??= {};
+      window.storeRegions[key] ??= youcanjs.misc.getCountryRegions(this.country.value, locale);
+      this.region.disabled = true;
 
       try {
-        return await window.storeRegions[key];
+        const states = (await window.storeRegions[key])?.states || [];
+        if (loadId === this.loadId) this.fill(this.region, states.map(({ name }) => [name, name]), selected);
       } catch (error) {
         delete window.storeRegions[key];
-        throw error;
-      }
-    }
-
-    async loadRegions(saved = "") {
-      if (!this.region) return;
-      const loadId = ++this.loadId;
-      try {
-        if (this.region.tagName === "SELECT") this.region.disabled = true;
-        const response = await this.fetchRegions(this.country.value);
-        if (loadId !== this.loadId) return;
-
-        const states = response?.states || [];
-        if (states.length) this.useRegionSelect();
-        if (this.region.tagName === "SELECT") {
-          this.fillSelect(this.region, states.map((state) => ({ value: state.name, label: state.name })), saved);
-        } else {
-          this.region.value = "";
-        }
-        this.setRegionVisible(states.length > 0);
-      } catch (error) {
-        if (loadId !== this.loadId) return;
-        console.warn("Regions could not be loaded, falling back to a text field.", error);
-        this.useRegionInput(saved);
+        // Keep the saved region on first load, drop the previous country's regions otherwise
+        if (loadId === this.loadId && !selected) this.region.replaceChildren();
+        console.warn("Regions could not be loaded.", error);
       } finally {
-        if (loadId === this.loadId && this.region.tagName === "SELECT") this.region.disabled = false;
+        if (loadId === this.loadId) {
+          this.region.disabled = false;
+          this.querySelector("[data-address-region-field]").hidden = !this.region.options.length;
+        }
       }
     }
 
-    useRegionInput(saved) {
-      if (this.region.tagName === "SELECT") {
-        const input = document.createElement("input");
-        input.type = "text";
-        input.name = "region";
-        input.autocomplete = "address-level1";
-        input.setAttribute("data-address-region", "");
-        if (this.region.id) input.id = this.region.id;
-        this.region.replaceWith(input);
-        this.region = input;
-      }
-
-      this.region.value = saved || this.dataset.region || "";
-      this.setRegionVisible(true);
-    }
-
-    useRegionSelect() {
-      if (this.region.tagName === "SELECT") return;
-
-      const select = document.createElement("select");
-      select.name = "region";
-      select.autocomplete = "address-level1";
-      select.setAttribute("data-address-region", "");
-      if (this.region.id) select.id = this.region.id;
-      this.region.replaceWith(select);
-      this.region = select;
-    }
-
-    setRegionVisible(visible) {
-      const wrapper = this.querySelector("[data-address-region-field]");
-      if (wrapper) wrapper.hidden = !visible;
-    }
-
-    fillSelect(select, options, selected) {
-      select.replaceChildren(
-        ...options.map(({ value, label }) => {
-          const option = new Option(label, value);
-          option.selected = value === selected;
-          return option;
-        }),
-      );
+    fill(select, options, selected) {
+      select.replaceChildren(...options.map(([value, label]) => new Option(label, value, false, value === selected)));
     }
   }
 

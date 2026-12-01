@@ -1,34 +1,3 @@
-if (!customElements.get("ui-account-view")) {
-  class AccountView extends HTMLElement {
-    connectedCallback() {
-      if (window.location.pathname.includes("/account/recover")) {
-        this.dataset.view = "recover";
-      }
-
-      const current = this.dataset.view;
-      const target = [...this.querySelectorAll("[data-auth-view]")].find(
-        (view) =>
-          view.dataset.authView !== current &&
-          view.querySelector('[data-form-has-errors], [role="status"]'),
-      );
-      if (target) this.dataset.view = target.dataset.authView;
-
-      this.querySelectorAll("[data-auth-switch]").forEach((link) => {
-        link.addEventListener("click", (event) => {
-          event.preventDefault();
-          this.dataset.view = link.dataset.authSwitch;
-          this.querySelector(
-            `[data-auth-view="${link.dataset.authSwitch}"] input:not([type="hidden"], [tabindex="-1"])`,
-          )?.focus();
-          history.replaceState(null, "", link.href);
-        });
-      });
-    }
-  }
-
-  customElements.define("ui-account-view", AccountView);
-}
-
 if (!customElements.get("ui-account-tabs")) {
   class AccountTabs extends HTMLElement {
     connectedCallback() {
@@ -103,27 +72,17 @@ if (!window.uiAccountFormsReady) {
     if (trigger && !window.confirm(trigger.dataset.confirmMessage)) event.preventDefault();
   });
 
+  // Block the submit while the typed phone number is invalid
   document.addEventListener("submit", (event) => {
-    if (event.target.querySelector?.('input[name="form_type"][value="customer_login"]')) {
-      try {
-        sessionStorage.setItem("account-login-redirect", "1");
-      } catch (error) {}
+    const phone = event.target.querySelector?.("ui-phone-validation");
+    if (!phone?.phoneNumber) return;
+
+    if (phone.touched) phone.updatePhoneField();
+    if (phone.phoneNumber.value.trim() !== "" && phone.phoneHiddenInput.value === "") {
+      event.preventDefault();
+      phone.toggleError(true);
+      phone.phoneNumber.focus();
     }
-  });
-
-  document.addEventListener("submit", (event) => {
-    const form = event.target;
-    if (!form.closest?.('[section="account"]')) return;
-
-    if (form.closest(".profile-edit")) {
-      form.querySelectorAll(".password-field input").forEach((input) => {
-        if (input.name !== "current_password" && input.value === "") input.disabled = true;
-      });
-    }
-
-    const hidden = form.querySelector("input[ui-phone-hidden-input]");
-    const typed = form.querySelector("input[ui-phone-number]");
-    if (hidden && typed && hidden.value === "" && typed.value !== "") hidden.disabled = true;
   });
 
   if (document.readyState === "loading") {

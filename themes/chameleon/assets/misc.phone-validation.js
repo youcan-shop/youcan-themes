@@ -12,8 +12,7 @@ if (!customElements.get("ui-phone-validation")) {
       this.phoneHiddenInput = this.querySelector("[ui-phone-hidden-input]");
       this.phoneErrorElement = this.querySelector("[ui-phone-error]");
 
-      this.prefillUnmatched = false;
-      this.prefillValue = "";
+      this.touched = false;
     }
 
     async connectedCallback() {
@@ -30,48 +29,13 @@ if (!customElements.get("ui-phone-validation")) {
     }
 
     applyInitialValue() {
-      const initialValue = (this.dataset.initialValue || "").trim();
+      const value = (this.dataset.initialValue || "").trim();
 
-      if (!initialValue) return;
+      if (!value) return;
 
-      this.phoneNumber.value = initialValue;
-
-      if (!this.syncCountryCodeFromInput()) {
-        this.phoneNumber.value = initialValue;
-
-        if (this.setHiddenInputFromValue(initialValue)) {
-          this.prefillUnmatched = true;
-          this.prefillValue = initialValue;
-        }
-
-        return;
-      }
-
-      this.updatePhoneField();
-    }
-
-    setHiddenInputFromValue(value) {
-      try {
-        const parsed = libphonenumber.parsePhoneNumber(value);
-
-        if (parsed && parsed.isValid()) {
-          this.phoneHiddenInput.value = parsed.number;
-
-          return true;
-        }
-      } catch (e) {
-      }
-
-      return false;
-    }
-
-    isUntouchedUnmatchedPrefill() {
-      return this.prefillUnmatched && this.phoneNumber.value === this.prefillValue;
-    }
-
-    clearPrefillUnmatched() {
-      this.prefillUnmatched = false;
-      this.prefillValue = "";
+      this.phoneHiddenInput.value = value;
+      this.phoneNumber.value = value;
+      this.syncCountryCodeFromInput();
     }
 
     validateElements() {
@@ -128,6 +92,7 @@ if (!customElements.get("ui-phone-validation")) {
       const nationalNumber = this.phoneNumber.value.trim();
 
       if (!nationalNumber || !countryCode) return "";
+      if (nationalNumber.startsWith("+")) return nationalNumber;
 
       return `+${countryCode}${nationalNumber}`;
     }
@@ -163,7 +128,7 @@ if (!customElements.get("ui-phone-validation")) {
 
     syncCountryCodeFromInput() {
       const inputValue = this.phoneNumber.value.trim();
-      if (!inputValue.startsWith("+")) return false;
+      if (!inputValue.startsWith("+")) return;
 
       try {
         const parsed = libphonenumber.parsePhoneNumberFromString(inputValue);
@@ -177,35 +142,29 @@ if (!customElements.get("ui-phone-validation")) {
           if (matchingOption) {
             this.phoneSelectCountryCode.value = parsed.countryCallingCode;
             this.displaySelectedCountryCode();
-
-            return true;
           }
         }
       } catch (e) {
         // Ignore parsing errors during typing
       }
-
-      return false;
     }
 
     attachListeners() {
       this.phoneSelectCountryCode.addEventListener("change", () => {
-        this.clearPrefillUnmatched();
+        this.touched = true;
         this.toggleError(false);
         this.updatePhoneField();
         this.displaySelectedCountryCode();
       });
 
       this.phoneNumber.addEventListener("input", () => {
-        this.clearPrefillUnmatched();
+        this.touched = true;
         this.toggleError(false);
         this.syncCountryCodeFromInput();
       });
 
       this.phoneNumber.addEventListener("blur", () => {
-        if (this.isUntouchedUnmatchedPrefill()) return;
-
-        this.updatePhoneField();
+        if (this.touched) this.updatePhoneField();
       });
     }
   }
