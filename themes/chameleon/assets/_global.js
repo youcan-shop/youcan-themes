@@ -107,7 +107,6 @@ function formatCurrency(amount) {
   return symbolIndex === 0 ? `${CURRENCY_SYMBOL} ${formattedValue}` : `${formattedValue} ${CURRENCY_SYMBOL}`;
 }
 
-/* Language selector: animated close, outside click and Escape */
 function closeLanguageSelector(details) {
   if (!details.open || details.hasAttribute('data-closing')) return;
 
