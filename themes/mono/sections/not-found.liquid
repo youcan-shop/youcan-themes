@@ -1,0 +1,48 @@
+{{ 'section.not-found.css' | asset_url | stylesheet_tag }}
+
+<div ui-section="not-found">
+  <div class="content">
+    <span class="code" aria-hidden="true">404</span>
+    <h1 class="heading">{{ 'not_found.heading' | t }}</h1>
+    <p class="description">{{ 'not_found.description' | t }}</p>
+
+    <form action="/search" class="search" role="search">
+      <input
+        ui-slot="input"
+        type="search"
+        name="q"
+        placeholder="{{ 'not_found.search_placeholder' | t }}"
+        aria-label="{{ 'not_found.search' | t }}"
+      >
+      <button
+        ui-slot="button"
+        data-mode="3d"
+        data-size="md"
+        data-as-icon
+        type="submit"
+        aria-label="{{ 'not_found.search' | t }}"
+      >
+        {% render 'misc.icon', name: 'hgi-search-01' %}
+      </button>
+    </form>
+
+    <a
+      ui-slot="button"
+      data-mode="3d"
+      data-size="md"
+      data-flip-icon-in-rtl
+      href="/"
+    >
+      {% render 'misc.icon', name: 'hgi-arrow-left-01' %}
+      {{ 'not_found.home' | t }}
+    </a>
+  </div>
+</div>
+
+{% schema %}
+{
+  "label": "t:sections.not-found.label",
+  "templates": ["404"],
+  "limit": 1
+}
+{% endschema %}
