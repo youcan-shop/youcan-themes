@@ -1,27 +1,22 @@
-@use "image-ratio" as *;
+@mixin adapt-height {
+  height: auto;
+  min-height: 240px;
 
-@mixin slide-ratio($attr) {
-  @include image-ratio-size($attr);
+  .main-content:has(.media) {
+    padding: 0;
 
-  &[#{$attr}="adapt"] {
-    min-height: 240px;
+    .media {
+      position: relative;
 
-    .main-content:has(.media) {
-      padding: 0;
-
-      .media {
-        position: relative;
-
-        img {
-          height: auto;
-        }
+      img {
+        height: auto;
       }
+    }
 
-      .content {
-        position: absolute;
-        inset: 0;
-        padding: var(--spacing-32);
-      }
+    .content {
+      position: absolute;
+      inset: 0;
+      padding: var(--spacing-32);
     }
   }
 }
@@ -44,11 +39,17 @@
         background-color: transparent !important;
 
         @media (width > 769px) {
-          @include slide-ratio("data-image-ratio-desktop");
+          &[data-height="adapt"] {
+            @include adapt-height;
+          }
         }
 
         @media (width <= 769px) {
-          @include slide-ratio("data-image-ratio-mobile");
+          height: max(var(--mobile-height), 240px);
+
+          &[data-mobile-height="adapt"] {
+            @include adapt-height;
+          }
         }
 
         .slide-wrapper {

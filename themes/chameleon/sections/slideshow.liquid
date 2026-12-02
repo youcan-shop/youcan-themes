@@ -3,9 +3,12 @@
 
 <ui-slideshow
   section="slideshow"
-  style="--slideshow-height: {{ section.settings.height }}vh;"
-  data-image-ratio-desktop="{{ section.settings.image_ratio_desktop }}"
-  data-image-ratio-mobile="{{ section.settings.image_ratio_mobile }}"
+  style="
+    --slideshow-height: {{ section.settings.height }}vh;
+    --slideshow-mobile-height: {{ section.settings.mobile_height }}vh;
+  "
+  data-height="{{ section.settings.height }}"
+  data-mobile-height="{{ section.settings.mobile_height }}"
 >
   <div class="slideshow-wrapper">
     <ul class="wrapper-box">
@@ -54,8 +57,12 @@
     {
       "type": "select",
       "id": "height",
-      "label": "t:sections.slideshow.height",
+      "label": "t:sections.slideshow.desktop_height",
       "options": [
+        {
+          "value": "adapt",
+          "label": "t:common.image_ratio.options.adapt_to_image"
+        },
         {
           "value": "45",
           "label": "t:common.sizes.small"
@@ -72,64 +79,28 @@
       "default": "65"
     },
     {
-      "id": "image_ratio_desktop",
       "type": "select",
-      "label": "t:common.image_ratio.desktop",
+      "id": "mobile_height",
+      "label": "t:sections.slideshow.mobile_height",
       "options": [
-        {
-          "value": "fixed_height",
-          "label": "t:common.image_ratio.options.fixed_height"
-        },
         {
           "value": "adapt",
           "label": "t:common.image_ratio.options.adapt_to_image"
         },
         {
-          "value": "square",
-          "label": "t:common.image_ratio.options.square"
+          "value": "45",
+          "label": "t:common.sizes.small"
         },
         {
-          "value": "portrait",
-          "label": "t:common.image_ratio.options.portrait"
+          "value": "65",
+          "label": "t:common.sizes.medium"
         },
         {
-          "value": "landscape",
-          "label": "t:common.image_ratio.options.landscape"
+          "value": "85",
+          "label": "t:common.sizes.large"
         }
       ],
-      "default": "fixed_height"
-    },
-    {
-      "id": "image_ratio_mobile",
-      "type": "select",
-      "label": "t:common.image_ratio.mobile",
-      "options": [
-        {
-          "value": "fixed_height",
-          "label": "t:common.image_ratio.options.fixed_height"
-        },
-        {
-          "value": "adapt",
-          "label": "t:common.image_ratio.options.adapt_to_image"
-        },
-        {
-          "value": "square",
-          "label": "t:common.image_ratio.options.square"
-        },
-        {
-          "value": "portrait",
-          "label": "t:common.image_ratio.options.portrait"
-        },
-        {
-          "value": "landscape",
-          "label": "t:common.image_ratio.options.landscape"
-        }
-      ],
-      "default": "fixed_height"
-    },
-    {
-      "type": "paragraph",
-      "content": "t:common.image_ratio.info"
+      "default": "65"
     },
     {
       "type": "checkbox",

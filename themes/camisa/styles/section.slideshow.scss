@@ -1,5 +1,3 @@
-@use "image-ratio" as *;
-
 @layer sections {
   [ui-section="slideshow"] {
     --per-page: 1;
@@ -26,11 +24,25 @@
           filter: brightness(attr(data-overlay number));
 
           @media (width > 769px) {
-            @include image-ratio("data-image-ratio-desktop");
+            &[data-height="adapt"] {
+              height: auto;
+
+              img {
+                height: auto;
+              }
+            }
           }
 
           @media (width <= 769px) {
-            @include image-ratio("data-image-ratio-mobile");
+            height: attr(data-mobile-height vh);
+
+            &[data-mobile-height="adapt"] {
+              height: auto;
+
+              img {
+                height: auto;
+              }
+            }
           }
         }
 
