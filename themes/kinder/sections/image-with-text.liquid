@@ -14,8 +14,18 @@
 
 <div ui-slot="container">
   <div ui-section="image-with-text">
-    <div class="wrapper-area" style="--height: {{ section.settings.image_height }}vh;">
-      <div ui-block="media" data-image-placement="{{ section.settings.image_placement }}">
+    {% assign image_ratio = section.settings.image_ratio %}
+    <div
+      class="wrapper-area"
+      {% if image_ratio == blank or image_ratio == 'fixed_height' %}
+        style="--height: {{ section.settings.image_height }}vh;"
+      {% endif %}
+    >
+      <div
+        ui-block="media"
+        data-image-placement="{{ section.settings.image_placement }}"
+        data-image-ratio="{{ section.settings.image_ratio }}"
+      >
         {% if section.settings.image.src %}
           <img
             src="{{ section.settings.image.src }}"
@@ -98,6 +108,19 @@
     },
     {
       "type": "select",
+      "id": "image_ratio",
+      "label": "t:common.globals.image_ratio",
+      "options": [
+        { "label": "t:common.layout.ratio.fixed_height", "value": "fixed_height" },
+        { "label": "t:common.layout.ratio.adapt_to_image", "value": "adapt" },
+        { "label": "t:common.layout.ratio.square", "value": "square" },
+        { "label": "t:common.layout.ratio.portrait", "value": "portrait" },
+        { "label": "t:common.layout.ratio.landscape", "value": "landscape" }
+      ],
+      "default": "fixed_height"
+    },
+    {
+      "type": "select",
       "id": "image_height",
       "label": "t:common.globals.height",
       "options": [
@@ -105,7 +128,8 @@
         { "label": "t:common.layout.size.medium", "value": "55" },
         { "label": "t:common.layout.size.large", "value": "70" }
       ],
-      "default": "70"
+      "default": "70",
+      "visible_if": { "setting_id": "image_ratio", "value": "fixed_height" }
     },
     {
       "type": "select",

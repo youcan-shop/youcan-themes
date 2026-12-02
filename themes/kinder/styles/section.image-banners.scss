@@ -1,4 +1,27 @@
 @use "color" as *;
+@use "image-ratio" as *;
+
+@mixin banner-ratio($attr, $padding) {
+  @include image-ratio-size($attr);
+
+  &[#{$attr}="adapt"] {
+    padding: 0;
+
+    [ui-block="image"] {
+      position: relative;
+
+      img {
+        height: auto;
+      }
+    }
+
+    [ui-block="button"] {
+      position: absolute;
+      inset-block-end: $padding;
+      inset-inline-start: $padding;
+    }
+  }
+}
 
 @layer sections {
   [ui-section="image-banners"] {
@@ -35,6 +58,10 @@
           z-index: 1;
           min-width: min(200px, 100%);
         }
+
+        @media (width > 769px) {
+          @include banner-ratio("data-image-ratio-desktop", var(--spacing-32));
+        }
       }
     }
 
@@ -53,6 +80,12 @@
           [ui-block="button"] {
             z-index: 1;
             width: 100%;
+          }
+
+          @include banner-ratio("data-image-ratio-mobile", var(--spacing-16));
+
+          &[data-image-ratio-mobile="adapt"] [ui-block="button"] {
+            width: calc(100% - 2 * var(--spacing-16));
           }
         }
       }

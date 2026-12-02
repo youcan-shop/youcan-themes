@@ -1,3 +1,26 @@
+@mixin adapt-height {
+  height: auto;
+  min-height: 240px;
+
+  .main-content:has(.media) {
+    padding: 0;
+
+    .media {
+      position: relative;
+
+      img {
+        height: auto;
+      }
+    }
+
+    .content {
+      position: absolute;
+      inset: 0;
+      padding: var(--spacing-32);
+    }
+  }
+}
+
 @layer sections {
   [ui-section="slideshow"] {
     --per-page: 1;
@@ -14,6 +37,20 @@
         position: relative;
         height: max(var(--height), 240px);
         background-color: transparent !important;
+
+        @media (width > 769px) {
+          &[data-height="adapt"] {
+            @include adapt-height;
+          }
+        }
+
+        @media (width <= 769px) {
+          height: max(var(--mobile-height), 240px);
+
+          &[data-mobile-height="adapt"] {
+            @include adapt-height;
+          }
+        }
 
         .slide-wrapper {
           display: flex;

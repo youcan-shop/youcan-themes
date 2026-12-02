@@ -1,4 +1,24 @@
 @use "color" as *;
+@use "image-ratio" as *;
+
+@mixin banner-ratio {
+  @include image-ratio-size;
+
+  &[data-image-ratio="adapt"]:has(.media) {
+    .media {
+      position: relative;
+
+      img {
+        height: auto;
+      }
+    }
+
+    .content {
+      position: absolute;
+      inset: 0;
+    }
+  }
+}
 
 @layer sections {
   [ui-section="featured-collection"] {
@@ -22,6 +42,8 @@
       &[data-banner-placement="second"] {
         order: 1;
       }
+
+      @include banner-ratio;
 
       .content {
         display: flex;
