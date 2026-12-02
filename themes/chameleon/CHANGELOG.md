@@ -1,5 +1,13 @@
 # chameleon
 
+## 4.12.0
+
+### Minor Changes
+
+- 6c4c07c: Add dynamic image ratio support
+- 2320eb1: Add YouTube video support
+- b319415: All themes > add 404 template
+
 ## 4.11.0
 
 ### Minor Changes
