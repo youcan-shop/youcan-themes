@@ -1,3 +1,5 @@
+@use "image-ratio" as *;
+
 @layer sections {
   [ui-section="slideshow"] {
     --per-page: 1;
@@ -22,6 +24,14 @@
           overflow: hidden;
           border-radius: var(--radius-slide);
           filter: brightness(attr(data-overlay number));
+
+          @media (width > 769px) {
+            @include image-ratio("data-image-ratio-desktop");
+          }
+
+          @media (width <= 769px) {
+            @include image-ratio("data-image-ratio-mobile");
+          }
         }
 
         .content {

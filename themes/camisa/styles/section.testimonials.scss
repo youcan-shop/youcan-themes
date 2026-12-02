@@ -1,3 +1,5 @@
+@use "image-ratio" as *;
+
 @layer sections {
   [ui-section="testimonials"] {
     --per-page: attr(data-nbr-columns-desktop number);
@@ -30,6 +32,10 @@
       height: 30vh;
       gap: var(--spacing-24);
 
+      &:has([ui-block="media"]#{image-ratio-set()}) {
+        height: auto;
+      }
+
       [ui-block="media"] {
         height: inherit;
         overflow: hidden;
@@ -38,6 +44,8 @@
         & > img {
           object-fit: cover;
         }
+
+        @include image-ratio;
       }
 
       [ui-block="items"] {

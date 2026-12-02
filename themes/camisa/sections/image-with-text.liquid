@@ -15,7 +15,11 @@
   data-bottom-spacing="{{ section.settings.bottom_spacing }}"
 >
   <div class="wrapper-area" data-height="{{ section.settings.image_height }}">
-    <div ui-block="media" data-image-placement="{{ section.settings.image_placement }}">
+    <div
+      ui-block="media"
+      data-image-placement="{{ section.settings.image_placement }}"
+      data-image-ratio="{{ section.settings.image_ratio }}"
+    >
       {% if section.settings.image.src %}
         <img
           src="{{ section.settings.image.src }}"
@@ -112,6 +116,19 @@
     },
     {
       "type": "select",
+      "id": "image_ratio",
+      "label": "t:common.globals.image_ratio",
+      "options": [
+        { "label": "t:common.layout.ratio.fixed_height", "value": "fixed_height" },
+        { "label": "t:common.layout.ratio.adapt_to_image", "value": "adapt" },
+        { "label": "t:common.layout.ratio.square", "value": "square" },
+        { "label": "t:common.layout.ratio.portrait", "value": "portrait" },
+        { "label": "t:common.layout.ratio.landscape", "value": "landscape" }
+      ],
+      "default": "fixed_height"
+    },
+    {
+      "type": "select",
       "id": "image_height",
       "label": "t:common.globals.height",
       "options": [
@@ -119,7 +136,8 @@
         { "label": "t:common.layout.size.medium", "value": "55" },
         { "label": "t:common.layout.size.large", "value": "70" }
       ],
-      "default": "55"
+      "default": "55",
+      "visible_if": { "setting_id": "image_ratio", "value": "fixed_height" }
     },
     {
       "type": "select",

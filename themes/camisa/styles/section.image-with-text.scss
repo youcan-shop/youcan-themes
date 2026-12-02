@@ -1,3 +1,5 @@
+@use "image-ratio" as *;
+
 @layer sections {
   [ui-section="image-with-text"] {
     padding: attr(data-top-spacing px) var(--spacing-24) attr(data-bottom-spacing px) !important;
@@ -16,6 +18,10 @@
         grid-template-columns: auto 70%;
       }
 
+      &:has([ui-block="media"]#{image-ratio-set()}) {
+        height: auto;
+      }
+
       [ui-block="media"] {
         height: inherit;
 
@@ -30,6 +36,8 @@
         &[data-image-placement="second"] {
           order: 1;
         }
+
+        @include image-ratio;
       }
 
       [ui-block="content"] {
