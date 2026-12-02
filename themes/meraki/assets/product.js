@@ -8,10 +8,35 @@ function previewProductImage(element, event) {
   event?.stopPropagation();
 
   const parentSection = element.closest('.yc-single-product');
-  const thumbnail = parentSection.querySelector('.main-image');
 
-  thumbnail.src = element.firstElementChild.src;
+  showProductMedia(parentSection, element.firstElementChild.src);
   setElementActive(element);
+}
+
+/**
+ * Shows an image or a YouTube video in the main product media box.
+ * @param {HTMLElement} parentSection
+ * @param {String} src
+ * @returns {void}
+ */
+function showProductMedia(parentSection, src) {
+  const box = parentSection.querySelector('#img-zoomer-box');
+  const image = box.querySelector('.main-image');
+  const video = box.querySelector('.main-video');
+  const videoId = src.match(/youtube\.com\/vi\/([^/]+)/)?.[1];
+
+  box.classList.toggle('is-video', Boolean(videoId));
+  image.hidden = Boolean(videoId);
+  video.hidden = !videoId;
+
+  if (videoId) {
+    const embedUrl = `https://www.youtube.com/embed/${videoId}?enablejsapi=1`;
+
+    if (video.getAttribute('src') !== embedUrl) video.src = embedUrl;
+  } else {
+    video.contentWindow?.postMessage('{"event":"command","func":"pauseVideo","args":""}', 'https://www.youtube.com');
+    image.src = src;
+  }
 }
 
 /**
@@ -350,9 +375,7 @@ function getSelectedVariant(parentSection) {
  */
 function updateProductDetails(parentSection, image, price, compareAtPrice) {
   if (image) {
-    const mainImgs = parentSection.querySelectorAll('.main-image');
-
-    mainImgs.forEach(mainImg => mainImg.src = image)
+    showProductMedia(parentSection, image);
   }
 
   if (price) {
