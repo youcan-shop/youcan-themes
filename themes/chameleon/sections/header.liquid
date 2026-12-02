@@ -32,7 +32,7 @@
     {% endif %}
   </ul>
   <div class="logo">
-    <a href="/" ui-link>
+    <a href="{{ routes.root_url }}" ui-link>
       {% if section.settings.header_logo.src %}
         <img
           src="{{ section.settings.header_logo.src }}"
@@ -50,6 +50,11 @@
     </a>
   </div>
   <ul class="actions">
+    {%- if section.settings.show_language_selector and localization.available_languages.size > 1 -%}
+      <li class="language">
+        {% render 'ui-language-selector', context: 'header', label_style: section.settings.language_selector_label %}
+      </li>
+    {%- endif -%}
     <li>
       {% render 'ui-search' %}
     </li>
@@ -122,6 +127,36 @@
       "id": "header_sticky",
       "label": "t:sections.header.sticky_mode",
       "default": false
+    },
+    {
+      "type": "header",
+      "content": "t:sections.header.localization.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_language_selector",
+      "label": "t:sections.header.localization.show_language_selector",
+      "default": true
+    },
+    {
+      "type": "paragraph",
+      "content": "t:sections.header.localization.manage_languages"
+    },
+    {
+      "type": "select",
+      "id": "language_selector_label",
+      "label": "t:sections.header.localization.language_selector_label.label",
+      "options": [
+        {
+          "value": "name",
+          "label": "t:sections.header.localization.language_selector_label.options.name"
+        },
+        {
+          "value": "code",
+          "label": "t:sections.header.localization.language_selector_label.options.code"
+        }
+      ],
+      "default": "name"
     }
   ]
 }

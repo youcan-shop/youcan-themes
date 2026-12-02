@@ -3,7 +3,12 @@
 
 <ui-slideshow
   section="slideshow"
-  style="--slideshow-height: {{ section.settings.height }}vh;"
+  style="
+    --slideshow-height: {{ section.settings.height }}vh;
+    --slideshow-mobile-height: {{ section.settings.mobile_height }}vh;
+  "
+  data-height="{{ section.settings.height }}"
+  data-mobile-height="{{ section.settings.mobile_height }}"
 >
   <div class="slideshow-wrapper">
     <ul class="wrapper-box">
@@ -52,8 +57,36 @@
     {
       "type": "select",
       "id": "height",
-      "label": "t:sections.slideshow.height",
+      "label": "t:sections.slideshow.desktop_height",
       "options": [
+        {
+          "value": "adapt",
+          "label": "t:common.image_ratio.options.adapt_to_image"
+        },
+        {
+          "value": "45",
+          "label": "t:common.sizes.small"
+        },
+        {
+          "value": "65",
+          "label": "t:common.sizes.medium"
+        },
+        {
+          "value": "85",
+          "label": "t:common.sizes.large"
+        }
+      ],
+      "default": "65"
+    },
+    {
+      "type": "select",
+      "id": "mobile_height",
+      "label": "t:sections.slideshow.mobile_height",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "t:common.image_ratio.options.adapt_to_image"
+        },
         {
           "value": "45",
           "label": "t:common.sizes.small"

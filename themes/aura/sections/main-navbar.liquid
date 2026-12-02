@@ -54,7 +54,7 @@
         {%- case block.type %}
           {%- when 'logo' %}
             <div class="logo">
-              <a href="/" aria-label="home">
+              <a href="{{ routes.root_url }}" aria-label="home">
                 <img
                   src="{%- if section.settings.navbar_logo.src -%} {{ section.settings.navbar_logo.src }} {%- else -%} {{ 'default-logo.webp' | asset_url }} {%- endif -%}"
                   style="object-position: {{ section.settings.navbar_logo.presentation.focal_point }}"
@@ -93,6 +93,9 @@
             </div>
           {%- when 'search_and_cart' %}
             <div class="corner">
+              {%- if section.settings.show_language_selector -%}
+                {% render 'language-selector', label_style: section.settings.language_selector_label %}
+              {%- endif -%}
               <button
                 class="search"
                 onclick="openSearch()"
@@ -103,7 +106,7 @@
               <div id="searchInputHolder">
                 <div class="container flex justify-center">
                   <form
-                    action="/search"
+                    action="{{ routes.search_url }}"
                     method="GET"
                     class="input w-full flex gap-1 items-center"
                   >
@@ -134,12 +137,12 @@
       {%- endfor -%}
     </nav>
   </header>
-  <section class="navigation-drawer navbar-drawer block md:hidden">
+  <section class="navigation-drawer navbar-drawer flex flex-col md:hidden">
     <div class="close-drawer-btn">
       <ion-icon name="close-outline" class="close-svg"></ion-icon>
     </div>
     <div class="logo flex items-center justify-center">
-      <a href="/" aria-label="home">
+      <a href="{{ routes.root_url }}" aria-label="home">
         <img
           src="{%- if section.settings.navbar_logo.src -%} {{ section.settings.navbar_logo.src }} {%- else -%} {{ 'default-logo.webp' | asset_url }} {%- endif -%}"
           style="object-position: {{ section.settings.navbar_logo.presentation.focal_point }}"
@@ -150,7 +153,7 @@
       </a>
     </div>
     <form
-      action="/search"
+      action="{{ routes.search_url }}"
       method="GET"
       class="mobile-search w-full flex gap-1 items-center"
     >
@@ -173,6 +176,9 @@
         {% render 'menu-drawer-link', item: item %}
       {% endfor %}
     </div>
+    {%- if section.settings.show_language_selector -%}
+      {% render 'language-selector', variant: 'drawer' %}
+    {%- endif -%}
   </section>
 {% endif %}
 
@@ -342,6 +348,36 @@
       "id": "navbar_always_on_top",
       "label": "Navbar always on top",
       "default": false
+    },
+    {
+      "type": "header",
+      "content": "Localization"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_language_selector",
+      "label": "Language selector",
+      "default": true
+    },
+    {
+      "type": "paragraph",
+      "content": "[Manage languages](https:\/\/seller-area.youcan.shop\/admin\/settings\/languages)"
+    },
+    {
+      "type": "select",
+      "id": "language_selector_label",
+      "label": "Language selector label",
+      "options": [
+        {
+          "value": "code",
+          "label": "Code (EN)"
+        },
+        {
+          "value": "name",
+          "label": "Name (English)"
+        }
+      ],
+      "default": "name"
     }
   ]
 }

@@ -1,5 +1,23 @@
 # camisa
 
+## 1.3.0
+
+### Minor Changes
+
+- 2cf2a2a: Add language selector
+
+## 1.2.4
+
+### Patch Changes
+
+- 8c42bcb: Bella, Camisa, Kinder > build breadcrumb and empty state links from `routes` and object URLs
+
+## 1.2.3
+
+### Patch Changes
+
+- 6660d12: Aura, Bella, Camisa, Chameleon, Harmony, Kinder, Meraki, Mono > build links, forms and redirects from `routes`, object URLs and the locale root
+
 ## 1.2.2
 
 ### Patch Changes

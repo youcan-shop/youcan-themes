@@ -93,8 +93,8 @@ if (!customElements.get("ui-product")) {
     updateMainImage(image_src) {
       if (!this.productMedia) return;
 
-      this.productMedia.querySelectorAll("[ui-media-images] img").forEach((element, i) => {
-        if (element.src === image_src) {
+      [...this.productMedia.querySelector("[ui-media-images]").children].forEach((element, i) => {
+        if (element.matches("img") && element.src === image_src) {
           this.productMedia.move(i, matchMedia("(max-width: 769px)").matches ? "left" : "top");
         }
       });

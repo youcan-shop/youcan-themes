@@ -26,14 +26,14 @@
   >
     {% for c in product.categories %}
       {% assign collection_name = c.name %}
-      {% assign collection_slug = c.slug %}
+      {% assign collection_url = c.url %}
     {% endfor %}
 
     {% assign translated_collections = 'navigation.collections' | t %}
     {% capture breadcrumb_items %}
-    {{ 'navigation.home' | t }},/|
-    {{ collection_name | default: translated_collections }},/collections/{{ collection_slug }}|
-    {{ product.name }},/products/{{ product.slug }}
+    {{ 'navigation.home' | t }},{{ routes.root_url }}|
+    {{ collection_name | default: translated_collections }},{{ collection_url | default: routes.collections_url }}|
+    {{ product.name }},{{ product.url }}
     {% endcapture %}
 
     {% render 'misc.breadcrumb', items: breadcrumb_items %}

@@ -21,7 +21,13 @@
     </div>
   {% endif %}
 
-    <div id='img-zoomer-box'>
+    {% assign first_is_video = false %}
+    {% if images[0] contains 'youtube.com/vi' %}
+      {% assign first_is_video = true %}
+      {% assign first_video_id = images[0] | split: '/' | slice: -2 | first %}
+    {% endif %}
+
+    <div id='img-zoomer-box'{% if first_is_video %} class='is-video'{% endif %}>
       {% if banner_settings.tag_text %}
         <div
           class="tag {{ banner_settings.tag_position }}"
@@ -33,7 +39,19 @@
       <img
         class='main-image main-thumbnail'
         src='{%- if images[0] %}{{images[0]}}{%- else %}{{ 'default_product.jpeg' | asset_url }}{% endif %}'
-        alt='{{ product_name }}'>
+        alt='{{ product_name }}'
+        {% if first_is_video %}hidden{% endif %}>
+      <iframe
+        class='main-video'
+        title='{{ product_name }}'
+        allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture'
+        allowfullscreen
+        {% if first_is_video %}
+          src='https://www.youtube.com/embed/{{ first_video_id }}?enablejsapi=1'
+        {% else %}
+          hidden
+        {% endif %}
+      ></iframe>
       <div id='magnified-image'></div>
     </div>
   </div>

@@ -8,15 +8,15 @@
 <div ui-box="content">
   {% for c in product.categories %}
     {% assign collection_name = c.name %}
-    {% assign collection_slug = c.slug %}
+    {% assign collection_url = c.url %}
   {% endfor %}
 
   {% assign translated_collections = 'navigation.collections' | t %}
   {% capture breadcrumb_items %}
-  {{ 'navigation.home' | t }},/|
-  {{ translated_collections }},/collections
+  {{ 'navigation.home' | t }},{{ routes.root_url }}|
+  {{ translated_collections }},{{ routes.collections_url }}
   {% if collection_name %}
-    |{{ collection_name }},/collections/{{ collection_slug }}
+    |{{ collection_name }},{{ collection_url }}
   {% endif %}
   {% endcapture %}
 

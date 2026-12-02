@@ -17,7 +17,7 @@
 <div ui-slot="sheet-content" id="menu" popover>
   <div ui-slot="sheet-header">
     <div class="logo">
-      <a class="name" ui-slot="link-button" href="/">
+      <a class="name" ui-slot="link-button" href="{{ routes.root_url }}">
         {{ store.name }}
       </a>
     </div>
@@ -93,5 +93,8 @@
         {% endfor %}
       </ul>
     {% endif %}
+    {%- if section.settings.show_language_selector -%}
+      {% render 'misc.language-selector', part: 'trigger', context: 'menu' %}
+    {%- endif -%}
   </div>
 </div>

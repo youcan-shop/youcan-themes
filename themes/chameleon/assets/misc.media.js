@@ -12,7 +12,7 @@ if (!customElements.get("ui-media")) {
 
     _render() {
       this.imgWrapper = this.querySelector("[ui-media-images]");
-      this.images = this.imgWrapper.querySelectorAll("img");
+      this.slides = this.imgWrapper.children;
       this.pagination = [
         this.querySelectorAll("[ui-media-pagination='dots'] button"),
         this.querySelectorAll("[ui-media-pagination='images'] button"),
@@ -34,6 +34,14 @@ if (!customElements.get("ui-media")) {
       this.setState();
     }
 
+    pauseHiddenVideos() {
+      [...this.slides].forEach((slide, i) => {
+        if (i === this.index || !slide.matches('iframe[src*="youtube.com/embed"]')) return;
+
+        slide.contentWindow?.postMessage('{"event":"command","func":"pauseVideo","args":""}', "https://www.youtube.com");
+      });
+    }
+
     setPosition(dir) {
       const el = this.isDirectionTop(dir) ? this : this.imgWrapper;
       const size = this.isDirectionTop(dir) ? el.clientHeight : el.clientWidth;
@@ -45,10 +53,12 @@ if (!customElements.get("ui-media")) {
       for (const pages of this.pagination) {
         pages.forEach((page, i) => page.setAttribute("aria-selected", String(i === this.index)));
       }
+
+      this.pauseHiddenVideos();
     }
 
     setIndex(index) {
-      const max = Math.max(0, this.images.length - 1);
+      const max = Math.max(0, this.slides.length - 1);
       this.index = Math.min(Math.max(0, index), max);
     }
 
@@ -69,7 +79,7 @@ if (!customElements.get("ui-media")) {
         const size = this.isDirectionTop(dir) ? el.clientHeight : el.clientWidth;
 
         let newIndex = Math.abs(Math.round(pos / Math.max(1, size)));
-        const max = Math.max(0, this.images.length - 1);
+        const max = Math.max(0, this.slides.length - 1);
         if (newIndex > max) newIndex = max;
 
         if (newIndex !== this.index) {

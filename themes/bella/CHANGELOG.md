@@ -1,5 +1,33 @@
 # bella
 
+## 1.6.0
+
+### Minor Changes
+
+- 2cf2a2a: Add language selector
+
+## 1.5.2
+
+### Patch Changes
+
+- 8c42bcb: Bella, Camisa, Kinder > build breadcrumb and empty state links from `routes` and object URLs
+
+## 1.5.1
+
+### Patch Changes
+
+- 6660d12: Aura, Bella, Camisa, Chameleon, Harmony, Kinder, Meraki, Mono > build links, forms and redirects from `routes`, object URLs and the locale root
+
+## 1.5.0
+
+### Minor Changes
+
+- 63d5c50: Bella > add a comparison slider section where sellers upload before and after images and visitors drag a handle to compare them, horizontally or vertically, with an optional product link below the images
+
+### Patch Changes
+
+- 86a345c: Kinder, Bella > show the coupon discount above the estimated total on the cart page
+
 ## 1.4.2
 
 ### Patch Changes

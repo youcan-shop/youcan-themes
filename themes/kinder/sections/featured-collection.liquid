@@ -16,7 +16,11 @@
 <div ui-slot="container">
   <div ui-section="featured-collection">
     {% if section.settings.show_banner %}
-      <div class="banner" data-banner-placement="{{ section.settings.banner_placement }}">
+      <div
+        class="banner"
+        data-banner-placement="{{ section.settings.banner_placement }}"
+        data-image-ratio="{{ section.settings.image_ratio }}"
+      >
         <div class="content">
           <div ui-slot="head">
             <h1 class="heading">{{ section.settings.heading }}</h1>
@@ -27,7 +31,7 @@
               ui-slot="button"
               data-variant="{{ section.settings.button_style }}"
               data-size="lg"
-              href="/collections/{{ section.settings.collection.slug }}"
+              href="{{ section.settings.collection.url }}"
             >
               <span ui-slot="button-front">
                 {{ section.settings.button_label }}
@@ -137,6 +141,19 @@
       "type": "image_picker",
       "id": "banner_image",
       "label": "t:sections.featured_collection.banner_image"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "t:common.globals.image_ratio",
+      "options": [
+        { "label": "t:common.layout.ratio.fixed_height", "value": "fixed_height" },
+        { "label": "t:common.layout.ratio.adapt_to_image", "value": "adapt" },
+        { "label": "t:common.layout.ratio.square", "value": "square" },
+        { "label": "t:common.layout.ratio.portrait", "value": "portrait" },
+        { "label": "t:common.layout.ratio.landscape", "value": "landscape" }
+      ],
+      "default": "fixed_height"
     },
     {
       "type": "range",

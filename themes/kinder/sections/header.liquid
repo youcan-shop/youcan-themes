@@ -81,7 +81,7 @@
 
     <div class="logo">
       {% if section.settings.logo_desktop.src or section.settings.logo_mobile.src %}
-        <a href="/">
+        <a href="{{ routes.root_url }}">
           <img
             src="{{ section.settings.logo_desktop.src }}"
             style="object-position: {{ section.settings.logo_desktop.presentation.focal_point }}"
@@ -92,7 +92,7 @@
           >
         </a>
       {% else %}
-        <a class="name" ui-slot="link-button" href="/">
+        <a class="name" ui-slot="link-button" href="{{ routes.root_url }}">
           {{ store.name }}
         </a>
       {% endif %}
@@ -121,6 +121,9 @@
           {% endfor %}
         </ul>
         <div class="actions">
+          {%- if section.settings.show_language_selector -%}
+            {% render 'misc.language-selector', part: 'trigger', context: 'header', label_style: section.settings.language_selector_label %}
+          {%- endif -%}
           <button
             class="search"
             ui-slot="button"
@@ -157,6 +160,9 @@
         {% endfor %}
       </ul>
       <div class="actions">
+        {%- if section.settings.show_language_selector -%}
+          {% render 'misc.language-selector', part: 'trigger', context: 'header', label_style: section.settings.language_selector_label %}
+        {%- endif -%}
         <button
           class="search"
           ui-slot="button"
@@ -192,6 +198,9 @@
 </div>
 
 {% render 'misc.menu-drawer' %}
+{%- if section.settings.show_language_selector -%}
+  {% render 'misc.language-selector', part: 'sheet' %}
+{%- endif -%}
 {% render 'misc.cart-drawer' %}
 {% render 'misc.search-drawer', keywords: section.settings.search_most_searched_keywords, collection_id: section.settings.search_collection.id %}
 
@@ -351,6 +360,30 @@
         "setting_id": "show_cart_recommendations",
         "value": true
       }
+    },
+    {
+      "type": "header",
+      "content": "t:sections.header.localization.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_language_selector",
+      "label": "t:sections.header.localization.show_language_selector",
+      "default": true
+    },
+    {
+      "type": "paragraph",
+      "content": "t:sections.header.localization.manage_languages"
+    },
+    {
+      "type": "select",
+      "id": "language_selector_label",
+      "label": "t:sections.header.localization.language_selector_label.label",
+      "options": [
+        { "label": "t:sections.header.localization.language_selector_label.options.name", "value": "name" },
+        { "label": "t:sections.header.localization.language_selector_label.options.code", "value": "code" }
+      ],
+      "default": "name"
     },
     {
       "type": "header",

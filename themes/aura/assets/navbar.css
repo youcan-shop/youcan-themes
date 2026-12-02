@@ -83,6 +83,14 @@
   border-radius:50%;
   z-index:10;
 }
+.yc-header .yc-navbar .corner .language-selector{
+  display:none;
+}
+@media (min-width: 768px){
+  .yc-header .yc-navbar .corner .language-selector{
+    display:flex;
+  }
+}
 .yc-header .yc-navbar .logo img{
   width:100%;
   max-width:110px;
@@ -266,6 +274,7 @@
   inset-inline-start:0;
   top:0;
   height:100vh;
+  height:100dvh;
   width:18rem;
   opacity:0;
   z-index:1001;
@@ -302,8 +311,9 @@
   font-weight:var(--yc-drawer-links-font-weight) !important;
 }
 .navigation-drawer .items-wrapper{
+  flex:1;
+  min-height:0;
   border-bottom:1px solid;
-  height:80vh;
   overflow-y:auto;
 }
 .navigation-drawer .drawer-item{
@@ -391,4 +401,110 @@
 .global-overlay,
 .navigation-drawer{
   transition-timing-function:ease-in-out;
+}
+.yc-header .yc-navbar .language-selector .language-selector__details,
+.navigation-drawer .language-selector .language-selector__details{
+  position:relative;
+}
+.yc-header .yc-navbar .language-selector .language-selector__trigger,
+.navigation-drawer .language-selector .language-selector__trigger{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  padding:10px 15px;
+  font-size:14px;
+  font-weight:400;
+  line-height:1.2;
+  text-align:start;
+  list-style:none;
+  border:1px solid #E7E7E7;
+  border-radius:4px;
+  cursor:pointer;
+  -webkit-user-select:none;
+     -moz-user-select:none;
+          user-select:none;
+}
+.yc-header .yc-navbar .language-selector .language-selector__trigger::-webkit-details-marker,
+.navigation-drawer .language-selector .language-selector__trigger::-webkit-details-marker{
+  display:none;
+}
+.yc-header .yc-navbar .language-selector .language-selector__trigger .language-selector__caret,
+.navigation-drawer .language-selector .language-selector__trigger .language-selector__caret{
+  flex-shrink:0;
+  font-size:14px;
+  transition:transform 0.2s ease-in-out;
+}
+.yc-header .yc-navbar .language-selector .language-selector__details[open] .language-selector__caret,
+.navigation-drawer .language-selector .language-selector__details[open] .language-selector__caret{
+  transform:rotate(180deg);
+}
+.yc-header .yc-navbar .language-selector .language-selector__list,
+.navigation-drawer .language-selector .language-selector__list{
+  position:absolute;
+  z-index:50;
+  top:calc(100% + 5px);
+  inset-inline-end:0;
+  min-width:100%;
+  width:-moz-max-content;
+  width:max-content;
+  max-height:320px;
+  overflow-y:auto;
+  margin:0;
+  padding:0;
+  list-style:none;
+  background:#FFFFFF;
+  border:1px solid #ECECEC;
+  border-radius:4px;
+  box-shadow:0px 10px 55px rgba(0, 0, 0, 0.1);
+}
+.yc-header .yc-navbar .language-selector li,
+.navigation-drawer .language-selector li{
+  margin-block:3px;
+}
+.yc-header .yc-navbar .language-selector li,
+.navigation-drawer .language-selector li{
+  display:block;
+  width:100%;
+}
+.yc-header .yc-navbar .language-selector .language-selector__option,
+.navigation-drawer .language-selector .language-selector__option{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  width:100%;
+  padding:10px;
+  color:black;
+  font-size:13px;
+  font-weight:400;
+  text-align:start;
+  cursor:pointer;
+}
+.yc-header .yc-navbar .language-selector .language-selector__option:hover,
+.navigation-drawer .language-selector .language-selector__option:hover{
+  background-color:#f1f1f1;
+}
+.yc-header .yc-navbar .language-selector .language-selector__option[aria-current=true],
+.navigation-drawer .language-selector .language-selector__option[aria-current=true]{
+  font-weight:bold;
+}
+
+.navigation-drawer .language-selector{
+  flex-shrink:0;
+  padding:16px;
+}
+.navigation-drawer .language-selector form,
+.navigation-drawer .language-selector .language-selector__details{
+  display:block;
+  width:100%;
+}
+.navigation-drawer .language-selector .language-selector__trigger{
+  width:100%;
+  color:#000;
+}
+.navigation-drawer .language-selector .language-selector__list{
+  top:auto;
+  bottom:calc(100% + 5px);
+  inset-inline:0;
+  width:auto;
 }

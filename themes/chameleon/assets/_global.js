@@ -106,3 +106,45 @@ function formatCurrency(amount) {
 
   return symbolIndex === 0 ? `${CURRENCY_SYMBOL} ${formattedValue}` : `${formattedValue} ${CURRENCY_SYMBOL}`;
 }
+
+function closeLanguageSelector(details) {
+  if (!details.open || details.hasAttribute('data-closing')) return;
+
+  const list = details.querySelector('.language-selector-list');
+  const finish = () => {
+    details.removeAttribute('data-closing');
+    details.removeAttribute('open');
+  };
+
+  if (!list || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    finish();
+    return;
+  }
+
+  details.setAttribute('data-closing', '');
+  list.addEventListener('animationend', finish, { once: true });
+}
+
+document.addEventListener('click', (event) => {
+  const summary = event.target.closest('.language-selector-trigger');
+  const current = event.target.closest('.language-selector-details');
+
+  if (summary && current?.open) {
+    event.preventDefault();
+    closeLanguageSelector(current);
+  }
+
+  document.querySelectorAll('.language-selector-details[open]').forEach((details) => {
+    if (details !== current) closeLanguageSelector(details);
+  });
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+
+  const openSelector = document.querySelector('.language-selector-details[open]');
+  if (!openSelector) return;
+
+  closeLanguageSelector(openSelector);
+  openSelector.querySelector('summary')?.focus();
+});

@@ -43,13 +43,18 @@
         {% if product.images.size %}
           {% for image in product.images %}
             <div class="item" ui-carousel="item" ui-slot="carousel-item">
-              <img
-                src="{{ image }}"
-                alt="{{ product.name }}"
-                height="100%"
-                width="100%"
-                loading="lazy"
-              >
+              {% if image contains 'youtube.com/vi' %}
+                {% assign youtube_video_id = image | split: '/' | slice: -2 | first %}
+                {{ 'https://www.youtube.com/embed/' | append: youtube_video_id | append: '?enablejsapi=1' | external_video_tag: title: product.name, loading: 'lazy' }}
+              {% else %}
+                <img
+                  src="{{ image }}"
+                  alt="{{ product.name }}"
+                  height="100%"
+                  width="100%"
+                  loading="lazy"
+                >
+              {% endif %}
             </div>
           {% endfor %}
         {% else %}
@@ -97,7 +102,7 @@
           {% endif %}
         </div>
       {% endif %}
-      <a ui-block="title" ui-slot="link-button" href="/products/{{ product.slug }}">{{ product.name }}</a>
+      <a ui-block="title" ui-slot="link-button" href="{{ product.url }}">{{ product.name }}</a>
       <div ui-block="price">
         <span class="original-price" ui-product-item="price">
           {{ price | default: 0 | money }}

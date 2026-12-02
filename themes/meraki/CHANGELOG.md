@@ -1,5 +1,17 @@
 # meraki
 
+## 4.8.0
+
+### Minor Changes
+
+- 2cf2a2a: Add language selector
+
+## 4.7.2
+
+### Patch Changes
+
+- 6660d12: Aura, Bella, Camisa, Chameleon, Harmony, Kinder, Meraki, Mono > build links, forms and redirects from `routes`, object URLs and the locale root
+
 ## 4.7.1
 
 ### Patch Changes
