@@ -77,7 +77,16 @@
       pagination: '{% if section.settings.slider_pagination %}1{% endif %}' ? true : false,
       pauseOnHover: '{% if section.settings.slider_pause_on_hover %}1{% endif %}' ? true : false,
       pauseOnFocus: '{% if section.settings.slider_pause_on_focus %}1{% endif %}' ? true : false,
-      height: `{{ section.settings.slider_height_percentage }}vh`,
+      {% case section.settings.slider_image_ratio %}
+        {% when 'square' %}
+          heightRatio: 1,
+        {% when 'portrait' %}
+          heightRatio: 4 / 3,
+        {% when 'landscape' %}
+          heightRatio: 3 / 4,
+        {% else %}
+          height: `{{ section.settings.slider_height_percentage }}vh`,
+      {% endcase %}
       interval: '{{ section.settings.duration_between_each_slide | times: 1000 }}',
       focus: 'center',
       rewind: true,
@@ -92,7 +101,16 @@
       cover: true,
       arrows: false,
       pagination: '{% if section.settings.slider_mobile_pagination %}1{% endif %}' ? true : false,
-      height: `{{ section.settings.slider_mobile_height_percentage }}vh`,
+      {% case section.settings.slider_mobile_image_ratio %}
+        {% when 'square' %}
+          heightRatio: 1,
+        {% when 'portrait' %}
+          heightRatio: 4 / 3,
+        {% when 'landscape' %}
+          heightRatio: 3 / 4,
+        {% else %}
+          height: `{{ section.settings.slider_mobile_height_percentage }}vh`,
+      {% endcase %}
       interval: '{{ section.settings.slider_mobile_timeout | times: 1000 }}',
       focus: 'center',
       rewind: true,
@@ -133,6 +151,30 @@
       "maintain-opacity": true
     },
     {
+      "type": "select",
+      "id": "slider_image_ratio",
+      "label": "Image ratio",
+      "options": [
+        {
+          "value": "fixed_height",
+          "label": "Fixed height"
+        },
+        {
+          "value": "square",
+          "label": "Square (1:1)"
+        },
+        {
+          "value": "portrait",
+          "label": "Portrait (3:4)"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape (4:3)"
+        }
+      ],
+      "default": "fixed_height"
+    },
+    {
       "type": "range",
       "id": "slider_height_percentage",
       "min": 10,
@@ -140,7 +182,8 @@
       "step": 1,
       "unit": "%",
       "label": "Slider height",
-      "default": 50
+      "default": 50,
+      "visible_if": { "setting_id": "slider_image_ratio", "value": "fixed_height" }
     },
     {
       "type": "checkbox",
@@ -227,6 +270,30 @@
       "content": "ℹ️ These settings will be applied to mobile devices."
     },
     {
+      "type": "select",
+      "id": "slider_mobile_image_ratio",
+      "label": "Image ratio",
+      "options": [
+        {
+          "value": "fixed_height",
+          "label": "Fixed height"
+        },
+        {
+          "value": "square",
+          "label": "Square (1:1)"
+        },
+        {
+          "value": "portrait",
+          "label": "Portrait (3:4)"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape (4:3)"
+        }
+      ],
+      "default": "fixed_height"
+    },
+    {
       "type": "range",
       "id": "slider_mobile_height_percentage",
       "min": 10,
@@ -234,7 +301,8 @@
       "step": 1,
       "unit": "%",
       "label": "Slider height",
-      "default": 60
+      "default": 60,
+      "visible_if": { "setting_id": "slider_mobile_image_ratio", "value": "fixed_height" }
     },
     {
       "type": "range",
