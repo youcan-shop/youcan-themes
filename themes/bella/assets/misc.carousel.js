@@ -47,6 +47,10 @@ if (!customElements.get("ui-carousel")) {
 
       this.wrapper.addEventListener("scroll", () => this.onScroll());
 
+      this.closest("[popover]")?.addEventListener("toggle", (event) => {
+        if (event.newState === "closed") this.pauseVideos();
+      });
+
       this.updateMarkers();
       window.addEventListener("resize", () => this.updateMarkers());
 
@@ -103,9 +107,11 @@ if (!customElements.get("ui-carousel")) {
     }
 
     pauseHiddenVideos() {
-      this.slides.forEach((slide, i) => {
-        if (i >= this.index && i < this.index + this.perPage) return;
+      this.pauseVideos([...this.slides].filter((_, i) => i < this.index || i >= this.index + this.perPage));
+    }
 
+    pauseVideos(slides = this.slides) {
+      slides.forEach((slide) => {
         slide.querySelectorAll('iframe[src*="youtube.com/embed"]').forEach((iframe) => {
           iframe.contentWindow?.postMessage('{"event":"command","func":"pauseVideo","args":""}', "https://www.youtube.com");
         });
