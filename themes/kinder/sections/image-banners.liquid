@@ -23,7 +23,12 @@
   >
     <ul class="banners">
       {% for item in section.blocks %}
-        <li class="image-item" {{ item.youcan_attributes }}>
+        <li
+          class="image-item"
+          data-image-ratio-desktop="{{ section.settings.image_ratio_desktop }}"
+          data-image-ratio-mobile="{{ section.settings.image_ratio_mobile }}"
+          {{ item.youcan_attributes }}
+        >
           <div ui-block="image">
             {% if item.settings.image %}
               <img
@@ -88,6 +93,19 @@
       "content": "t:sections.image_banners.grid"
     },
     {
+      "type": "select",
+      "id": "image_ratio_desktop",
+      "label": "t:common.globals.image_ratio_desktop",
+      "options": [
+        { "label": "t:common.layout.ratio.fixed_height", "value": "fixed_height" },
+        { "label": "t:common.layout.ratio.adapt_to_image", "value": "adapt" },
+        { "label": "t:common.layout.ratio.square", "value": "square" },
+        { "label": "t:common.layout.ratio.portrait", "value": "portrait" },
+        { "label": "t:common.layout.ratio.landscape", "value": "landscape" }
+      ],
+      "default": "fixed_height"
+    },
+    {
       "type": "range",
       "id": "desktop_height",
       "label": "t:sections.image_banners.desktop_height",
@@ -95,7 +113,21 @@
       "max": 400,
       "step": 10,
       "unit": "px",
-      "default": 320
+      "default": 320,
+      "visible_if": { "setting_id": "image_ratio_desktop", "value": "fixed_height" }
+    },
+    {
+      "type": "select",
+      "id": "image_ratio_mobile",
+      "label": "t:common.globals.image_ratio_mobile",
+      "options": [
+        { "label": "t:common.layout.ratio.fixed_height", "value": "fixed_height" },
+        { "label": "t:common.layout.ratio.adapt_to_image", "value": "adapt" },
+        { "label": "t:common.layout.ratio.square", "value": "square" },
+        { "label": "t:common.layout.ratio.portrait", "value": "portrait" },
+        { "label": "t:common.layout.ratio.landscape", "value": "landscape" }
+      ],
+      "default": "fixed_height"
     },
     {
       "type": "range",
@@ -105,7 +137,8 @@
       "max": 300,
       "step": 10,
       "unit": "px",
-      "default": 200
+      "default": 200,
+      "visible_if": { "setting_id": "image_ratio_mobile", "value": "fixed_height" }
     },
     {
       "type": "header",

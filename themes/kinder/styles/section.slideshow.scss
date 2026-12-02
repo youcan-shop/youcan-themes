@@ -1,3 +1,31 @@
+@use "image-ratio" as *;
+
+@mixin slide-ratio($attr) {
+  @include image-ratio-size($attr);
+
+  &[#{$attr}="adapt"] {
+    min-height: 240px;
+
+    .main-content:has(.media) {
+      padding: 0;
+
+      .media {
+        position: relative;
+
+        img {
+          height: auto;
+        }
+      }
+
+      .content {
+        position: absolute;
+        inset: 0;
+        padding: var(--spacing-32);
+      }
+    }
+  }
+}
+
 @layer sections {
   [ui-section="slideshow"] {
     --per-page: 1;
@@ -14,6 +42,14 @@
         position: relative;
         height: max(var(--height), 240px);
         background-color: transparent !important;
+
+        @media (width > 769px) {
+          @include slide-ratio("data-image-ratio-desktop");
+        }
+
+        @media (width <= 769px) {
+          @include slide-ratio("data-image-ratio-mobile");
+        }
 
         .slide-wrapper {
           display: flex;
