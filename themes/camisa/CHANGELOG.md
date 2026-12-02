@@ -1,5 +1,18 @@
 # camisa
 
+## 1.4.0
+
+### Minor Changes
+
+- 6c4c07c: Add dynamic image ratio support
+- 2320eb1: Add YouTube video support
+- b319415: All themes > add 404 template
+
+### Patch Changes
+
+- 6f3887b: Fix untranslated strings rendering as raw locale keys
+- 6e59ade: Camisa: set correct schema settings for navbar
+
 ## 1.3.0
 
 ### Minor Changes
