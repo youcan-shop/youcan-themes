@@ -1,0 +1,238 @@
+{{ 'cart.css' | asset_url | stylesheet_tag }}
+
+{% assign cart_size = cart.count %}
+
+<yc-section
+  style="
+    --section-space-top: {{ section.settings.space_top }}px;
+    --section-space-bottom: {{ section.settings.space_bottom }}px;
+    --section-bg-color: {{ section.settings.background_color.hex }};
+    --section-text-color: {{ section.settings.text_color.red }}, {{ section.settings.text_color.green }}, {{ section.settings.text_color.blue }};
+  "
+>
+  <div
+    class="cart"
+    {% unless cart_size > 0 %}
+      data-is-empty
+    {% endunless %}
+    data-cart
+  >
+    <template data-cart-item-template>
+      {% render 'cart-bundle-item' %}
+    </template>
+
+    <template data-cart="bundle-group">
+      <div class="bundle-group">
+        <div class="top">
+          <span class="title" data-bundle="title"></span>
+          <yc-cart-remove-button data-cart-item="delete-button">
+            <button
+              class="icon"
+              data-delete
+              data-size="sm"
+              aria-label="Delete"
+            >
+              {% render 'yc-icon', name: 'trash' %}
+            </button>
+          </yc-cart-remove-button>
+        </div>
+        <div class="items" data-bundle="group"></div>
+      </div>
+    </template>
+
+    <template data-cart="bundle-item">
+      {% render 'cart-bundle-item' %}
+    </template>
+
+    <div class="content">
+      <h1 class="title h4">{{ 'cart.page.title' | t }}</h1>
+      <div class="list">
+        <yc-cart-items>
+          {% for item in cart.items %}
+            {% render 'cart-item', product: item %}
+          {% endfor %}
+
+          {% if cart.bundles %}
+            {% assign types = 'single,multi,buyxgety' | split: ',' %}
+
+            {% for t in types %}
+              {% assign type = cart.bundles[t] %}
+
+              {% for bundle in type %}
+                <div class="bundle-group">
+                  <div class="top">
+                    <span class="title" data-bundle="title">{{ bundle.title }}</span>
+                    <yc-cart-remove-button
+                      item="{% for bundle_item in bundle.items %} {{ bundle_item.id }} {% unless forloop.index == bundle.items.size %} , {% endunless %} {% endfor %}"
+                      product-variant="{% for bundle_item in bundle.items %} {{ bundle_item.product_variant_id }} {% unless forloop.index == bundle.items.size %} , {% endunless %} {% endfor %}"
+                      data-cart-item="delete-button"
+                    >
+                      <button
+                        class="icon"
+                        data-delete
+                        data-size="sm"
+                        aria-label="Delete"
+                      >
+                        {% render 'yc-icon', name: 'trash' %}
+                      </button>
+                    </yc-cart-remove-button>
+                  </div>
+                  <div class="items" data-bundle="group">
+                    {% for bundle_item in bundle.items %}
+                      {% render 'cart-bundle-item', product: bundle_item %}
+                    {% endfor %}
+                  </div>
+                </div>
+              {% endfor %}
+            {% endfor %}
+          {% endif %}
+        </yc-cart-items>
+      </div>
+    </div>
+    <div class="summary">
+      <h2 class="h4">{{ 'cart.page.summary.title' | t }}</h2>
+      <yc-summary-box>
+        <div class="box">
+          {% if section.settings.show_coupon %}
+            <form class="coupon" data-coupon-form>
+              <input
+                name="coupon_code"
+                type="text"
+                placeholder="{{ 'cart.page.coupon.placeholder' | t }}"
+                data-coupon="coupon-input"
+              >
+              <button type="submit" class="yc-btn secondary" data-coupon="coupon-button">
+                <span> {{ 'cart.page.coupon.apply' | t }} </span>
+              </button>
+            </form>
+          {% endif %}
+          <div class="subtotal">
+            <div class="item">
+              <span>{{ 'cart.page.summary.subtotal' | t }}</span>
+              <span data-cart-subtotal>{{ cart.sub_total | default: 0 | money }}</span>
+            </div>
+
+            <div class="item">
+              <span>{{ 'order.coupon_code' | t }}</span>
+              <div class="coupon-code">
+                <span
+                  data-coupon-code
+                  {% unless cart.coupon != null %}
+                    hidden
+                  {% endunless %}
+                >
+                  {{- cart.coupon.code -}}
+                </span>
+                <button class="tertiary" data-remove-coupon>
+                  {% render 'yc-icon', name: 'x-mark' %}
+                </button>
+              </div>
+            </div>
+            <div class="item">
+              <span>{{ 'order.discount_amount' | t }}</span>
+              <span
+                data-discount
+                {% unless cart.coupon != null %}
+                  hidden
+                {% endunless %}
+              >
+                {% render 'discount-value', coupon: cart.coupon %}
+              </span>
+            </div>
+            <div class="total-box">
+              <div class="total">
+                <span>{{ 'cart.page.summary.total' | t }}</span>
+                <span data-cart-total>{{ cart.discounted_sub_total | default: 0 | money }}</span>
+              </div>
+              <a href="{{ cart.cart_submit_url }}" class="yc-btn primary" id="checkout-button">
+                {{- 'cart.page.summary.checkout_button' | t -}}
+              </a>
+            </div>
+          </div>
+        </div>
+      </yc-summary-box>
+    </div>
+    <div class="empty">
+      <div class="empty-page">
+        {% assign placeholder_title = 'cart.empty.title' | t %}
+        {% assign placeholder_description = 'cart.empty.description' | t %}
+
+        {% render 'yc-empty', icon: 'cart', heading: placeholder_title, subheading: placeholder_description %}
+      </div>
+    </div>
+  </div>
+</yc-section>
+
+{% if cart.count > 0 %}
+  {% javascript %}
+    document.addEventListener('DOMContentLoaded', function () {
+      const checkoutButton = document.querySelector('#checkout-button');
+
+      if (!checkoutButton) return;
+
+      const cart = {{ cart | json }};
+
+      let updatedCart = cart;
+
+      subscribe(PUB_SUB_EVENTS.cartUpdate, function (payload) {
+        updatedCart = payload.cartData;
+      });
+
+      checkoutButton.addEventListener('click', function () {
+        window.Dotshop.pixels.publish('initiate-checkout', updatedCart);
+      });
+    });
+  {% endjavascript %}
+{% endif %}
+
+{%- schema -%}
+{
+  "label": "t:sections.cart.label",
+  "templates": ["cart"],
+  "limit": 1,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_coupon",
+      "label": "t:sections.cart.show_coupon",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:common.colors.text_color",
+      "default": "#121212"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:common.colors.background_color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "t:common.spacing.section_spacing"
+    },
+    {
+      "id": "space_top",
+      "type": "range",
+      "label": "t:common.spacing.space_top",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "id": "space_bottom",
+      "type": "range",
+      "label": "t:common.spacing.space_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 60
+    }
+  ]
+}
+{%- endschema -%}

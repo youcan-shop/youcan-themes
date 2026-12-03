@@ -1,0 +1,161 @@
+{{ 'layout-footer.css' | asset_url | stylesheet_tag }}
+
+{% assign currentYear = default: 'now' | date: '%Y' %}
+{% style %}
+  footer {
+    --footer-bg-color: {{ section.settings.footer_background_color.hex}};
+    --footer-text-color: {{ section.settings.footer_text_color.red }}, {{ section.settings.footer_text_color.green }}, {{ section.settings.footer_text_color.blue }};
+    --footer-logo-width: {{ section.settings.logo_width }}px;
+  }
+{% endstyle %}
+
+{% assign has_social_links = false %}
+
+{% for link in store.brand.social_links %}
+  {% if link[1] != null %}
+    {% assign has_social_links = true %}
+    {% break %}
+  {% endif %}
+{% endfor %}
+
+{% if section.settings.toggle_footer == true %}
+  <footer>
+    <div class="content">
+      <div class="store-brand">
+        <a href="{{ routes.root_url }}" aria-label="home">
+          {% if section.settings.footer_logo.src %}
+            <img
+              src="{{ section.settings.footer_logo.src }}"
+              style="object-position: {{ section.settings.footer_logo.presentation.focal_point }}"
+              alt="{{ store.name }}"
+              height="100%"
+              width="{{ section.settings.logo_width }}"
+            >
+          {% else %}
+            {{ store.name }}
+          {% endif %}
+        </a>
+        {% if section.settings.show_social_links %}
+          {% if has_social_links != false %}
+            <ul role="list" class="social-links">
+              {% for link in store.brand.social_links %}
+                {% assign platform = link[0] %}
+                {% assign url = link[1] %}
+                {% if url != null %}
+                  <li>
+                    <a class="yc-btn tertiary" target="_blank" href="{{ url }}" aria-label="{{ platform }}">
+                      {% render 'social-icon', name: platform %}
+                    </a>
+                  </li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+          {% endif %}
+        {% endif %}
+      </div>
+      <div class="links-box">
+        {%- for linklist in link-lists -%}
+          {%- if linklist.links.size > 0 and linklist != main-link-list -%}
+            <div class="navigation">
+              <p>{{ linklist.title }}</p>
+              <div class="links">
+                {%- for item in linklist.links -%}
+                  <a href="{{ item.url }}" class="yc-btn link">{{ item.title }}</a>
+                {%- endfor -%}
+              </div>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+      {% if section.settings.show_social_links %}
+        {% if has_social_links != false %}
+          <ul role="list" class="social-links">
+            {% for link in store.brand.social_links %}
+              {% assign platform = link[0] %}
+              {% assign url = link[1] %}
+              {% if url != null %}
+                <li>
+                  <a class="yc-btn tertiary" target="_blank" href="{{ url }}" aria-label="{{ platform }}">
+                    {% render 'social-icon', name: platform %}
+                  </a>
+                </li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+        {% endif %}
+      {% endif %}
+    </div>
+    <div class="copyright">
+      {{ section.settings.copyright | default: 'footer.copyright.title' | t | replace: '%', currentYear }}
+    </div>
+  </footer>
+{% endif %}
+
+{% schema %}
+{
+  "label": "t:sections.footer.label",
+  "limit": 1,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:sections.footer.footer_links_paragraph"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:sections.footer.social_links_paragraph"
+    },
+    {
+      "type": "checkbox",
+      "id": "toggle_footer",
+      "label": "t:sections.footer.show_footer",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_social_links",
+      "label": "t:sections.footer.social_links",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.footer.logo"
+    },
+    {
+      "type": "image_picker",
+      "id": "footer_logo",
+      "label": "t:sections.footer.logo"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "min": 60,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "label": "t:sections.footer.width",
+      "default": 60
+    },
+    {
+      "type": "header",
+      "content": "t:common.style.style"
+    },
+    {
+      "type": "color",
+      "id": "footer_background_color",
+      "label": "t:common.colors.background_color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "footer_text_color",
+      "label": "t:common.colors.text_color",
+      "default": "#121212"
+    },
+    {
+      "type": "richtext",
+      "id": "copyright",
+      "label": "t:sections.footer.copyright_text"
+    }
+  ]
+}
+{% endschema %}

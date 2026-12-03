@@ -1,0 +1,411 @@
+{{ 'featured-product.css' | asset_url | stylesheet_tag }}
+{{ 'component-product-media.js' | asset_url | script_tag_deferred }}
+
+{% if section.settings.item.images.size > 1 %}
+  {{ 'component-slider.css' | asset_url | stylesheet_tag }}
+  {{ 'component-slider.js' | asset_url | script_tag_deferred }}
+{% endif %}
+
+{% assign current_main_image = 1 %}
+{% assign product = section.settings.item %}
+{% assign product_image = product.images[0] %}
+{% assign default_variant = product.selected_or_first_available_variant %}
+
+{% for image in product.images %}
+  {% if default_variant.image == image %}
+    {% assign current_main_image = forloop.index %}
+  {% endif %}
+{% endfor %}
+
+<yc-section
+  style="
+    --section-space-top: {{ section.settings.space_top }}px;
+    --section-space-bottom: {{ section.settings.space_bottom }}px;
+    --section-bg-color: {{ section.settings.background_color.hex }};
+    --section-text-color: {{ section.settings.text_color.red }}, {{ section.settings.text_color.green }}, {{ section.settings.text_color.blue }};
+
+    --media-main-image-border-radius: {{ settings.button_border_radius }}px;
+    --media-gallery-border-radius: calc(var(--media-main-image-border-radius) * 0.66);
+    --accordion-border-radius: {{ settings.button_border_radius }}px;
+  "
+>
+  <yc-product class="single-product" product-id="{{ product.id }}" data-prevent-sticky>
+    <yc-product-media role="region" aria-label="Product images">
+      {% assign main_media = default_variant.image | default: product_image %}
+      {% assign main_is_video = false %}
+      {% if main_media contains 'youtube.com/vi' %}
+        {% assign main_is_video = true %}
+        {% assign main_video_id = main_media | split: '/' | slice: -2 | first %}
+      {% endif %}
+      <div class="main-image">
+        {% if product.images.size > 1 %}
+          <div class="count">
+            <span data-current-image>{{ current_main_image }}</span>
+            <span>/</span>
+            <span>{{ product.images.size }}</span>
+          </div>
+        {% endif %}
+        {% if product_image %}
+          <img
+            src="{{ main_media }}"
+            alt="{{ product.name }}"
+            height="100%"
+            width="100%"
+            data-main-image
+            {% if main_is_video %}
+              hidden
+            {% endif %}
+          >
+          <iframe
+            title="{{ product.name }}"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+            data-main-video
+            {% if main_is_video %}
+              src="https://www.youtube.com/embed/{{ main_video_id }}?enablejsapi=1"
+            {% else %}
+              hidden
+            {% endif %}
+          ></iframe>
+        {% else %}
+          <div class="placeholder">
+            {% render 'yc-placeholder', name: 'product' %}
+          </div>
+        {% endif %}
+      </div>
+      {% if product.images.size > 1 %}
+        <div class="gallery" data-gallery>
+          <yc-slider
+            arrows
+            responsive
+            per-move="page"
+            data-type="fit"
+            style="
+              --slider-gap: 8;
+              --slider-speed: 600;
+              --slider-height: auto;
+              --slider-per-page: 5;
+
+              --slider-max-items-lg: 4;
+              --slider-max-items-md: 5;
+            "
+            role="region"
+            aria-roledescription="carousel"
+          >
+            <div class="slider-area">
+              <div class="slider-box" data-slider-box>
+                <div class="slider-inner" data-slider>
+                  {% for image in product.images %}
+                    <yc-slider-item role="group" aria-roledescription="slide">
+                      {% assign index = forloop.index %}
+                      <label class="image" for="{{ index }}">
+                        <input
+                          type="radio"
+                          name="selected_image"
+                          id="{{ index }}"
+                          value="{{ index }}"
+                          aria-label="{{ product.name }} - {{ index }}"
+                          {% if default_variant.image == image or index == 1 %}
+                            checked
+                          {% endif %}
+                        >
+                        <img src="{{ image }}" alt="{{ product.name }}" height="100%" width="100%">
+                      </label>
+                    </yc-slider-item>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+            {% if product.images.size > 5 %}
+              <yc-slider-arrows data-position="right">
+                <div class="slider-arrows">
+                  <button class="icon" data-arrow="left" aria-label="previous" disabled>
+                    {% render 'yc-icon', name: 'arrow-left', size: 15 %}
+                  </button>
+                  <button class="icon" data-arrow="right" aria-label="next">
+                    {% render 'yc-icon', name: 'arrow-right', size: 15 %}
+                  </button>
+                </div>
+              </yc-slider-arrows>
+            {% endif %}
+          </yc-slider>
+        </div>
+      {% endif %}
+    </yc-product-media>
+    <yc-product-info role="complementary" aria-label="Product information">
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {% when 'title' %}
+            {% render 'product-title', title: product.name %}
+          {% when 'price' %}
+            {% assign product_price = default_variant.price | default: product.price %}
+            {% assign product_compare_at_price = default_variant.compare_at_price | default: product.compare_at_price %}
+            {% render 'product-price', price: product_price, compare_at_price: product_compare_at_price %}
+          {% when 'description' %}
+            {% render 'product-description', description: product.description %}
+          {% when 'rating' %}
+            {% render 'product-rating', rating: product.averageRating, show_avg_rating: true %}
+          {% when 'inventory_status' %}
+            {% if product.isTrackingInventory %}
+              {% render 'product-inventory-status',
+                count: default_variant.inventory,
+                threshold: block.settings.threshold,
+                show_count: block.settings.show_count
+              %}
+            {% endif %}
+          {% when 'countdown_timer' %}
+            {% render 'countdown-timer',
+              year: block.settings.year,
+              month: block.settings.month,
+              day: block.settings.day,
+              hour: block.settings.hour,
+              minute: block.settings.minute,
+              second: block.settings.second,
+              title: block.settings.title
+            %}
+          {% when 'accordion' %}
+            {% render 'product-accordion', title: block.settings.title, content: block.settings.content %}
+          {% when 'variants' %}
+            {% if product.options.size > 0 %}
+              {% render 'product-variants' %}
+            {% endif %}
+          {% when 'bundles' %}
+            {% if product.is_bundle %}
+              {% render 'yc-bundles' %}
+            {% endif %}
+          {% when 'buy_button' %}
+            {% render 'product-buy-button', product: product %}
+        {% endcase %}
+      {% endfor %}
+      {% unless section.blocks contains 'buy_button' %}
+        {% if product.options.size > 0 %}
+          {% render 'product-variants' %}
+        {% endif %}
+        {% render 'product-buy-button', product: product %}
+      {% endunless %}
+    </yc-product-info>
+  </yc-product>
+</yc-section>
+
+{% if product and product.options.size %}
+  {% javascript %}
+    if (!window.productsVariants["{{ product.id }}"]) {
+      window.productsVariants["{{ product.id }}"] = {{ product.variants | json }};
+    }
+  {% endjavascript %}
+{% endif %}
+
+<script type="application/ld+json">
+  {{ product.structured_data }}
+</script>
+
+{%- schema -%}
+{
+  "label": "t:sections.featured_product.label",
+  "templates": ["index"],
+  "settings": [
+    {
+      "id": "item",
+      "type": "product",
+      "label": "t:common.product.label"
+    },
+    {
+      "id": "text_color",
+      "type": "color",
+      "label": "t:common.colors.text_color",
+      "default": "#121212"
+    },
+    {
+      "id": "background_color",
+      "type": "color",
+      "label": "t:common.colors.background_color",
+      "default": "#FFFFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "t:common.spacing.section_spacing"
+    },
+    {
+      "id": "space_top",
+      "type": "range",
+      "label": "t:common.spacing.space_top",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "id": "space_bottom",
+      "type": "range",
+      "label": "t:common.spacing.space_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 50
+    }
+  ],
+  "blocks": [
+    {
+      "type": "inventory_status",
+      "label": "t:sections.featured_product.blocks.inventory_status.label",
+      "limit": 1,
+      "settings": [
+        {
+          "id": "threshold",
+          "type": "range",
+          "min": 1,
+          "max": 100,
+          "step": 1,
+          "default": 10,
+          "unit": "",
+          "label": "t:sections.featured_product.blocks.inventory_status.threshold"
+        },
+        {
+          "id": "show_count",
+          "type": "checkbox",
+          "default": true,
+          "label": "t:sections.featured_product.blocks.inventory_status.show_count"
+        }
+      ]
+    },
+    {
+      "type": "title",
+      "label": "t:sections.featured_product.blocks.title.label",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "price",
+      "label": "t:sections.featured_product.blocks.price.label",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "rating",
+      "label": "t:sections.featured_product.blocks.rating.label",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "description",
+      "label": "t:sections.featured_product.blocks.description.label",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "countdown_timer",
+      "label": "t:sections.featured_product.blocks.countdown_timer.label",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:common.content.title",
+          "placeholder": "t:sections.featured_product.blocks.countdown_timer.title_placeholder"
+        },
+        {
+          "id": "background_color",
+          "type": "color",
+          "label": "t:common.colors.background_color",
+          "default": "#ffffff"
+        },
+        {
+          "id": "foreground_color",
+          "type": "color",
+          "label": "t:common.colors.text_color",
+          "default": "#535151"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.featured_product.blocks.countdown_timer.countdown_end_date"
+        },
+        {
+          "type": "paragraph",
+          "content": "t:sections.featured_product.blocks.countdown_timer.date_paragraph"
+        },
+        {
+          "label": "t:sections.featured_product.blocks.countdown_timer.year",
+          "id": "year",
+          "type": "number",
+          "default": 2025
+        },
+        {
+          "label": "t:sections.featured_product.blocks.countdown_timer.month",
+          "id": "month",
+          "type": "number",
+          "default": 12
+        },
+        {
+          "label": "t:sections.featured_product.blocks.countdown_timer.day",
+          "id": "day",
+          "type": "number",
+          "default": 31
+        },
+        {
+          "label": "t:sections.featured_product.blocks.countdown_timer.hour",
+          "id": "hour",
+          "type": "number",
+          "default": 0
+        },
+        {
+          "label": "t:sections.featured_product.blocks.countdown_timer.minute",
+          "id": "minute",
+          "type": "number",
+          "default": 0
+        },
+        {
+          "label": "t:sections.featured_product.blocks.countdown_timer.second",
+          "id": "second",
+          "type": "number",
+          "default": 0
+        }
+      ]
+    },
+    {
+      "type": "accordion",
+      "label": "t:sections.featured_product.blocks.accordion.label",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:common.content.title",
+          "placeholder": "t:sections.featured_product.blocks.accordion.title_placeholder"
+        },
+        {
+          "type": "text",
+          "id": "content",
+          "label": "t:common.blocks.content",
+          "placeholder": "t:sections.featured_product.blocks.accordion.content_placeholder"
+        }
+      ]
+    },
+    {
+      "type": "variants",
+      "label": "t:sections.featured_product.blocks.variants.label",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "bundles",
+      "label": "t:sections.featured_product.blocks.bundles.label",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "bundles_title",
+          "label": "t:sections.featured_product.blocks.bundles.title",
+          "default": "t:sections.featured_product.blocks.bundles.default_title"
+        }
+      ]
+    },
+    {
+      "type": "buy_button",
+      "label": "t:sections.product_information.blocks.buy_button.label",
+      "limit": 1,
+      "settings": []
+    }
+  ]
+}
+{%- endschema -%}

@@ -1,0 +1,208 @@
+{{ 'layout-header.css' | asset_url | stylesheet_tag }}
+{{ 'component-drawer.css' | asset_url | stylesheet_tag }}
+{%- if section.settings.show_language_selector -%}
+  {{ 'component-select.css' | asset_url | stylesheet_tag }}
+{%- endif -%}
+
+{{ 'layout-header.js' | asset_url | script_tag_deferred }}
+{{ 'component-drawer.js' | asset_url | script_tag_deferred }}
+
+{% style %}
+  :root {
+    --header-bg-color: {{ section.settings.header_background_color.hex }};
+    --header-text-color: {{ section.settings.header_text_color.red }}, {{ section.settings.header_text_color.green }}, {{ section.settings.header_text_color.blue }};
+    --header-logo-width: {{ section.settings.logo_width }}px;
+  }
+{% endstyle %}
+
+<yc-header
+  {% if section.settings.header_sticky %}
+    data-sticky
+  {% endif %}
+  {% if section.settings.header_border %}
+    data-bottom-border
+  {% endif %}
+  data-desktop-logo-position="{{ section.settings.desktop_logo_position }}"
+  data-mobile-logo-position="{{ section.settings.mobile_logo_position }}"
+>
+  <div class="logo" data-block>
+    <a href="{{ routes.root_url }}" aria-label="home">
+      {% if section.settings.header_logo.src %}
+        <img
+          src="{{ section.settings.header_logo.src }}"
+          style="object-position: {{ section.settings.header_logo.presentation.focal_point }}"
+          alt="{{ store.name }}"
+          height="100%"
+          width="{{ section.settings.logo_width }}"
+        >
+      {% else %}
+        {{ store.name }}
+      {% endif %}
+    </a>
+  </div>
+  <div class="links" data-block>
+    <ul>
+      {% for link in main-link-list.links %}
+        <li {% if link.links.size > 0 %}data-has-submenu="true"{% endif %}>
+          <a class="yc-btn link" href="{{ link.url }}">
+            {{ link.title }}
+            {% if link.links.size > 0 %}
+              {% render 'yc-icon', name: 'chevron-down', size: 16 %}
+            {% endif %}
+          </a>
+          {% if link.links.size > 0 %}
+            <ul class="sub-links">
+              {% for sub_link in link.links %}
+                <li class="sub-link">
+                  <a href="{{ sub_link.url }}">
+                    <span>{{ sub_link.title }}</span>
+                    {% render 'yc-icon', name: 'caret-right', size: 16 %}
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+    {% render 'header-menu-drawer' %}
+  </div>
+  <div class="actions" data-block>
+    {%- if section.settings.show_language_selector -%}
+      {% render 'localization-form', context: 'header', label_style: section.settings.language_selector_label %}
+    {%- endif -%}
+    {% render 'header-search-drawer' %}
+    {% render 'header-cart-drawer' %}
+  </div>
+</yc-header>
+
+{% schema %}
+{
+  "label": "t:sections.header.label",
+  "tag": "header",
+  "limit": 1,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:sections.header.menu_links_paragraph"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.header.logo"
+    },
+    {
+      "type": "image_picker",
+      "id": "header_logo",
+      "label": "t:sections.header.logo"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "min": 60,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "label": "t:sections.header.width",
+      "default": 60
+    },
+    {
+      "type": "select",
+      "id": "desktop_logo_position",
+      "options": [
+        {
+          "value": "top-left",
+          "label": "t:sections.header.top_left"
+        },
+        {
+          "value": "top-center",
+          "label": "t:sections.header.top_center"
+        },
+        {
+          "value": "middle-left",
+          "label": "t:sections.header.middle_left"
+        },
+        {
+          "value": "middle-center",
+          "label": "t:sections.header.middle_center"
+        }
+      ],
+      "default": "middle-left",
+      "label": "t:sections.header.desktop_logo_position"
+    },
+    {
+      "type": "select",
+      "id": "mobile_logo_position",
+      "options": [
+        {
+          "value": "center",
+          "label": "t:common.alignment.center"
+        },
+        {
+          "value": "left",
+          "label": "t:common.alignment.left"
+        }
+      ],
+      "default": "center",
+      "label": "t:sections.header.mobile_logo_position"
+    },
+    {
+      "type": "header",
+      "content": "t:common.style.style"
+    },
+    {
+      "type": "checkbox",
+      "id": "header_sticky",
+      "label": "t:sections.header.sticky_mode",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "header_border",
+      "label": "t:sections.header.bottom_border",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "header_text_color",
+      "label": "t:common.colors.text_color",
+      "default": "#121212"
+    },
+    {
+      "type": "color",
+      "id": "header_background_color",
+      "label": "t:common.colors.background_color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.header.localization.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_language_selector",
+      "label": "t:sections.header.localization.show_language_selector",
+      "default": true
+    },
+    {
+      "type": "paragraph",
+      "content": "t:sections.header.localization.manage_languages"
+    },
+    {
+      "type": "select",
+      "id": "language_selector_label",
+      "label": "t:sections.header.localization.language_selector_label.label",
+      "options": [
+        {
+          "value": "name",
+          "label": "t:sections.header.localization.language_selector_label.options.name"
+        },
+        {
+          "value": "code",
+          "label": "t:sections.header.localization.language_selector_label.options.code"
+        }
+      ],
+      "default": "name"
+    }
+  ]
+}
+{% endschema %}

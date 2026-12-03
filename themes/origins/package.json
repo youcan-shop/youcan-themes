@@ -1,0 +1,20 @@
+{
+  "name": "origins",
+  "private": true,
+  "version": "1.4.0",
+  "type": "module",
+  "description": "A mobile-first, lightweight, and minimal theme",
+  "scripts": {
+    "clean:temp": "rm -rf ./.temp && mkdir -p ./.temp",
+    "sass": "sass ./styles:./.temp --no-source-map --watch",
+    "postcss": "postcss ./.temp/*.css --dir ./assets",
+    "watch:postcss": "onchange './.temp/*.css' -- pnpm run postcss",
+    "yc": "youcan theme:dev -p",
+    "dev": "npm-run-all clean:temp --parallel sass watch:postcss yc"
+  },
+  "devDependencies": {
+    "npm-run-all": "^4.1.5",
+    "onchange": "^7.1.0",
+    "sass": "^1.86.3"
+  }
+}
