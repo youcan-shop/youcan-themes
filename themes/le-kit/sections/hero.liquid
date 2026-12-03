@@ -4,6 +4,7 @@
 
 <div
   class="hero color-scheme color-{{ s.color_scheme }}{% if s.width == 'page' %} hero--boxed page-width{% endif %}"
+  {% unless s.width == 'page' %}data-header-overlay{% endunless %}
   data-height="{{ s.height }}"
   data-overlay="{{ s.overlay_style }}"
   style="--overlay-opacity: {{ s.overlay_opacity | divided_by: 100.0 }}; --section-pt: {{ s.padding_top }}px; --section-pb: {{ s.padding_bottom }}px;"
@@ -11,14 +12,15 @@
   <div class="hero__media media" aria-hidden="true">
     {% if s.video != blank %}
       {% render 'video-player', url: s.video, mode: 'background', poster: s.image, sizes: '100vw', eager: true, class: 'hero__video' %}
-    {% elsif s.image != blank %}
-      {% if s.image_mobile != blank %}
+    {% elsif s.image != blank or s.image_mobile != blank %}
+      {% assign desktop_image = s.image | default: s.image_mobile %}
+      {% if s.image != blank and s.image_mobile != blank %}
         <picture>
           <source media="(max-width: 749px)" srcset="{{ s.image_mobile | image_url: width: 750 }} 750w, {{ s.image_mobile | image_url: width: 1100 }} 1100w" sizes="100vw">
           {% render 'image', image: s.image, alt: '', sizes: '100vw', eager: true, width: 2400 %}
         </picture>
       {% else %}
-        {% render 'image', image: s.image, alt: '', sizes: '100vw', eager: true, width: 2400 %}
+        {% render 'image', image: desktop_image, alt: '', sizes: '100vw', eager: true, width: 2400 %}
       {% endif %}
     {% else %}
       {{ 'hero-1' | placeholder_svg_tag: 'placeholder-svg' }}
@@ -38,10 +40,12 @@
   .hero {
     position: relative;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     isolation: isolate;
     overflow: hidden;
   }
-  .hero > * { grid-area: 1 / 1; }
+  /* The media is positioned against the hero's own box; a grid area would offset it by the page gutter twice */
+  .hero > :not(.hero__media) { grid-area: 1 / 1; }
   .hero__media { position: absolute; inset: 0; z-index: -1; }
   .hero__media::after {
     content: "";
@@ -197,7 +201,7 @@
     {
       "type": "select",
       "id": "horizontal_alignment",
-      "label": "t:settings.horizontal_alignment",
+      "label": "t:settings.text_alignment",
       "options": [
         {
           "value": "flex-start",
@@ -221,7 +225,7 @@
     {
       "type": "select",
       "id": "vertical_alignment",
-      "label": "t:settings.vertical_alignment",
+      "label": "t:settings.vertical_position",
       "options": [
         {
           "value": "flex-start",
@@ -245,7 +249,7 @@
     {
       "type": "range",
       "id": "gap",
-      "label": "t:settings.gap",
+      "label": "t:settings.text_spacing",
       "min": 0,
       "max": 100,
       "step": 4,
@@ -283,8 +287,7 @@
       "default": 80
     },
     { "type": "header", "content": "t:content.advanced" },
-    { "type": "textarea", "id": "custom_css", "label": "t:settings.custom_css", "placeholder": "h2 { color: #e1116f; }" },
-    { "type": "paragraph", "content": "t:info.custom_css_section" }
+    { "type": "textarea", "id": "custom_css", "label": "t:settings.custom_css", "placeholder": "h2 { color: #e1116f; }" }
   ],
   "presets": [
     {

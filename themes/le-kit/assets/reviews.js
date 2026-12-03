@@ -5,13 +5,18 @@ import { translate } from "@theme/utilities";
 const MAX_UPLOAD_MB = 2;
 
 /**
- * Product reviews loaded with youcanjs, and the "write a review" dialog with a `product_review` form.
+ * Product reviews loaded with youcanjs into a carousel, a details drawer (full text and a photo slider) opened
+ * from each review, and the "write a review" dialog with a `product_review` form.
  *
- * Refs: `list`, `empty`, `count`, `moreButton`, `reviewTemplate`, `starTemplate`,
+ * Refs: `empty`, `count`, `moreButton`, `reviewTemplate`, `starTemplate`, `detailDrawer`, `galleryTemplate`, `dotTemplate`,
  * and for the form: `openFormButton`, `dialog`, `upload`, `previews`.
+ * The list (`[data-reviews-list]`) is the track of a nested `ui-carousel`, so it isn't one of this element's refs.
  */
 class ReviewsComponent extends Component {
-  requiredRefs = ["list", "empty", "reviewTemplate", "starTemplate"];
+  requiredRefs = ["empty", "reviewTemplate", "starTemplate"];
+
+  /** @type {any[]} */
+  #reviews = [];
 
   connectedCallback() {
     super.connectedCallback();
@@ -24,9 +29,16 @@ class ReviewsComponent extends Component {
       /** @type {SubmitEvent} */ (event).submitter?.setAttribute("data-loading", "");
     }, { signal: this.signal });
 
+    this.list.addEventListener("click", (event) => this.#onReviewClick(event), { signal: this.signal });
+
     if (this.querySelector("[data-review-submitted]")) showToast(this.dataset.submittedMessage ?? "", "success");
 
     this.load(this.limit);
+  }
+
+  /** @returns {HTMLElement} */
+  get list() {
+    return /** @type {HTMLElement} */ (this.querySelector("[data-reviews-list]"));
   }
 
   get productId() {
@@ -41,7 +53,8 @@ class ReviewsComponent extends Component {
   async load(limit) {
     if (!window.youcanjs) return;
 
-    const { list, empty, count, moreButton } = this.refs;
+    const { empty, count, moreButton } = this.refs;
+    const list = this.list;
     moreButton?.setAttribute("data-loading", "");
 
     try {
@@ -49,7 +62,9 @@ class ReviewsComponent extends Component {
       const reviews = await response.data();
       const total = response.meta?.pagination?.total ?? reviews.length;
 
-      list.replaceChildren(...reviews.map((/** @type {any} */ review) => this.#renderReview(review)));
+      this.#reviews = reviews;
+      list.replaceChildren(...reviews.map((/** @type {any} */ review, /** @type {number} */ index) => this.#renderReview(review, index)));
+      /** @type {any} */ (list.closest("ui-carousel"))?.refresh?.();
       empty.hidden = reviews.length > 0;
       if (moreButton) moreButton.hidden = !limit || total <= reviews.length;
 
@@ -66,31 +81,132 @@ class ReviewsComponent extends Component {
     }
   }
 
-  /** @param {any} review */
-  #renderReview(review) {
+  /**
+   * @param {any} review
+   * @param {number} index
+   */
+  #renderReview(review, index) {
     const fragment = /** @type {DocumentFragment} */ (this.refs.reviewTemplate.content.cloneNode(true));
     const find = (/** @type {string} */ name) => /** @type {HTMLElement} */ (fragment.querySelector(`[data-review-${name}]`));
 
-    for (let i = 0; i < 5; i++) {
-      const star = /** @type {DocumentFragment} */ (this.refs.starTemplate.content.cloneNode(true));
-      if (review.ratings <= i) star.firstElementChild?.classList.add("reviews__star--empty");
-      find("stars").append(star);
-    }
+    /** @type {HTMLElement} */ (fragment.firstElementChild).dataset.reviewIndex = String(index);
+    this.#renderStars(find("stars"), review.ratings);
     find("rating-label").textContent = `${review.ratings}/5`;
     find("content").innerHTML = review.content ?? "";
 
-    const name = `${review.first_name ?? ""} ${review.last_name ?? ""}`.trim();
+    const name = this.#authorName(review);
     if (name) find("author").textContent = name;
 
     if (review.images_urls?.length) {
       const images = find("images");
       images.hidden = false;
       images.append(
-        ...review.images_urls.map((/** @type {string} */ src) => Object.assign(document.createElement("img"), { src, alt: "", loading: "lazy" })),
+        ...review.images_urls.map((/** @type {string} */ src, /** @type {number} */ imageIndex) => {
+          const button = Object.assign(document.createElement("button"), { type: "button", className: "review__image" });
+          button.dataset.imageIndex = String(imageIndex);
+          button.setAttribute("aria-label", `${imageIndex + 1} / ${review.images_urls.length}`);
+          button.append(Object.assign(document.createElement("img"), { src, alt: "", loading: "lazy" }));
+          return button;
+        }),
       );
     }
 
     return fragment;
+  }
+
+  /**
+   * @param {HTMLElement} target
+   * @param {number} rating
+   */
+  #renderStars(target, rating) {
+    target.replaceChildren();
+    for (let i = 0; i < 5; i++) {
+      const star = /** @type {DocumentFragment} */ (this.refs.starTemplate.content.cloneNode(true));
+      if (rating <= i) star.firstElementChild?.classList.add("reviews__star--empty");
+      target.append(star);
+    }
+  }
+
+  /** @param {any} review */
+  #authorName(review) {
+    return `${review.first_name ?? ""} ${review.last_name ?? ""}`.trim();
+  }
+
+  /** @param {Event} event */
+  #onReviewClick(event) {
+    const target = /** @type {HTMLElement} */ (event.target);
+    const card = /** @type {HTMLElement | null} */ (target.closest("[data-review-index]"));
+    const image = /** @type {HTMLElement | null} */ (target.closest("[data-image-index]"));
+    if (!card || (!image && !target.closest("[data-review-open]"))) return;
+
+    const review = this.#reviews[Number(card.dataset.reviewIndex)];
+    if (review) this.#openDetail(review, Number(image?.dataset.imageIndex ?? 0));
+  }
+
+  /**
+   * @param {any} review
+   * @param {number} start Photo to show first
+   */
+  #openDetail(review, start) {
+    /** @type {HTMLElement | undefined} */
+    const drawer = this.refs.detailDrawer;
+    if (!drawer) return;
+
+    const find = (/** @type {string} */ name) => /** @type {HTMLElement} */ (drawer.querySelector(`[data-detail-${name}]`));
+    const images = /** @type {string[]} */ (review.images_urls ?? []);
+
+    this.#renderStars(find("stars"), review.ratings);
+    find("rating-label").textContent = `${review.ratings}/5`;
+    find("author").textContent =
+      this.#authorName(review) || this.refs.reviewTemplate.content.querySelector("[data-review-author]")?.textContent?.trim() || "";
+    find("content").innerHTML = review.content ?? "";
+
+    const gallery = find("gallery");
+    gallery.replaceChildren();
+    const carousel = images.length ? this.#renderGallery(images) : null;
+    if (carousel) gallery.append(carousel);
+
+    drawer.showPopover();
+    if (carousel && start > 0) {
+      requestAnimationFrame(() => {
+        const track = /** @type {HTMLElement} */ (carousel.querySelector(".slider__track"));
+        const item = /** @type {HTMLElement} */ (track.children[start]);
+        const first = /** @type {HTMLElement} */ (track.children[0]);
+        if (!item) return;
+        track.style.scrollBehavior = "auto";
+        track.scrollLeft = item.offsetLeft - first.offsetLeft;
+        track.style.removeProperty("scroll-behavior");
+      });
+    }
+  }
+
+  /**
+   * A product media slider (quick view styles) for the review's photos. Built fresh for each review so the
+   * carousel wires its arrows and dots when it connects.
+   * @param {string[]} images
+   */
+  #renderGallery(images) {
+    const fragment = /** @type {DocumentFragment} */ (this.refs.galleryTemplate.content.cloneNode(true));
+    const carousel = /** @type {HTMLElement} */ (fragment.firstElementChild);
+    const track = /** @type {HTMLElement} */ (carousel.querySelector(".slider__track"));
+    const dots = /** @type {HTMLElement} */ (carousel.querySelector(".product-media__dots"));
+
+    images.forEach((src, index) => {
+      const item = Object.assign(document.createElement("li"), { className: "media product-media__item" });
+      item.dataset.carouselItem = "";
+      item.append(Object.assign(document.createElement("img"), { src, alt: "", loading: index === 0 ? "eager" : "lazy" }));
+      track.append(item);
+
+      if (images.length > 1) {
+        const dot = /** @type {HTMLElement} */ (/** @type {DocumentFragment} */ (this.refs.dotTemplate.content.cloneNode(true)).firstElementChild);
+        dot.setAttribute("aria-label", (dot.getAttribute("aria-label") ?? "").replace("[index]", String(index + 1)));
+        if (index === 0) dot.setAttribute("aria-current", "true");
+        dots.append(dot);
+      }
+    });
+
+    if (images.length < 2) carousel.querySelectorAll(".product-media__arrow, .product-media__dots").forEach((element) => element.remove());
+    return carousel;
   }
 
   #onUpload() {

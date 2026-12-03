@@ -138,7 +138,7 @@ if (!customElements.get("ui-cart")) customElements.define("ui-cart", CartCompone
 if (!customElements.get("ui-cart-bubble")) customElements.define("ui-cart-bubble", CartBubbleComponent);
 
 /** Re-renders every `<ui-cart>` on the page; the cart page reloads if section rendering fails. */
-export async function refreshCarts() {
+async function refreshCarts() {
   const carts = /** @type {HTMLElement[]} */ ([...document.querySelectorAll("ui-cart[data-cart-section]")]);
   const ids = [...new Set(carts.map((cart) => cart.dataset.cartSection ?? ""))];
   if (!ids.length) return;

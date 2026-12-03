@@ -8,7 +8,7 @@ const TIMING = { duration: 280, easing: "cubic-bezier(0.4, 0, 0.2, 1)" };
  * @param {HTMLDetailsElement} details
  * @param {boolean} open
  */
-export function animateDetails(details, open) {
+function animateDetails(details, open) {
   const summary = /** @type {HTMLElement} */ (details.querySelector(":scope > summary"));
   const content = [...details.children].filter((child) => child !== summary);
   const from = details.getBoundingClientRect().height;

@@ -33,12 +33,14 @@
       data-height="{{ s.height }}"
       style="--hotspots-height: {{ min_height }};"
     >
-      {% if s.image != blank %}
+      {% if s.image != blank or s.image_mobile != blank %}
+        {% comment %} Either image alone is used on every screen size {% endcomment %}
+        {% assign desktop_image = s.image | default: s.image_mobile %}
         <picture>
-          {% if s.image_mobile != blank %}
+          {% if s.image != blank and s.image_mobile != blank %}
             <source media="(max-width: 749px)" srcset="{{ s.image_mobile | image_url: width: 750 }} 750w, {{ s.image_mobile | image_url: width: 1100 }} 1100w" sizes="100vw">
           {% endif %}
-          {% render 'image', image: s.image, alt: s.image_alt, sizes: '100vw', width: 2400 %}
+          {% render 'image', image: desktop_image, alt: s.image_alt, sizes: '100vw', width: 2400 %}
         </picture>
       {% else %}
         {{ 'hero-1' | placeholder_svg_tag: 'placeholder-svg' }}
@@ -71,8 +73,8 @@
   "max_blocks": 10,
   "blocks": [{ "type": "_hotspot" }],
   "settings": [
-    { "type": "inline_richtext", "id": "heading", "label": "t:settings.heading", "default": "t:defaults.hotspots_heading" },
-    { "type": "text", "id": "description", "label": "t:settings.description" },
+    { "type": "text", "id": "heading", "label": "t:settings.heading", "default": "t:defaults.hotspots_heading" },
+    { "type": "textarea", "id": "description", "label": "t:settings.description" },
     {
       "type": "select",
       "id": "header_alignment",
@@ -117,8 +119,7 @@
     { "type": "range", "id": "padding_top", "label": "t:settings.padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 80 },
     { "type": "range", "id": "padding_bottom", "label": "t:settings.padding_bottom", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 80 },
     { "type": "header", "content": "t:content.advanced" },
-    { "type": "textarea", "id": "custom_css", "label": "t:settings.custom_css", "placeholder": "h2 { color: #e1116f; }" },
-    { "type": "paragraph", "content": "t:info.custom_css_section" }
+    { "type": "textarea", "id": "custom_css", "label": "t:settings.custom_css", "placeholder": "h2 { color: #e1116f; }" }
   ],
   "presets": [
     {

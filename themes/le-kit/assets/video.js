@@ -6,12 +6,12 @@ import { Component } from "@theme/component";
  * @param {boolean} background
  * @returns {{ src: string, ratio: number } | null}
  */
-export function videoEmbed(url, background) {
+function videoEmbed(url, background) {
   let match;
 
   if ((match = url.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/))) {
     const id = match[1];
-    const params = background ? `autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&disablekb=1` : "autoplay=1";
+    const params = background ? `autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&disablekb=1` : "autoplay=1&enablejsapi=1";
     return { src: `https://www.youtube-nocookie.com/embed/${id}?${params}&playsinline=1&rel=0`, ratio: url.includes("/shorts/") ? 9 / 16 : 16 / 9 };
   }
 
@@ -49,6 +49,7 @@ class VideoComponent extends Component {
     this.refs.playButton?.addEventListener("click", () => this.play(), { signal });
 
     if (this.hasAttribute("data-auto-poster")) this.#loadPoster();
+    this.#checkYoutubeThumbnail();
 
     if (this.dataset.mode === "background" && !this.refs.video) {
       const observer = new IntersectionObserver(
@@ -84,8 +85,15 @@ class VideoComponent extends Component {
     this.setAttribute("data-playing", "");
   }
 
+  /** Pauses a file, or a YouTube / Vimeo player through its postMessage API (e.g. when its slide leaves the screen). */
   pause() {
     this.refs.video?.pause();
+    const frame = /** @type {HTMLIFrameElement | null} */ (this.querySelector("iframe.video-player__frame"));
+    if (frame?.contentWindow) {
+      if (/youtube/.test(frame.src)) frame.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', "*");
+      else if (/vimeo/.test(frame.src)) frame.contentWindow.postMessage('{"method":"pause"}', "*");
+      return;
+    }
     this.removeAttribute("data-playing");
   }
 
@@ -110,6 +118,41 @@ class VideoComponent extends Component {
     } catch {
       // The placeholder stays
     }
+  }
+
+  /**
+   * YouTube answers a missing thumbnail size (or an unknown video) with a 120×90 grey image instead of an error,
+   * so each candidate is checked by size: the high-res cover, then the Shorts cover, then the standard one.
+   * When none is real the placeholder stays.
+   */
+  #checkYoutubeThumbnail() {
+    /** @type {HTMLImageElement | null} */
+    const image = this.querySelector("img[data-youtube-id]");
+    if (!image) return;
+
+    const { signal } = this;
+    const id = image.dataset.youtubeId;
+    const candidates = [
+      image.src,
+      ...((this.dataset.url ?? "").includes("/shorts/") ? [`https://i.ytimg.com/vi/${id}/oardefault.jpg`] : []),
+      `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+    ];
+    let index = 0;
+
+    const next = () => {
+      index += 1;
+      if (index < candidates.length) image.src = candidates[index];
+      else image.remove();
+    };
+    const check = () => {
+      if (image.naturalWidth <= 120) return next();
+      image.setAttribute("data-ready", "");
+      this.querySelector(".placeholder-svg")?.remove();
+    };
+
+    image.addEventListener("load", check, { signal });
+    image.addEventListener("error", next, { signal });
+    if (image.complete) image.naturalWidth ? check() : next();
   }
 
   /** @param {boolean} background */

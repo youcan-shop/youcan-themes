@@ -22,13 +22,20 @@
     <ul class="slider__track product-media__track" role="list" ref="track">
       {% for image in p.images %}
         <li class="media product-media__item" data-carousel-item data-image="{{ image }}">
-          {% render 'image',
-            image: image,
-            alt: p.name,
-            width: 1600,
-            sizes: '(min-width: 990px) 55vw, 100vw',
-            eager: forloop.first
-          %}
+          {% if image contains 'youtube.com/vi' %}
+            {% comment %} A YouTube video added to the product comes through as its thumbnail: youtube.com/vi/<id>/… {% endcomment %}
+            {% assign youtube_id = image | split: '/' | slice: -2 | first %}
+            {% assign youtube_url = 'https://www.youtube.com/watch?v=' | append: youtube_id %}
+            {% render 'video-player', url: youtube_url, mode: 'click', alt: p.name, eager: forloop.first %}
+          {% else %}
+            {% render 'image',
+              image: image,
+              alt: p.name,
+              width: 1600,
+              sizes: '(min-width: 990px) 55vw, 100vw',
+              eager: forloop.first
+            %}
+          {% endif %}
         </li>
       {% endfor %}
     </ul>
@@ -51,6 +58,9 @@
               {% if forloop.first %}aria-current="true"{% endif %}
             >
               {% render 'image', image: image, alt: '', width: 200, sizes: '80px' %}
+              {% if image contains 'youtube.com/vi' %}
+                <span class="product-media__thumbnail-play" aria-hidden="true">{% render 'icon', name: 'play', px: 14 %}</span>
+              {% endif %}
             </button>
           {% endfor %}
         </div>
@@ -76,6 +86,11 @@
 </ui-carousel>
 
 {% render 'custom-css', css: block.settings.custom_css, block_id: block.id %}
+
+{% stylesheet %}
+  .product-media__thumbnail { position: relative; }
+  .product-media__thumbnail-play { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgb(0 0 0 / 0.25); }
+{% endstylesheet %}
 
 {% schema %}
 {
@@ -129,8 +144,7 @@
       "default": "cover"
     },
     { "type": "header", "content": "t:content.advanced" },
-    { "type": "textarea", "id": "custom_css", "label": "t:settings.custom_css", "placeholder": "color: #e1116f;" },
-    { "type": "paragraph", "content": "t:info.custom_css_block" }
+    { "type": "textarea", "id": "custom_css", "label": "t:settings.custom_css", "placeholder": "color: #e1116f;" }
   ]
 }
 {% endschema %}

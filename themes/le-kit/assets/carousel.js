@@ -10,7 +10,7 @@ import { Component } from "@theme/component";
  *
  * @fires CustomEvent#carousel:change
  */
-export class CarouselComponent extends Component {
+class CarouselComponent extends Component {
   index = 0;
 
   /** @type {number | undefined} */
@@ -96,6 +96,13 @@ export class CarouselComponent extends Component {
     this.refs.track.scrollTo({ left, behavior: "smooth" });
     this.index = target;
     this.#update();
+  }
+
+  /** Re-reads the slides after they changed (e.g. loaded later): arrows, dots, counter and progress bar. */
+  refresh() {
+    if (this.index > this.#maxIndex) this.index = this.#maxIndex;
+    this.#update();
+    this.#updateProgress();
   }
 
   play() {
@@ -203,6 +210,7 @@ export class CarouselComponent extends Component {
     if (counter) counter.textContent = String(this.index + 1);
     this.items.forEach((item, index) => {
       item.toggleAttribute("data-active", index === this.index);
+      if (index !== this.index) item.querySelectorAll("ui-video[data-playing]").forEach((video) => /** @type {any} */ (video).pause?.());
       // Lazy images in a horizontal track load late
       if (index === this.index || index === (this.index + 1) % this.items.length) {
         item.querySelectorAll("img[loading='lazy']").forEach((img) => (img.loading = "eager"));

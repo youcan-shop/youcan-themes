@@ -1,8 +1,9 @@
 {%- liquid
+  assign background = block.settings.background | default: 'none'
   assign scheme_class = ''
-  if block.settings.use_color_scheme
+  unless background == 'none'
     assign scheme_class = 'color-scheme color-' | append: block.settings.color_scheme
-  endif
+  endunless
 -%}
 
 <div
@@ -14,7 +15,7 @@
   style="--group-padding: {{ block.settings.padding }}px;"
   {{ block.youcan_attributes }} data-block-id="{{ block.id }}"
 >
-  {% if block.settings.background_image != blank or block.settings.background_placeholder %}
+  {% if background == 'image' %}
     <div class="group-block__background media" aria-hidden="true" style="--overlay-opacity: {{ block.settings.overlay_opacity | divided_by: 100.0 }};">
       {% if block.settings.background_image != blank %}
         {% render 'image', image: block.settings.background_image, alt: '', sizes: '(min-width: 750px) 50vw, 100vw' %}
@@ -82,7 +83,7 @@
     {
       "type": "select",
       "id": "horizontal_alignment",
-      "label": "t:settings.horizontal_alignment",
+      "label": "t:settings.horizontal_position",
       "options": [
         { "value": "flex-start", "label": "t:options.start" },
         { "value": "center", "label": "t:options.center" },
@@ -94,7 +95,7 @@
     {
       "type": "select",
       "id": "vertical_alignment",
-      "label": "t:settings.vertical_alignment",
+      "label": "t:settings.vertical_position",
       "options": [
         { "value": "flex-start", "label": "t:options.top" },
         { "value": "center", "label": "t:options.middle" },
@@ -106,7 +107,7 @@
     {
       "type": "range",
       "id": "gap",
-      "label": "t:settings.gap",
+      "label": "t:settings.spacing",
       "min": 0,
       "max": 100,
       "step": 4,
@@ -148,19 +149,29 @@
     },
     { "type": "header", "content": "t:content.appearance" },
     {
-      "type": "checkbox",
-      "id": "use_color_scheme",
-      "label": "t:settings.use_color_scheme",
-      "default": false
+      "type": "select",
+      "id": "background",
+      "label": "t:settings.background",
+      "options": [
+        { "value": "none", "label": "t:options.none" },
+        { "value": "color", "label": "t:options.color" },
+        { "value": "image", "label": "t:options.image" }
+      ],
+      "default": "none"
     },
     {
       "type": "color_scheme",
       "id": "color_scheme",
       "label": "t:settings.color_scheme",
-      "default": "scheme-1",
-      "visible_if": { "setting_id": "use_color_scheme", "value": true }
+      "default": "scheme-2",
+      "visible_if": "{{ block.settings.background != 'none' }}"
     },
-    { "type": "image_picker", "id": "background_image", "label": "t:settings.background_image" },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "t:settings.background_image",
+      "visible_if": { "setting_id": "background", "value": "image" }
+    },
     {
       "type": "range",
       "id": "overlay_opacity",
@@ -170,14 +181,7 @@
       "step": 5,
       "unit": "%",
       "default": 0,
-      "visible_if": "{{ block.settings.background_image != blank or block.settings.background_placeholder }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "background_placeholder",
-      "label": "t:settings.background_placeholder",
-      "default": false,
-      "visible_if": "{{ block.settings.background_image == blank }}"
+      "visible_if": { "setting_id": "background", "value": "image" }
     },
     { "type": "checkbox", "id": "border", "label": "t:settings.border", "default": false },
     { "type": "checkbox", "id": "rounded", "label": "t:settings.rounded_corners", "default": false },
@@ -190,8 +194,7 @@
     },
     { "type": "paragraph", "content": "t:info.link_label" },
     { "type": "header", "content": "t:content.advanced" },
-    { "type": "textarea", "id": "custom_css", "label": "t:settings.custom_css", "placeholder": "color: #e1116f;" },
-    { "type": "paragraph", "content": "t:info.custom_css_block" }
+    { "type": "textarea", "id": "custom_css", "label": "t:settings.custom_css", "placeholder": "color: #e1116f;" }
   ],
   "presets": [
     {

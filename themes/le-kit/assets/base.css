@@ -84,7 +84,6 @@ html {
   scroll-padding-top: var(--header-height);
 }
 
-/* Nothing should ever scroll the page sideways (clip keeps position: sticky working) */
 html,
 body {
   overflow-x: clip;
@@ -294,7 +293,6 @@ h6,
   border: 0;
 }
 
-/* Higher specificity than .button, which sets position: relative */
 .button.skip-link {
   position: absolute;
   inset-block-start: var(--space-xs);
@@ -380,6 +378,15 @@ h6,
   margin-inline-start: auto;
 }
 
+.section-header[data-align="center"] .slider__controls {
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.section-header[data-align="center"] .section-header__arrows {
+  margin-inline-start: 0;
+}
+
 @media (min-width: 990px) {
   .section-header[data-align="split"] {
     grid-template-columns: minmax(0, 1fr) minmax(0, 444px);
@@ -408,7 +415,7 @@ h6,
   min-width: 0;
 }
 
-.layout-panel[data-direction="row"] > :is(.group-block, .text-block, .image-block, .video-block, .accordion-block, .product-list-block, .comparison, .featured-collection-block) {
+.layout-panel[data-direction="row"] > :is(.group-block, .text-block, .image-block, .video-block, .accordion-block, .comparison, .featured-collection-block) {
   flex: 1 1 0;
 }
 
@@ -426,6 +433,11 @@ h6,
   .layout-panel[data-mobile-stack] {
     flex-direction: column;
     align-items: var(--align-items-mobile, stretch);
+    justify-content: flex-start;
+  }
+
+  .layout-panel[data-direction="row"][data-mobile-stack] > * {
+    flex: 0 0 auto;
   }
 }
 
@@ -533,7 +545,6 @@ h6,
   outline-offset: 2px;
 }
 
-/* Outline: the neutral button (secondary in theme settings) */
 .button--secondary {
   --button-bg: var(--color-secondary);
   --button-fg: var(--color-secondary-foreground);
@@ -682,7 +693,6 @@ h6,
   min-width: 0;
 }
 
-/* Required fields: an asterisk after the label */
 .field:has(:is(input, select, textarea)[required]) > .field__label::after,
 .field:has(:is(input, select, textarea)[required]) > .auth__label-row > :first-child::after {
   content: " *";
@@ -803,7 +813,6 @@ h6,
   border-color: color-mix(in srgb, var(--color-sale) 48%, var(--color-background));
 }
 
-/* Compact trigger (phone country code): flag + short code + chevrons, no field chrome */
 .select-trigger--compact {
   display: inline-flex;
   align-items: center;
@@ -1234,7 +1243,6 @@ input[type="checkbox"]:focus-visible {
 }
 
 @media (min-width: 750px) {
-  /* Floating sheet, inset from the viewport edges */
   .drawer {
     --sheet-offset: calc(100% + var(--sheet-inset) + 8px);
     inset: var(--sheet-inset) var(--sheet-inset) var(--sheet-inset) auto;
@@ -1344,7 +1352,6 @@ dialog[open]::backdrop {
   background-color: var(--color-background);
 }
 
-/* Dialog: centered slightly above the middle on desktop, bottom sheet on mobile */
 dialog {
   position: fixed;
   inset: 0;
@@ -1465,13 +1472,6 @@ ui-carousel {
   gap: var(--space-xs);
 }
 
-.slider__dots {
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-  margin-block-start: var(--space-md);
-}
-
 .slider__dot {
   width: 8px;
   height: 8px;
@@ -1530,6 +1530,15 @@ ui-carousel {
   object-fit: cover;
 }
 
+.video-player__thumbnail {
+  position: absolute;
+  inset: 0;
+}
+
+.video-player__thumbnail:not([data-ready]) {
+  opacity: 0;
+}
+
 .video-player__frame {
   position: absolute;
   inset: 0;
@@ -1543,6 +1552,7 @@ ui-carousel {
 }
 
 .video-player[data-mode="background"] .video-player__frame {
+  max-width: none;
   inset: 50% auto auto 50%;
   width: max(100cqw, 100cqh * var(--embed-ratio, 1.7778));
   height: max(100cqh, 100cqw / var(--embed-ratio, 1.7778));
@@ -1752,7 +1762,6 @@ ui-carousel {
   }
 }
 
-/* Quick view button */
 .product-card__quick-view {
   position: absolute;
   inset-block-start: var(--space-md);
@@ -1908,7 +1917,6 @@ ui-carousel {
   pointer-events: none;
 }
 
-/* Card buttons: medium on desktop, small on mobile */
 @media (max-width: 749px) {
   .product-card__action .button {
     height: 40px;
@@ -2303,7 +2311,6 @@ ui-carousel {
 }
 
 /* ---------- Motion ---------- */
-/* Reveal sections on scroll (Theme settings > Animations). Only active once JS runs. */
 [data-reveal-pending] {
   transition:
     opacity 600ms var(--ease),
@@ -2315,12 +2322,10 @@ ui-carousel {
   translate: 0 24px;
 }
 
-/* Header dropdowns */
 .header-menu__dropdown[open] > .header-menu__submenu {
   animation: pop-in var(--duration) var(--ease);
 }
 
-/* Quick view content */
 .quick-add__content > * {
   animation: fade-in var(--duration) var(--ease);
 }
@@ -2345,7 +2350,6 @@ ui-carousel {
 }
 
 @media (max-width: 749px) {
-  /* Drawers that become bottom sheets on mobile (express checkout) */
   .drawer.drawer--sheet-mobile {
     --sheet-offset: 100%;
     inset: auto 0 0 0;
@@ -2394,7 +2398,6 @@ ui-carousel {
     padding-block-start: 10px;
   }
 
-  /* Headers of sheets are drag zones too */
   :is(dialog, .drawer--sheet-mobile) :is(.drawer__header, .account-dialog__header, .review-form__header, .popup-link__header),
   .select-popup--drawer .select-popup__header {
     touch-action: none;

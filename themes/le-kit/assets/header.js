@@ -3,10 +3,15 @@ import { Component } from "@theme/component";
 /**
  * Site header: closes desktop dropdowns on outside click / Escape, hides on scroll down
  * (`data-sticky="scroll-up"`) and swaps the transparent scheme once the page scrolls.
+ * The transparent header only overlays a first section that opts in with `data-header-overlay`
+ * (full-bleed media); above anything else it stays solid (`data-no-overlay`).
  * Its rendered height is shared as `--header-height`, it grows with a tall logo.
  */
 class HeaderComponent extends Component {
   #lastScroll = 0;
+
+  /** @type {MutationObserver | undefined} */
+  #mainObserver;
 
   #resizeObserver = new ResizeObserver(() =>
     document.documentElement.style.setProperty("--header-height", `${Math.round(this.getBoundingClientRect().height)}px`),
@@ -17,6 +22,15 @@ class HeaderComponent extends Component {
     const { signal } = this;
 
     this.#resizeObserver.observe(this);
+
+    if (this.hasAttribute("data-transparent")) {
+      this.#syncOverlay();
+      const main = document.getElementById("main-content");
+      if (main && this.hasAttribute("data-design-mode")) {
+        this.#mainObserver = new MutationObserver(() => this.#syncOverlay());
+        this.#mainObserver.observe(main, { childList: true, subtree: true });
+      }
+    }
 
     this.dropdowns.forEach((dropdown) =>
       dropdown.addEventListener(
@@ -41,6 +55,7 @@ class HeaderComponent extends Component {
   disconnectedCallback() {
     super.disconnectedCallback();
     this.#resizeObserver.disconnect();
+    this.#mainObserver?.disconnect();
   }
 
   /** @returns {HTMLDetailsElement[]} */
@@ -65,10 +80,20 @@ class HeaderComponent extends Component {
     this.#updateTransparency();
   }
 
+  #syncOverlay() {
+    const main = document.getElementById("main-content");
+    const first = [...(main?.children ?? [])].find((element) => !element.matches("script, style, link, template"));
+    const overlay = Boolean(first?.matches("[data-header-overlay]") || first?.querySelector("[data-header-overlay]"));
+    if (this.hasAttribute("data-no-overlay") === !overlay) return;
+
+    this.toggleAttribute("data-no-overlay", !overlay);
+    this.#updateTransparency();
+  }
+
   #updateTransparency() {
     if (!this.hasAttribute("data-transparent")) return;
 
-    const solid = window.scrollY > 8 || this.dropdowns.some((dropdown) => dropdown.open);
+    const solid = this.hasAttribute("data-no-overlay") || window.scrollY > 8 || this.dropdowns.some((dropdown) => dropdown.open);
     const { schemeClass = "", transparentClass = "" } = this.dataset;
 
     this.toggleAttribute("data-transparent-active", !solid);

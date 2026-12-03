@@ -1,0 +1,75 @@
+{% comment %}
+  Renders the language selector (only when the store has more than one language):
+  a trigger in the header or the mobile menu, and the drawer it opens.
+
+  Accepts:
+  - part: {String} 'trigger' (default) or 'drawer'
+  - context: {String} trigger placement: 'header' (default) or 'menu'
+  - label_style: {String} trigger label: 'name' (Français, default) or 'code' (FR)
+
+  Usage:
+  {% render 'language-selector', part: 'trigger', label_style: section.settings.language_label %}
+  {% render 'language-selector', part: 'drawer' %}
+{% endcomment %}
+
+{%- liquid
+  assign part = part | default: 'trigger'
+  assign context = context | default: 'header'
+  assign current_code = localization.language.iso_code
+  assign current_name = localization.language.endonym_name | capitalize
+  assign current_label = current_name
+  if label_style == 'code'
+    assign current_label = current_code | upcase
+  endif
+-%}
+
+{%- if localization.available_languages.size > 1 -%}
+  {%- if part == 'drawer' -%}
+    <div class="drawer language-drawer color-scheme color-{{ settings.drawer_color_scheme | default: 'scheme-1' }}" id="language-drawer" popover aria-labelledby="language-drawer-title">
+      <div class="drawer__header">
+        <h2 class="drawer__title" id="language-drawer-title">{{ 'general.language' | t }}</h2>
+        <button class="button button--ghost button--icon" type="button" popovertarget="language-drawer" popovertargetaction="hide" aria-label="{{ 'accessibility.close' | t }}">
+          {% render 'icon', name: 'close' %}
+        </button>
+      </div>
+      <div class="drawer__body">
+        {%- form 'localization', class: 'language-drawer__list' -%}
+          {%- for language in localization.available_languages -%}
+            <button
+              class="language-drawer__option"
+              type="submit"
+              name="language_code"
+              value="{{ language.iso_code }}"
+              lang="{{ language.iso_code }}"
+              {% if language.iso_code == current_code %}aria-current="true"{% endif %}
+            >
+              <span class="language-drawer__name">
+                {{ language.endonym_name | capitalize }}
+                <span class="language-drawer__code">{{ language.iso_code | upcase }}</span>
+              </span>
+              <span class="language-drawer__radio" aria-hidden="true"></span>
+            </button>
+          {%- endfor -%}
+        {%- endform -%}
+      </div>
+    </div>
+  {%- elsif context == 'menu' -%}
+    <button class="menu-drawer__link language-trigger language-trigger--menu" type="button" popovertarget="language-drawer">
+      <span class="language-trigger__label">
+        {% render 'icon', name: 'globe', px: 20 %}
+        {{ current_name }}
+      </span>
+      {% render 'icon', name: 'chevron-right', px: 18, class: 'icon--flip' %}
+    </button>
+  {%- else -%}
+    <button
+      class="button button--ghost site-header__action language-trigger"
+      type="button"
+      popovertarget="language-drawer"
+      aria-label="{{ 'general.language' | t }}: {{ current_name }}"
+    >
+      {% render 'icon', name: 'globe', px: 18 %}
+      <span>{{ current_label }}</span>
+    </button>
+  {%- endif -%}
+{%- endif -%}

@@ -6,7 +6,7 @@ export const mediaQueries = {
   reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)"),
 };
 
-export const customerLocale = window.Dotshop?.customer_locale || "en-US";
+const customerLocale = window.Dotshop?.customer_locale || "en-US";
 
 export const customerCountryCode = new Intl.Locale(customerLocale).region ?? "";
 

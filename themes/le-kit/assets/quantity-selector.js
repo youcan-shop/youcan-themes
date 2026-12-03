@@ -6,7 +6,7 @@ import { translate } from "@theme/utilities";
  * Plus / minus quantity selector. Dispatches a bubbling `change` event with the new value
  * in its `quantity` attribute. Cart lines also carry `item` and `product-variant`.
  */
-export class QuantitySelectorComponent extends Component {
+class QuantitySelectorComponent extends Component {
   requiredRefs = ["value", "increase", "decrease"];
 
   connectedCallback() {

@@ -1,4 +1,14 @@
-{% assign s = section.settings %}
+{%- liquid
+  assign s = section.settings
+  case s.image_ratio
+    when 'portrait'
+      assign ratio = '4 / 5'
+    when 'landscape'
+      assign ratio = '4 / 3'
+    else
+      assign ratio = '1 / 1'
+  endcase
+-%}
 
 <div
   class="section color-scheme color-{{ s.color_scheme }}"
@@ -22,7 +32,7 @@
       {% endif %}
     </ul>
     {% if s.layout == 'spotlight' %}
-      <div class="collection-links__media">
+      <div class="collection-links__media" style="--image-ratio: {{ ratio }};">
         {% if s.collections.size > 0 %}
           {% for collection in s.collections %}
             <div class="media collection-links__image" ref="images[]" {% if forloop.first %}data-active{% endif %}>
@@ -67,7 +77,9 @@
   .collection-links__media { position: relative; display: grid; }
   .collection-links__image {
     grid-area: 1 / 1;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: var(--image-ratio, 1 / 1);
+    /* Never taller than the screen: the image is cropped instead */
+    max-height: calc(100svh - var(--header-height, 0px) - var(--space-2xl));
     border-radius: var(--radius-surface);
     opacity: 0;
     scale: 1.03;
@@ -100,6 +112,18 @@
     },
     {
       "type": "select",
+      "id": "image_ratio",
+      "label": "t:settings.aspect_ratio",
+      "options": [
+        { "value": "square", "label": "t:options.square" },
+        { "value": "portrait", "label": "t:options.portrait" },
+        { "value": "landscape", "label": "t:options.landscape" }
+      ],
+      "default": "square",
+      "visible_if": { "setting_id": "layout", "value": "spotlight" }
+    },
+    {
+      "type": "select",
       "id": "text_size",
       "label": "t:settings.text_size",
       "options": [
@@ -125,8 +149,7 @@
     { "type": "range", "id": "padding_top", "label": "t:settings.padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 96 },
     { "type": "range", "id": "padding_bottom", "label": "t:settings.padding_bottom", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 96 },
     { "type": "header", "content": "t:content.advanced" },
-    { "type": "textarea", "id": "custom_css", "label": "t:settings.custom_css", "placeholder": "h2 { color: #e1116f; }" },
-    { "type": "paragraph", "content": "t:info.custom_css_section" }
+    { "type": "textarea", "id": "custom_css", "label": "t:settings.custom_css", "placeholder": "h2 { color: #e1116f; }" }
   ],
   "presets": [
     { "name": "t:names.collection_links", "category": "t:categories.collections" }

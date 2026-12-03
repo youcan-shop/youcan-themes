@@ -40,7 +40,10 @@
   endif
 -%}
 
-{%- if image != blank -%}
+{%- if image contains 'youtube.com/vi' -%}
+  {%- comment -%} A product video's thumbnail: an external URL the image CDN can't resize {%- endcomment -%}
+  <img src="{{ image }}" alt="{{ alt | escape }}" width="480" height="360"{% if class %} class="{{ class }}"{% endif %} loading="{{ loading }}">
+{%- elsif image != blank -%}
   {{
     image
     | image_url: width: max_width

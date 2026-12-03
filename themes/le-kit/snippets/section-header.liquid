@@ -29,15 +29,12 @@
       {% if description != blank or link != blank or arrows %}
         <div class="section-header__aside">
           {% if description != blank %}
-            <p class="section-header__description">{{ description }}</p>
+            <p class="section-header__description">{{ description | newline_to_br }}</p>
           {% endif %}
           {% if link != blank or arrows %}
             <div class="slider__controls">
               {% if link != blank %}
-                <a class="button button--secondary button--arrow" href="{{ link }}">
-                  {{- link_label -}}
-                  {% render 'icon', name: 'caret-right', px: 10, class: 'button__arrow' %}
-                </a>
+                <a class="button button--link" href="{{ link }}">{{ link_label }}</a>
               {% endif %}
               {% if arrows %}
                 <span class="section-header__arrows">
@@ -60,7 +57,7 @@
             <h2 class="h3">{{ heading }}</h2>
           {% endif %}
           {% if description != blank %}
-            <p class="text-muted">{{ description }}</p>
+            <p class="text-muted">{{ description | newline_to_br }}</p>
           {% endif %}
         </div>
       {% endif %}
@@ -69,12 +66,14 @@
           <a class="button button--link" href="{{ link }}">{{ link_label }}</a>
         {% endif %}
         {% if arrows %}
-          <button class="button button--secondary button--icon" type="button" ref="previous" aria-label="{{ 'accessibility.previous' | t }}">
-            {% render 'icon', name: 'chevron-left', class: 'icon--flip' %}
-          </button>
-          <button class="button button--secondary button--icon" type="button" ref="next" aria-label="{{ 'accessibility.next' | t }}">
-            {% render 'icon', name: 'chevron-right', class: 'icon--flip' %}
-          </button>
+          <span class="section-header__arrows">
+            <button class="button button--secondary button--icon" type="button" ref="previous" aria-label="{{ 'accessibility.previous' | t }}">
+              {% render 'icon', name: 'chevron-left', class: 'icon--flip' %}
+            </button>
+            <button class="button button--secondary button--icon" type="button" ref="next" aria-label="{{ 'accessibility.next' | t }}">
+              {% render 'icon', name: 'chevron-right', class: 'icon--flip' %}
+            </button>
+          </span>
         {% endif %}
       </div>
     {% endif %}

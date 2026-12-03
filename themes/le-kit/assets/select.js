@@ -44,7 +44,7 @@ function labelFor(select) {
   return text ? text.childNodes[0]?.textContent.trim() || text.textContent.trim() : "";
 }
 
-export class EnhancedSelect {
+class EnhancedSelect {
   /** @param {HTMLSelectElement} select */
   constructor(select) {
     this.select = select;
@@ -342,7 +342,7 @@ export class EnhancedSelect {
 }
 
 /** @param {ParentNode} [root] */
-export function enhanceSelects(root = document) {
+function enhanceSelects(root = document) {
   root.querySelectorAll?.("select.select:not([data-native]):not(.select--enhanced)").forEach((select) => {
     select.enhancedSelect = new EnhancedSelect(select);
   });

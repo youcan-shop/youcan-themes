@@ -1,11 +1,21 @@
 {%- liquid
   assign s = section.settings
-  assign nav = s.navigation | default: 'large_arrows'
+  assign nav = s.navigation | default: 'card'
+  unless s.show_navigation
+    assign nav = 'none'
+  endunless
+  comment
+    The next slide card only fits on wide screens over the media; elsewhere it falls back to arrows
+  endcomment
+  assign arrow_style = nav
+  if nav == 'card'
+    assign arrow_style = 'arrows'
+  endif
   assign icon_size = 20
-  if nav == 'large_arrows' or nav == 'large_chevrons'
+  if arrow_style == 'large_arrows' or arrow_style == 'large_chevrons'
     assign icon_size = 28
   endif
-  if nav contains 'chevrons'
+  if arrow_style contains 'chevrons'
     assign prev_icon = 'chevron-left'
     assign next_icon = 'chevron-right'
   else
@@ -16,6 +26,7 @@
 
 <div
   class="slideshow-wrapper{% if s.width == 'page' %} page-width{% endif %}"
+  {% if s.width != 'page' and s.padding_top == 0 %}data-header-overlay{% endif %}
   style="padding-block: {{ s.padding_top }}px {{ s.padding_bottom }}px;"
 >
   <ui-carousel
@@ -42,7 +53,7 @@
         </button>
       {% endunless %}
 
-      {% if s.show_next_preview %}
+      {% if nav == 'card' %}
         <button class="slideshow__next" type="button" ref="nextPreview" hidden>
           <span class="slideshow__next-media"><img ref="nextImage" alt="" width="124" height="96" hidden></span>
           <span class="slideshow__next-text">
@@ -89,10 +100,9 @@
     .slideshow[data-height="medium"] { --slide-height: 420px; }
   }
   .slideshow--boxed { overflow: hidden; border-radius: var(--radius-surface); }
-  .slideshow[data-content-position="below_media"].slideshow--boxed { border-radius: 0; }
+  .slideshow[data-content-position="below_media"].slideshow--boxed { padding-block-end: var(--space-lg); }
   .slideshow[data-content-position="below_media"].slideshow--boxed .slide__media { border-radius: var(--radius-surface); overflow: hidden; }
 
-  /* Arrows: on the sides, centered on the media */
   .slideshow__arrow {
     --arrow-size: 44px;
     position: absolute;
@@ -154,7 +164,6 @@
     .slideshow__arrow--next { inset-inline-end: var(--space-xs); }
   }
 
-  /* Pagination: on the media (bottom) or below the slides */
   .slideshow__pagination {
     display: flex;
     justify-content: center;
@@ -203,6 +212,8 @@
   .slideshow__next-title { overflow: hidden; font-size: var(--text-sm); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
   @media (min-width: 990px) {
     .slideshow[data-content-position="on_media"] .slideshow__next:not([hidden]) { display: flex; }
+    .slideshow[data-content-position="on_media"][data-nav="card"] .slideshow__arrow { display: none; }
+    .slideshow[data-content-position="on_media"][data-nav="card"] .slide__content { padding-inline: var(--page-gutter); }
   }
 
   .slideshow__counter { align-items: baseline; font-size: var(--text-sm); font-variant-numeric: tabular-nums; font-weight: 500; }
@@ -280,10 +291,20 @@
       "content": "t:content.navigation"
     },
     {
+      "type": "checkbox",
+      "id": "show_navigation",
+      "label": "t:settings.show_navigation",
+      "default": true
+    },
+    {
       "type": "select",
       "id": "navigation",
-      "label": "t:settings.navigation_icons",
+      "label": "t:settings.navigation_style",
       "options": [
+        {
+          "value": "card",
+          "label": "t:options.next_slide_card"
+        },
         {
           "value": "arrows",
           "label": "t:options.arrows"
@@ -299,13 +320,10 @@
         {
           "value": "large_chevrons",
           "label": "t:options.large_chevrons"
-        },
-        {
-          "value": "none",
-          "label": "t:options.none"
         }
       ],
-      "default": "none"
+      "default": "card",
+      "visible_if": { "setting_id": "show_navigation", "value": true }
     },
     {
       "type": "select",
@@ -326,7 +344,7 @@
         }
       ],
       "default": "none",
-      "visible_if": "{{ section.settings.navigation != 'none' }}"
+      "visible_if": "{{ section.settings.show_navigation and section.settings.navigation != 'card' }}"
     },
     {
       "type": "select",
@@ -348,13 +366,6 @@
       ],
       "default": "dots"
     },
-    {
-      "type": "checkbox",
-      "id": "show_next_preview",
-      "label": "t:settings.show_next_preview",
-      "default": true
-    },
-    { "type": "paragraph", "content": "t:info.show_next_preview" },
     {
       "type": "checkbox",
       "id": "autoplay",
@@ -406,8 +417,7 @@
       "default": 0
     },
     { "type": "header", "content": "t:content.advanced" },
-    { "type": "textarea", "id": "custom_css", "label": "t:settings.custom_css", "placeholder": "h2 { color: #e1116f; }" },
-    { "type": "paragraph", "content": "t:info.custom_css_section" }
+    { "type": "textarea", "id": "custom_css", "label": "t:settings.custom_css", "placeholder": "h2 { color: #e1116f; }" }
   ],
   "presets": [
     {

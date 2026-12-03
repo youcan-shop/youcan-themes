@@ -9,7 +9,7 @@ import { translate } from "@theme/utilities";
  * Attributes set by `<ui-product>`: `variant-id` (comma separated with add-ons), `bundle-id`,
  * `attached-image`, `quantity`, `not-available`, `bulk`.
  */
-export class ShopButtonComponent extends Component {
+class ShopButtonComponent extends Component {
   static observedAttributes = ["not-available"];
 
   requiredRefs = ["button"];

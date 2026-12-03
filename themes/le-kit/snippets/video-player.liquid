@@ -56,13 +56,16 @@
   {% elsif poster != blank %}
     {% render 'image', image: poster, alt: alt, sizes: sizes, eager: eager %}
   {% elsif youtube_id != blank %}
+    {% comment %} The placeholder stays until video.js confirms the thumbnail is a real one {% endcomment %}
+    {{ 'hero-1' | placeholder_svg_tag: 'placeholder-svg' }}
     <img
+      class="video-player__thumbnail"
       src="https://i.ytimg.com/vi/{{ youtube_id }}/maxresdefault.jpg"
       alt="{{ alt | escape }}"
       width="1280"
       height="720"
+      data-youtube-id="{{ youtube_id | escape }}"
       {% unless eager %}loading="lazy"{% endunless %}
-      onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/{{ youtube_id }}/hqdefault.jpg'"
     >
   {% else %}
     {{ 'hero-1' | placeholder_svg_tag: 'placeholder-svg' }}
