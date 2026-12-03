@@ -22,7 +22,7 @@ function getCountries() {
   countries ??= getStoreCountries()
     .then((data) => (data?.countries?.length ? data.countries : allCountries()))
     .catch((error) => {
-      console.warn("[le-kit] Store countries could not be loaded, using the full country list.", error);
+      console.warn("[kit] Store countries could not be loaded, using the full country list.", error);
       return allCountries();
     });
   return countries;
@@ -87,7 +87,7 @@ class AddressFieldsComponent extends Component {
         selected,
       );
     } catch (error) {
-      console.warn("[le-kit] Regions could not be loaded, falling back to a text field.", error);
+      console.warn("[kit] Regions could not be loaded, falling back to a text field.", error);
       this.#useRegionInput(selected);
     } finally {
       region.disabled = false;

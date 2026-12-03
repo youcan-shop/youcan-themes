@@ -1,3 +1,3 @@
-# Le Kit
+# Kit
 
 YouCan theme default

@@ -67,7 +67,7 @@ class PhoneInputComponent extends Component {
         }),
       );
     } catch (error) {
-      console.error("[le-kit] Phone country codes could not be loaded.", error);
+      console.error("[kit] Phone country codes could not be loaded.", error);
     }
   }
 
