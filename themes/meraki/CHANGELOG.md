@@ -1,5 +1,11 @@
 # meraki
 
+## 4.9.1
+
+### Patch Changes
+
+- b17097e: HAM > remove 404 liquid file
+
 ## 4.9.0
 
 ### Minor Changes
