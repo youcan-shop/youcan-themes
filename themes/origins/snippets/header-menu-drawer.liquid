@@ -1,0 +1,72 @@
+{{ 'header-menu-drawer.css' | asset_url | stylesheet_tag }}
+
+{% comment %}
+  Renders the header menu drawer
+
+  Usage:
+  {% render 'header-menu-drawer' %}
+{% endcomment %}
+
+<yc-drawer id="menu" data-hidden="true" data-direction="ltr">
+  <button class="drawer-btn icon" aria-label="menu" data-toggle>
+    {% render 'yc-icon', name: 'menu' %}
+  </button>
+  <div class="drawer-container">
+    <div class="drawer-box menu-drawer">
+      <div class="menu-head">
+        <a href="{{ routes.root_url }}" aria-label="home">
+          {% if section.settings.header_logo.src %}
+            <img
+              src="{{ section.settings.header_logo.src }}"
+              style="object-position: {{ section.settings.header_logo.presentation.focal_point }}"
+              alt="{{ store.name }}"
+              height="100%"
+              width="{{ section.settings.logo_width }}"
+            >
+          {% else %}
+            {{ store.name }}
+          {% endif %}
+        </a>
+        <button class="close-btn icon" data-size="sm" aria-label="close" data-toggle>
+          {% render 'yc-icon', name: 'x-mark' %}
+        </button>
+      </div>
+      <div class="menu-core">
+        <form action="{{ routes.search_url }}" class="search-bar">
+          <input type="text" name="q" placeholder="{{ 'general.search' | t }}" name="products">
+          <button type="submit" class="icon" data-size="lg" aria-label="search">
+            {% render 'yc-icon', name: 'search' %}
+          </button>
+        </form>
+        <ul role="list" class="navigation">
+          {% for link in main-link-list.links %}
+            <li>
+              <a href="{{ link.url }}">
+                {{ link.title }}
+                {% render 'yc-icon', name: 'caret-right' %}
+              </a>
+              {% if link.links.size > 0 %}
+                <ul class="sub-links">
+                  {% for sub_link in link.links %}
+                    <li class="sub-link">
+                      <a href="{{ sub_link.url }}">
+                        <span>{{ sub_link.title }}</span>
+                        {% render 'yc-icon', name: 'caret-right', size: 16 %}
+                      </a>
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {%- if section.settings.show_language_selector and localization.available_languages.size > 1 -%}
+        <div class="menu-foot">
+          {% render 'localization-form', context: 'menu' %}
+        </div>
+      {%- endif -%}
+    </div>
+    <div class="drawer-overlay overlay" data-toggle></div>
+  </div>
+</yc-drawer>

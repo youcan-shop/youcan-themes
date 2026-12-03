@@ -1,0 +1,183 @@
+{{ 'column-card.css' | asset_url | stylesheet_tag }}
+{{ 'multi-column.css' | asset_url | stylesheet_tag }}
+
+<yc-section
+  style="
+    --section-space-top: {{ section.settings.space_top }}px;
+    --section-space-bottom: {{ section.settings.space_bottom }}px;
+    --section-bg-color: {{ section.settings.background_color.hex }};
+    --section-text-color: {{ section.settings.text_color.red }}, {{ section.settings.text_color.green }}, {{ section.settings.text_color.blue }};
+
+    --items-columns: {{ section.settings.columns }};
+  "
+>
+  {% if section.settings.title or section.settings.description %}
+    <yc-section-head data-position="{{ section.settings.position }}">
+      {% if section.settings.title %}
+        <h2>{{ section.settings.title }}</h2>
+      {% endif %}
+      {% if section.settings.description %}
+        <p>{{ section.settings.description }}</p>
+      {% endif %}
+    </yc-section-head>
+  {% endif %}
+
+  <div class="columns">
+    {% for block in section.blocks %}
+      {% render 'column-card', column: block.settings, youcan_attributes: block.youcan_attributes %}
+    {% endfor %}
+  </div>
+</yc-section>
+
+{%- schema -%}
+{
+  "templates": ["index", "product"],
+  "label": "t:sections.multi_column.label",
+  "max_blocks": 6,
+  "blocks": [
+    {
+      "type": "column",
+      "label": "t:sections.multi_column.blocks.column.label",
+      "settings": [
+        {
+          "id": "image",
+          "type": "image_picker",
+          "label": "t:common.blocks.image"
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "label": "t:common.blocks.title",
+          "default": "t:sections.multi_column.blocks.column.title_default"
+        },
+        {
+          "id": "subtitle",
+          "type": "textarea",
+          "label": "t:common.blocks.subtitle",
+          "default": "t:sections.multi_column.blocks.column.subtitle_default"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "id": "title",
+      "type": "text",
+      "label": "t:common.content.title",
+      "default": "t:sections.multi_column.title_default"
+    },
+    {
+      "id": "description",
+      "type": "textarea",
+      "label": "t:common.content.description",
+      "default": "t:sections.multi_column.description_default"
+    },
+    {
+      "id": "position",
+      "type": "select",
+      "label": "t:common.position.header_position",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:common.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:common.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:common.alignment.right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "id": "text_color",
+      "type": "color",
+      "label": "t:common.colors.text_color",
+      "default": "#121212"
+    },
+    {
+      "id": "background_color",
+      "type": "color",
+      "label": "t:common.colors.background_color",
+      "default": "#FFFFFFFF"
+    },
+    {
+      "id": "columns",
+      "type": "range",
+      "label": "t:common.product.columns",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "unit": "",
+      "default": 3
+    },
+    {
+      "id": "image_width",
+      "type": "select",
+      "label": "t:sections.multi_column.image_width",
+      "options": [
+        {
+          "value": "full",
+          "label": "t:common.sizes.full"
+        },
+        {
+          "value": "medium",
+          "label": "t:common.sizes.medium"
+        },
+        {
+          "value": "small",
+          "label": "t:common.sizes.small"
+        }
+      ],
+      "default": "small"
+    },
+    {
+      "id": "image_ratio",
+      "type": "select",
+      "label": "t:sections.multi_column.image_shape",
+      "options": [
+        {
+          "value": "contain",
+          "label": "t:sections.multi_column.adapt_to_image"
+        },
+        {
+          "value": "square",
+          "label": "t:sections.multi_column.square"
+        },
+        {
+          "value": "circle",
+          "label": "t:sections.multi_column.circle"
+        }
+      ],
+      "default": "circle"
+    },
+    {
+      "type": "header",
+      "content": "t:common.spacing.section_spacing"
+    },
+    {
+      "id": "space_top",
+      "type": "range",
+      "label": "t:common.spacing.space_top",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "id": "space_bottom",
+      "type": "range",
+      "label": "t:common.spacing.space_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 50
+    }
+  ]
+}
+{%- endschema -%}

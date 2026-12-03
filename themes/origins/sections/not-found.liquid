@@ -1,0 +1,76 @@
+{{ 'not-found.css' | asset_url | stylesheet_tag }}
+
+<yc-section
+  style="
+    --section-space-top: {{ section.settings.space_top }}px;
+    --section-space-bottom: {{ section.settings.space_bottom }}px;
+    --section-bg-color: {{ section.settings.background_color.hex }};
+    --section-text-color: {{ section.settings.text_color.red }}, {{ section.settings.text_color.green }}, {{ section.settings.text_color.blue }};
+  "
+>
+  <div class="not-found">
+    <span class="code" aria-hidden="true">404</span>
+    <h1 class="title h3">{{ 'not_found.heading' | t }}</h1>
+    <p class="description">{{ 'not_found.description' | t }}</p>
+
+    <form action="/search" class="search" role="search">
+      <input
+        type="text"
+        name="q"
+        placeholder="{{ 'not_found.search_placeholder' | t }}"
+        aria-label="{{ 'not_found.search' | t }}"
+      >
+      <button type="submit" class="yc-btn primary" aria-label="{{ 'not_found.search' | t }}">
+        {% render 'yc-icon', name: 'search' %}
+      </button>
+    </form>
+
+    <a href="/" class="yc-btn icon">{{ 'not_found.home' | t }}</a>
+  </div>
+</yc-section>
+
+{%- schema -%}
+{
+  "label": "t:sections.not-found.label",
+  "templates": ["404"],
+  "limit": 1,
+  "settings": [
+    {
+      "id": "text_color",
+      "type": "color",
+      "label": "t:common.colors.text_color",
+      "default": "#121212"
+    },
+    {
+      "id": "background_color",
+      "type": "color",
+      "label": "t:common.colors.background_color",
+      "default": "#FFFFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "t:common.spacing.section_spacing"
+    },
+    {
+      "id": "space_top",
+      "type": "range",
+      "label": "t:common.spacing.space_top",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "id": "space_bottom",
+      "type": "range",
+      "label": "t:common.spacing.space_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 80
+    }
+  ]
+}
+{%- endschema -%}
