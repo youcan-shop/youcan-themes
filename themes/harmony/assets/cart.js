@@ -167,6 +167,7 @@ async function removeBundleItems(button, itemIds, variantIds) {
     button?.closest('.cart-bundle-group')?.remove();
     CartUI.updateCartBadge(updatedCart.count);
     CartUI.updateTotalPrice(updatedCart.discounted_sub_total, updatedCart.items);
+    CartUI.updateCoupon(updatedCart.coupon, updatedCart.discountedPrice);
 
     if (updatedCart.count === 0) {
       CartUI.handleEmptyCart();
@@ -192,6 +193,7 @@ async function updateQuantity(cartItemId, productVariantId, quantity) {
 
       CartUI.updateCartItem(cartItemId, productVariantId, parsedQuantity, itemSubtotal);
       CartUI.updateTotalPrice(updatedCart.discounted_sub_total, updatedCart.items);
+      CartUI.updateCoupon(updatedCart.coupon, updatedCart.discountedPrice);
       CartUI.updateCartBadge(updatedCart.count);
     }
   } catch (e) {
@@ -209,6 +211,7 @@ async function removeItem(cartItemId, productVariantId) {
     CartUI.removeCartItemFromUI(cartItemId);
     CartUI.updateCartBadge(updatedCart.count);
     CartUI.updateTotalPrice(updatedCart.discounted_sub_total, updatedCart.items);
+    CartUI.updateCoupon(updatedCart.coupon, updatedCart.discountedPrice);
 
     if (updatedCart.count === 0) {
       CartUI.handleEmptyCart();
