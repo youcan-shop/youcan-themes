@@ -1,5 +1,11 @@
 # aura
 
+## 4.9.2
+
+### Patch Changes
+
+- 9ed2459: HAM: fix percentage coupon calculation
+
 ## 4.9.1
 
 ### Patch Changes
