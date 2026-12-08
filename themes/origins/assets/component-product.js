@@ -124,14 +124,20 @@ if (!customElements.get("yc-product")) {
 
       if (!gallery) return;
 
-      gallery.querySelectorAll("img").forEach((element) => {
-        if (element.src === image_src) {
-          const input = element.previousElementSibling;
+      const target = this.getImagePath(image_src);
+      const match = [...gallery.querySelectorAll("img")].find((element) => {
+        const source = this.getImagePath(element.src);
 
-          input.checked = true;
-          this.productMedia.updateMainImage(input.value, element.src);
-        }
+        return source === target || source.endsWith(target) || target.endsWith(source);
       });
+
+      if (match) this.productMedia.updateMainImage(match.previousElementSibling.value);
+    }
+
+    getImagePath(url) {
+      return String(url)
+        .split(/[?#]/)[0]
+        .replace(/^(https?:)?\/\/[^/]+/, "");
     }
 
     disableUnavailableOptions() {
