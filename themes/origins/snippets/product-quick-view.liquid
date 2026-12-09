@@ -9,6 +9,13 @@
 {% endcomment %}
 
 {% assign default_variant = product.selected_or_first_available_variant %}
+{% assign current_main_image = 1 %}
+
+{% for image in product.images %}
+  {% if default_variant.image == image %}
+    {% assign current_main_image = forloop.index %}
+  {% endif %}
+{% endfor %}
 
 <yc-product class="product-quick-view" product-id="{{ product.id }}">
   <yc-modal style="--modal-width: 60%">
@@ -28,9 +35,18 @@
           </button>
         </div>
         <div class="content">
-          <yc-product-media>
+          <yc-product-media role="region" aria-label="Product images">
             <div class="main-image">
-              {% if product.thumbnail %}
+              {% if product.images.size > 1 %}
+                <div class="count">
+                  <span data-current-image>{{ current_main_image }}</span>
+                  <span>/</span>
+                  <span>{{ product.images.size }}</span>
+                </div>
+              {% endif %}
+              {% if product.images.size > 0 %}
+                {% render 'product-media-slides', product: product, current_index: current_main_image, defer: true %}
+              {% elsif product.thumbnail %}
                 <img
                   src="{{ product.thumbnail }}"
                   alt="{{ product.name }}"
@@ -44,6 +60,9 @@
                 </div>
               {% endif %}
             </div>
+            {% if product.images.size > 1 %}
+              {% render 'product-media-thumbnails', product: product, current_index: current_main_image, defer: true %}
+            {% endif %}
           </yc-product-media>
           <yc-product-info>
             <div class="core-info">

@@ -149,9 +149,11 @@
     /* Product Images */
     --product-image-aspect-ratio: {{ product_image_aspect_ratio }};
     {%- if product_image_aspect_ratio == 'auto' %}
+    --product-image-fit: contain;
     --product-thumbnail-aspect-ratio: 1 / 1;
     --product-thumbnail-fit: contain;
     {%- else %}
+    --product-image-fit: cover;
     --product-thumbnail-aspect-ratio: {{ product_image_aspect_ratio }};
     --product-thumbnail-fit: cover;
     {%- endif %}
@@ -199,7 +201,11 @@
 {% if template.name != 'cart' and template.name != 'thankyou' and template.name != 'page' %}
   {{ 'product-card.css' | asset_url | stylesheet_tag }}
   {{ 'product-quick-view.css' | asset_url | stylesheet_tag }}
+  {{ 'component-product-media.css' | asset_url | stylesheet_tag }}
+  {{ 'component-slider.css' | asset_url | stylesheet_tag }}
   {{ 'component-product-form.js' | asset_url | script_tag_deferred }}
+  {{ 'component-product-media.js' | asset_url | script_tag_deferred }}
+  {{ 'component-slider.js' | asset_url | script_tag_deferred }}
 {% endif %}
 
 <script type="application/ld+json">

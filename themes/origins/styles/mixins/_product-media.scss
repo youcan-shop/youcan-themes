@@ -1,0 +1,58 @@
+@mixin thumbnails {
+  .gallery {
+    .slider-inner {
+      padding-block: 0.25em;
+
+      yc-slider-item {
+        max-width: 100px;
+
+        .image {
+          width: 100%;
+          aspect-ratio: var(--product-thumbnail-aspect-ratio);
+          cursor: pointer;
+          overflow: hidden;
+          position: relative;
+          display: inline-block;
+          scroll-snap-align: start;
+          border: var(--media-thumbnail-image-border);
+          border-radius: var(--media-gallery-border-radius);
+          transition: var(--transition-duration-normal);
+
+          input[type="radio"] {
+            width: 0;
+            height: 0;
+            opacity: 0;
+            position: absolute;
+          }
+
+          &::before {
+            content: "";
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            backdrop-filter: contrast(0.8);
+            border-radius: calc(var(--media-gallery-border-radius) - 1px);
+            transition: var(--transition-duration-normal);
+          }
+
+          &:hover::before {
+            opacity: 1;
+          }
+
+          &:has(input:checked) {
+            border-color: currentColor;
+
+            &::before {
+              opacity: 1;
+            }
+          }
+
+          img {
+            object-fit: var(--product-thumbnail-fit);
+          }
+        }
+      }
+    }
+  }
+}

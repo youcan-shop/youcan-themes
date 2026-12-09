@@ -5,12 +5,14 @@ class Modal extends HTMLElement {
     super();
 
     this.isDragging = false;
-    this.startY = this.currentY = 0;
+    this.dragAxis = null;
+    this.startX = this.startY = this.currentY = 0;
     this.overlay = document.querySelector("yc-overlay");
     this.modal = this.querySelector("yc-modal-content");
     this.state = this.modal.hasAttribute("[data-visible]");
 
     this.SPEED = 300;
+    this.AXIS_LOCK_DISTANCE = 8;
     this.MOBILE_SCREEN = 768;
     this.DRAG_EVENTS = {
       onDrag: ["touchmove", "mousemove"],
@@ -52,6 +54,8 @@ class Modal extends HTMLElement {
     if (!this.state || window.innerWidth > this.MOBILE_SCREEN) return;
 
     this.isDragging = true;
+    this.dragAxis = null;
+    this.startX = this.getEventX(event);
     this.startY = this.currentY = this.getEventY(event);
     this.setTransition(0);
   }
@@ -59,14 +63,22 @@ class Modal extends HTMLElement {
   onDrag(event) {
     if (!this.isDragging || window.innerWidth > this.MOBILE_SCREEN) return;
 
+    const deltaX = this.getEventX(event) - this.startX;
     const deltaY = (this.currentY = this.getEventY(event)) - this.startY;
-    if (deltaY > 0) this.setPosition(`0% ${deltaY}px`);
+
+    if (!this.dragAxis) {
+      if (Math.max(Math.abs(deltaX), Math.abs(deltaY)) < this.AXIS_LOCK_DISTANCE) return;
+
+      this.dragAxis = Math.abs(deltaX) > Math.abs(deltaY) ? "x" : "y";
+    }
+
+    if (this.dragAxis === "y" && deltaY > 0) this.setPosition(`0% ${deltaY}px`);
   }
 
   endDrag() {
     if (!this.isDragging || window.innerWidth > this.MOBILE_SCREEN) return;
 
-    const deltaY = this.currentY - this.startY;
+    const deltaY = this.dragAxis === "y" ? this.currentY - this.startY : 0;
     const threshold = this.modal.clientHeight * 0.2;
 
     deltaY > threshold ? this.closeOnMobile() : this.openOnMobile();
@@ -75,7 +87,12 @@ class Modal extends HTMLElement {
   }
 
   resetDrag() {
-    this.isDragging = this.startY = this.currentY = 0;
+    this.isDragging = this.startX = this.startY = this.currentY = 0;
+    this.dragAxis = null;
+  }
+
+  getEventX(event) {
+    return event.touches ? event.touches[0].clientX : event.clientX;
   }
 
   getEventY(event) {

@@ -1,4 +1,5 @@
 @use "mixins/breakpoints";
+@use "mixins/product-media";
 
 .single-product {
   --media-main-image-border: 1px solid color-mix(in srgb, currentColor 5%, transparent);
@@ -29,32 +30,9 @@
       border: var(--media-main-image-border);
       overflow: hidden;
 
-      .count {
-        position: absolute;
-        font-size: var(--text-md);
-        padding: 0.3em 1.5em;
-        inset-inline-end: 1em;
-        inset-block-end: 1em;
-        border-radius: calc(var(--media-main-image-border-radius) * 1.2);
-        color: var(--section-bg-color, var(--color-base-white));
-        backdrop-filter: var(--overlay-blur);
-        background-color: var(--overlay-background);
-      }
-
       img {
         display: block;
-        object-fit: cover;
-      }
-
-      iframe:not([hidden]) {
-        display: block;
-        width: 100%;
-        height: 100%;
-        border: 0;
-      }
-
-      &:has(iframe:not([hidden])) .count {
-        display: none;
+        object-fit: var(--product-image-fit, cover);
       }
 
       .placeholder {
@@ -69,62 +47,7 @@
       }
     }
 
-    .gallery {
-      .slider-inner {
-        padding-block: 0.25em;
-
-        yc-slider-item {
-          max-width: 100px;
-
-          .image {
-            width: 100%;
-            aspect-ratio: var(--product-thumbnail-aspect-ratio);
-            cursor: pointer;
-            overflow: hidden;
-            position: relative;
-            display: inline-block;
-            scroll-snap-align: start;
-            border: var(--media-thumbnail-image-border);
-            border-radius: var(--media-gallery-border-radius);
-            transition: var(--transition-duration-normal);
-
-            input[type="radio"] {
-              width: 0;
-              height: 0;
-              opacity: 0;
-              position: absolute;
-            }
-
-            &::before {
-              content: "";
-              opacity: 0;
-              width: 100%;
-              height: 100%;
-              position: absolute;
-              backdrop-filter: contrast(0.8);
-              border-radius: calc(var(--media-gallery-border-radius) - 1px);
-              transition: var(--transition-duration-normal);
-            }
-
-            &:hover::before {
-              opacity: 1;
-            }
-
-            &:has(input:checked) {
-              border-color: currentColor;
-
-              &::before {
-                opacity: 1;
-              }
-            }
-
-            img {
-              object-fit: var(--product-thumbnail-fit);
-            }
-          }
-        }
-      }
-    }
+    @include product-media.thumbnails;
   }
 
   yc-product-info {

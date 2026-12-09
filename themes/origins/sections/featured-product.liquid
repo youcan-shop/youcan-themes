@@ -1,4 +1,5 @@
 {{ 'featured-product.css' | asset_url | stylesheet_tag }}
+{{ 'component-product-media.css' | asset_url | stylesheet_tag }}
 {{ 'component-product-media.js' | asset_url | script_tag_deferred }}
 
 {% if section.settings.item.images.size > 1 %}
@@ -31,12 +32,6 @@
 >
   <yc-product class="single-product" product-id="{{ product.id }}" data-prevent-sticky>
     <yc-product-media role="region" aria-label="Product images">
-      {% assign main_media = default_variant.image | default: product_image %}
-      {% assign main_is_video = false %}
-      {% if main_media contains 'youtube.com/vi' %}
-        {% assign main_is_video = true %}
-        {% assign main_video_id = main_media | split: '/' | slice: -2 | first %}
-      {% endif %}
       <div class="main-image">
         {% if product.images.size > 1 %}
           <div class="count">
@@ -46,27 +41,7 @@
           </div>
         {% endif %}
         {% if product_image %}
-          <img
-            src="{{ main_media }}"
-            alt="{{ product.name }}"
-            height="100%"
-            width="100%"
-            data-main-image
-            {% if main_is_video %}
-              hidden
-            {% endif %}
-          >
-          <iframe
-            title="{{ product.name }}"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen
-            data-main-video
-            {% if main_is_video %}
-              src="https://www.youtube.com/embed/{{ main_video_id }}?enablejsapi=1"
-            {% else %}
-              hidden
-            {% endif %}
-          ></iframe>
+          {% render 'product-media-slides', product: product, current_index: current_main_image %}
         {% else %}
           <div class="placeholder">
             {% render 'yc-placeholder', name: 'product' %}
@@ -74,62 +49,7 @@
         {% endif %}
       </div>
       {% if product.images.size > 1 %}
-        <div class="gallery" data-gallery>
-          <yc-slider
-            arrows
-            responsive
-            per-move="page"
-            data-type="fit"
-            style="
-              --slider-gap: 8;
-              --slider-speed: 600;
-              --slider-height: auto;
-              --slider-per-page: 5;
-
-              --slider-max-items-lg: 4;
-              --slider-max-items-md: 5;
-            "
-            role="region"
-            aria-roledescription="carousel"
-          >
-            <div class="slider-area">
-              <div class="slider-box" data-slider-box>
-                <div class="slider-inner" data-slider>
-                  {% for image in product.images %}
-                    <yc-slider-item role="group" aria-roledescription="slide">
-                      {% assign index = forloop.index %}
-                      <label class="image" for="{{ index }}">
-                        <input
-                          type="radio"
-                          name="selected_image"
-                          id="{{ index }}"
-                          value="{{ index }}"
-                          aria-label="{{ product.name }} - {{ index }}"
-                          {% if default_variant.image == image or index == 1 %}
-                            checked
-                          {% endif %}
-                        >
-                        <img src="{{ image }}" alt="{{ product.name }}" height="100%" width="100%">
-                      </label>
-                    </yc-slider-item>
-                  {% endfor %}
-                </div>
-              </div>
-            </div>
-            {% if product.images.size > 5 %}
-              <yc-slider-arrows data-position="right">
-                <div class="slider-arrows">
-                  <button class="icon" data-arrow="left" aria-label="previous" disabled>
-                    {% render 'yc-icon', name: 'arrow-left', size: 15 %}
-                  </button>
-                  <button class="icon" data-arrow="right" aria-label="next">
-                    {% render 'yc-icon', name: 'arrow-right', size: 15 %}
-                  </button>
-                </div>
-              </yc-slider-arrows>
-            {% endif %}
-          </yc-slider>
-        </div>
+        {% render 'product-media-thumbnails', product: product, current_index: current_main_image %}
       {% endif %}
     </yc-product-media>
     <yc-product-info role="complementary" aria-label="Product information">
