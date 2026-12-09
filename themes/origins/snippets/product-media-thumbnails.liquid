@@ -1,0 +1,65 @@
+<div class="gallery" data-gallery>
+  <yc-slider
+    arrows
+    responsive
+    per-move="page"
+    data-type="fit"
+    style="
+      --slider-gap: 8;
+      --slider-speed: 600;
+      --slider-height: auto;
+      --slider-per-page: 5;
+
+      --slider-max-items-lg: 4;
+      --slider-max-items-md: 5;
+    "
+    role="region"
+    aria-roledescription="carousel"
+  >
+    <div class="slider-area">
+      <div class="slider-box" data-slider-box>
+        <div class="slider-inner" data-slider>
+          {% for image in product.images %}
+            <yc-slider-item role="group" aria-roledescription="slide">
+              {% assign index = forloop.index %}
+              <label class="image">
+                <input
+                  type="radio"
+                  name="product-media-{{ product.id }}"
+                  value="{{ index }}"
+                  aria-label="{{ product.name }} - {{ index }}"
+                  {% if index == current_index %}
+                    checked
+                  {% endif %}
+                >
+                <img
+                  {% if defer %}
+                    data-src="{{ image }}"
+                  {% else %}
+                    src="{{ image }}"
+                  {% endif %}
+                  alt="{{ product.name }}"
+                  height="100%"
+                  width="100%"
+                  draggable="false"
+                >
+              </label>
+            </yc-slider-item>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% if product.images.size > 5 %}
+      <yc-slider-arrows data-position="right">
+        <div class="slider-arrows">
+          <button class="icon" data-arrow="left" aria-label="previous" disabled>
+            {% render 'yc-icon', name: 'arrow-left', size: 15 %}
+          </button>
+          <button class="icon" data-arrow="right" aria-label="next">
+            {% render 'yc-icon', name: 'arrow-right', size: 15 %}
+          </button>
+        </div>
+      </yc-slider-arrows>
+    {% endif %}
+  </yc-slider>
+</div>

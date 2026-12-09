@@ -1,12 +1,17 @@
 <div class="media-track" data-media-track>
   {% for image in product.images %}
     {% assign index = forloop.index %}
+    {% assign defer_source = false %}
+    {% if defer and index != current_index %}
+      {% assign defer_source = true %}
+    {% endif %}
     <div
       class="media-slide"
       role="group"
       aria-roledescription="slide"
       aria-label="{{ index }} / {{ product.images.size }}"
       data-media-slide
+      data-image="{{ image }}"
       {% if index == current_index %}
         data-active
       {% endif %}
@@ -19,21 +24,34 @@
           aria-label="{{ 'product.play_video' | t }}"
           data-video-id="{{ video_id }}"
         >
-          <img src="{{ image }}" alt="{{ product.name }}" draggable="false" loading="lazy">
+          <img
+            {% if defer_source %}
+              data-src="{{ image }}"
+            {% else %}
+              src="{{ image }}"
+            {% endif %}
+            alt="{{ product.name }}"
+            draggable="false"
+            loading="lazy"
+          >
           <span class="play-icon">
             {% render 'yc-icon', name: 'play', size: 22, fill: 'currentColor' %}
           </span>
         </button>
       {% else %}
         <img
-          src="{{ image }}"
+          {% if defer_source %}
+            data-src="{{ image }}"
+          {% else %}
+            src="{{ image }}"
+          {% endif %}
           alt="{{ product.name }}"
           height="100%"
           width="100%"
           draggable="false"
-          {% unless index == current_index %}
+          {% if defer or index != current_index %}
             loading="lazy"
-          {% endunless %}
+          {% endif %}
         >
       {% endif %}
     </div>

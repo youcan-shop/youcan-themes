@@ -4,6 +4,7 @@ if (!customElements.get("yc-product-media")) {
     static SWIPE_RATIO = 0.15;
     static SETTLE_TIMEOUT = 800;
     static YOUTUBE_ORIGIN = "https://www.youtube.com";
+    static instances = 0;
 
     connectedCallback() {
       this.track = this.querySelector("[data-media-track]");
@@ -28,7 +29,16 @@ if (!customElements.get("yc-product-media")) {
 
       this.track.addEventListener("click", (event) => this.onTrackClick(event), { signal });
 
+      this.modal = this.closest("yc-modal-content");
+
+      if (this.modal) {
+        this.modalObserver = new MutationObserver(() => this.onModalToggle());
+        this.modalObserver.observe(this.modal, { attributes: true, attributeFilter: ["data-visible"] });
+      }
+
       if (this.slides.length < 2) return;
+
+      this.isolateThumbnails();
 
       this.track.addEventListener("scroll", () => this.onScroll(), { passive: true, signal });
       this.track.addEventListener("scrollend", () => this.onScrollEnd(), { signal });
@@ -49,7 +59,11 @@ if (!customElements.get("yc-product-media")) {
       this.resizeObserver.observe(this.track);
 
       this.scrollToSlide(this.index, "instant");
-      this.preloadAround(this.index);
+
+      if (this.isOpen) {
+        this.preloadAround(this.index);
+        this.loadThumbnails();
+      }
 
       customElements.whenDefined("yc-slider").then(() => this.revealThumbnail(this.index));
     }
@@ -58,6 +72,7 @@ if (!customElements.get("yc-product-media")) {
       this.controller?.abort();
       this.drag?.listeners.abort();
       this.resizeObserver?.disconnect();
+      this.modalObserver?.disconnect();
       cancelAnimationFrame(this.scrollFrame);
       clearTimeout(this.settleTimer);
     }
@@ -74,8 +89,17 @@ if (!customElements.get("yc-product-media")) {
       return Math.max(0, Math.min(this.slides.length - 1, index));
     }
 
-    updateMainImage(id) {
-      this.goTo(Number(id) - 1);
+    get isOpen() {
+      return !this.modal || this.modal.hasAttribute("data-visible");
+    }
+
+    onModalToggle() {
+      if (this.isOpen) {
+        this.preloadAround(this.index);
+        this.loadThumbnails();
+      } else {
+        this.pauseVideos();
+      }
     }
 
     goTo(index, behavior = "smooth") {
@@ -132,13 +156,36 @@ if (!customElements.get("yc-product-media")) {
       if (thumbnail) thumbnail.checked = true;
 
       this.preloadAround(index);
-      this.pauseInactiveVideos();
+      this.pauseVideos(index);
       this.revealThumbnail(index);
+    }
+
+    isolateThumbnails() {
+      if (!this.thumbnails.length) return;
+
+      const name = `product-media-${++ProductMedia.instances}`;
+
+      this.thumbnails.forEach((thumbnail) => (thumbnail.name = name));
+      if (this.thumbnails[this.index]) this.thumbnails[this.index].checked = true;
+    }
+
+    loadThumbnails() {
+      this.gallery?.querySelectorAll("img[data-src]").forEach((image) => {
+        image.src = image.dataset.src;
+        image.removeAttribute("data-src");
+      });
     }
 
     preloadAround(index) {
       [index - 1, index, index + 1].forEach((i) => {
-        this.slides[i]?.querySelector("img[loading='lazy']")?.setAttribute("loading", "eager");
+        this.slides[i]?.querySelectorAll("img").forEach((image) => {
+          if (image.dataset.src) {
+            image.src = image.dataset.src;
+            image.removeAttribute("data-src");
+          }
+
+          if (image.loading === "lazy") image.loading = "eager";
+        });
       });
     }
 
@@ -308,9 +355,9 @@ if (!customElements.get("yc-product-media")) {
       iframe.focus();
     }
 
-    pauseInactiveVideos() {
+    pauseVideos(except = -1) {
       this.slides.forEach((slide, index) => {
-        if (index === this.index) return;
+        if (index === except) return;
 
         slide.querySelector("iframe")?.contentWindow?.postMessage('{"event":"command","func":"pauseVideo","args":""}', ProductMedia.YOUTUBE_ORIGIN);
       });

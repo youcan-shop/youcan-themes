@@ -120,18 +120,20 @@ if (!customElements.get("yc-product")) {
     }
 
     updateMainImage(image_src) {
-      const gallery = this.productMedia.querySelector("[data-gallery]");
-
-      if (!gallery) return;
+      if (typeof this.productMedia?.goTo !== "function") return;
 
       const target = this.getImagePath(image_src);
-      const match = [...gallery.querySelectorAll("img")].find((element) => {
-        const source = this.getImagePath(element.src);
+
+      if (!target) return;
+
+      const slides = [...this.productMedia.querySelectorAll("[data-media-slide]")];
+      const index = slides.findIndex((slide) => {
+        const source = this.getImagePath(slide.dataset.image);
 
         return source === target || source.endsWith(target) || target.endsWith(source);
       });
 
-      if (match) this.productMedia.updateMainImage(match.previousElementSibling.value);
+      if (index !== -1) this.productMedia.goTo(index);
     }
 
     getImagePath(url) {

@@ -1,7 +1,10 @@
 @use "mixins/breakpoints";
+@use "mixins/product-media";
 
 .product-quick-view {
   --product-image-border: 1px solid color-mix(in srgb, currentColor 5%, transparent);
+  --media-thumbnail-image-border: 1.5px solid color-mix(in srgb, currentColor 5%, transparent);
+  --media-gallery-border-radius: calc(var(--modal-border-radius) * 0.66);
   --quick-view-bg-color: var(--section-bg-color, var(--color-base-white));
   --quick-view-text-color: rgb(var(--section-text-color, var(--color-base-black)));
 
@@ -39,7 +42,7 @@
       padding: 1em;
       display: grid;
       gap: var(--gap-2xl);
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       max-height: 750px;
       overflow-y: scroll;
 
@@ -90,6 +93,13 @@
       }
 
       yc-product-media {
+        height: fit-content;
+        display: grid;
+        gap: var(--gap-sm);
+        grid-template-columns: minmax(0, 1fr);
+
+        @include product-media.thumbnails;
+
         .main-image {
           width: 100%;
           overflow: hidden;
@@ -101,7 +111,7 @@
           img {
             display: block;
             height: 100%;
-            object-fit: cover;
+            object-fit: var(--product-image-fit, cover);
             user-select: none;
           }
 
