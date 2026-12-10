@@ -46,26 +46,20 @@
           </li>
         {% endfor %}
       </ul>
+    </div>
+    <div class="footer">
       {% if store.customer_accounts_enabled %}
-        <a
-          href="{{ account_url }}"
-          ui-button
-          data-variant="tertiary"
-          data-size="md"
-          aria-label="{{ account_label }}"
-        >
-          {% render 'ui-icon', name: 'person' %}
-          <span>{{ account_label }}</span>
+        <a href="{{ account_url }}" class="info account">
+          {% render 'ui-icon', name: 'person', size: 20 %}
+          <span class="label">{{ account_label }}</span>
         </a>
       {% endif %}
-    </div>
-    {%- if section.settings.show_language_selector and localization.available_languages.size > 1 -%}
-      <div class="footer">
+      {% if section.settings.show_language_selector and localization.available_languages.size > 1 %}
         <div class="info">
           <span class="label">{{ 'general.language' | t }}</span>
           {% render 'ui-language-selector', context: 'menu' %}
         </div>
-      </div>
-    {%- endif -%}
+      {% endif %}
+    </div>
   </div>
 </ui-drawer>
