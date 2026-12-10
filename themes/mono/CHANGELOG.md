@@ -1,5 +1,11 @@
 # bella
 
+## 1.6.0
+
+### Minor Changes
+
+- e4e6387: Add section presets
+
 ## 1.5.0
 
 ### Minor Changes
