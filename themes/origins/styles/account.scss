@@ -1,0 +1,738 @@
+@use "mixins/breakpoints";
+
+// Customer account pages: login / register / recover / reset, account, addresses, order
+
+.account-section {
+  --section-space-top: 50px;
+  --section-space-bottom: 80px;
+  --section-text-color: var(--color-primary);
+  // account sections have no colour settings; `.yc-checkbox` draws its tick with this
+  --section-bg-color: var(--color-base-white);
+  --account-border: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  --account-radius: var(--button-border-radius);
+  --account-muted: color-mix(in srgb, currentColor 60%, transparent);
+
+  .muted {
+    color: var(--account-muted);
+    font-size: var(--text-md);
+  }
+
+  .yc-btn.secondary:hover:not(:disabled) {
+    color: var(--section-bg-color, var(--color-base-white));
+  }
+
+  .order-back .icon:dir(rtl),
+  .logout .icon:dir(rtl) {
+    rotate: 180deg;
+  }
+}
+
+// FORMS (pages + drawers)
+.account-section,
+.account-drawer {
+  form {
+    display: grid;
+    gap: var(--gap-xl);
+  }
+
+  // hCaptcha the `create_customer` form tag appends after the submit button
+  [data-captcha] {
+    display: flex;
+    justify-content: center;
+  }
+
+  // recover sent: the form only shows the success message, so drop the captcha too
+  form:has(> .form-feedback[data-status="success"]) [data-captcha] {
+    display: none;
+  }
+
+  .fields {
+    display: grid;
+    gap: var(--gap-lg);
+  }
+
+  .field-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap-lg);
+
+    @include breakpoints.breakpoint("sm") {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .field-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-md);
+
+    a {
+      font-size: var(--text-sm);
+      color: var(--account-muted);
+
+      &:hover {
+        color: currentColor;
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .hint {
+    font-size: var(--text-xs);
+    color: var(--account-muted);
+  }
+
+  .password-field {
+    position: relative;
+
+    input {
+      padding-inline-end: 48px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-end: 6px;
+      translate: 0 -50%;
+      border-color: transparent;
+      color: var(--account-muted);
+
+      span {
+        display: flex;
+      }
+    }
+  }
+
+  .field-checkbox {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-md);
+    font-size: var(--text-sm);
+    cursor: pointer;
+    user-select: none;
+
+    // locked "default" box: base `.yc-checkbox:disabled` mixes the rgb triplet
+    // `--section-text-color` as a colour, which is invalid → transparent fill, white tick on white
+    .yc-checkbox:disabled {
+      background-color: color-mix(in srgb, currentColor 40%, transparent);
+    }
+
+    &:has(.yc-checkbox:disabled) {
+      cursor: default;
+    }
+  }
+
+  .password-change {
+    border-block: var(--account-border);
+
+    summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gap-md);
+      padding-block: 12px;
+      font-size: var(--text-md);
+      cursor: pointer;
+      list-style: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      .icon {
+        transition: var(--transition-duration-normal);
+      }
+    }
+
+    &[open] {
+      padding-block-end: var(--gap-lg);
+
+      summary .icon {
+        rotate: 180deg;
+      }
+    }
+  }
+
+  button[type="submit"].primary {
+    width: 100%;
+  }
+}
+
+.form-feedback {
+  --feedback-color: var(--color-info-500);
+
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-md);
+  padding: 12px 15px;
+  font-size: var(--text-sm);
+  color: var(--feedback-color);
+  background-color: color-mix(in srgb, var(--feedback-color) 8%, transparent);
+  border-radius: var(--input-border-radius);
+  outline: none;
+
+  &[data-status="error"] {
+    --feedback-color: var(--color-error-500);
+  }
+
+  &[data-status="success"] {
+    --feedback-color: var(--color-success-500);
+  }
+
+  .icon {
+    flex-shrink: 0;
+  }
+
+  ul {
+    display: grid;
+    gap: var(--gap-2xs);
+  }
+}
+
+// AUTH
+.account-section[data-auth] {
+  .auth {
+    width: 100%;
+    max-width: 440px;
+    margin-inline: auto;
+
+    &:has([data-wide]) {
+      max-width: 560px;
+    }
+  }
+
+  yc-account-view {
+    display: block;
+
+    &[data-view="login"] [data-auth-view="recover"],
+    &[data-view="recover"] [data-auth-view="login"] {
+      display: none;
+    }
+
+    // A posted recover form comes back on the login URL: show the card holding its message
+    &:has([data-auth-view="recover"] .form-feedback) {
+      [data-auth-view="login"] {
+        display: none;
+      }
+
+      [data-auth-view="recover"] {
+        display: grid;
+      }
+    }
+  }
+
+  .auth-card {
+    display: grid;
+    gap: var(--gap-xl);
+    padding: 2em;
+    border: var(--account-border);
+    border-radius: var(--account-radius);
+
+    @include breakpoints.breakpoint("sm") {
+      padding: 1.5em 1.25em;
+    }
+
+    > .yc-btn {
+      width: 100%;
+    }
+
+    // login/recover: every field is required, so no asterisk (input keeps `required`)
+    &[data-auth-view] .field > label::after {
+      content: none;
+    }
+  }
+
+  .auth-head {
+    display: grid;
+    gap: var(--gap-md);
+    text-align: center;
+
+    p {
+      font-size: var(--text-md);
+      color: var(--account-muted);
+      text-wrap: balance;
+    }
+  }
+
+  .auth-foot {
+    text-align: center;
+    font-size: var(--text-md);
+    color: var(--account-muted);
+
+    a {
+      font-weight: 550;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+}
+
+// ACCOUNT LAYOUT
+.account-shell {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: var(--gap-2xl);
+  align-items: start;
+  max-width: 1100px;
+  margin-inline: auto;
+}
+
+.account-nav {
+  position: sticky;
+  inset-block-start: 100px;
+  display: grid;
+  gap: var(--gap-md);
+
+  .links {
+    display: grid;
+    gap: var(--gap-2xs);
+  }
+
+  .yc-btn {
+    justify-content: flex-start;
+    padding: 10px 14px;
+    border: none;
+    white-space: nowrap;
+
+    &[aria-current="page"] {
+      font-weight: 550;
+      background-color: color-mix(in srgb, currentColor 6%, transparent);
+    }
+  }
+
+  .logout {
+    color: var(--color-error-500);
+  }
+
+  .more {
+    display: none;
+    position: relative;
+
+    summary {
+      list-style: none;
+      padding: 10px;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+
+    .menu {
+      position: absolute;
+      z-index: 3;
+      inset-block-start: calc(100% + 0.5em);
+      inset-inline-end: 0;
+      min-width: 200px;
+      display: grid;
+      gap: var(--gap-2xs);
+      padding: 6px;
+      border: var(--account-border);
+      border-radius: var(--modal-border-radius);
+      background-color: var(--section-bg-color, var(--color-base-white));
+      box-shadow: var(--shadow-dark-sm);
+    }
+  }
+}
+
+yc-account-tabs {
+  &[data-tab="account"] [data-account-panel="orders"],
+  &[data-tab="orders"] [data-account-panel="account"] {
+    display: none;
+  }
+}
+
+.account-panel {
+  display: grid;
+  gap: var(--gap-lg);
+}
+
+.account-card {
+  display: grid;
+  gap: var(--gap-lg);
+  align-content: start;
+  padding: 1.5em;
+  border: var(--account-border);
+  border-radius: var(--account-radius);
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-md);
+  }
+
+  .card-head .yc-btn,
+  .address-actions .yc-btn {
+    padding: 8px 14px;
+    font-size: var(--text-sm);
+  }
+
+  > .yc-btn {
+    justify-self: center;
+  }
+
+  .empty {
+    padding-block: var(--gap-lg) 0;
+  }
+}
+
+// one item per row: label at the start, value at the end
+.account-card .details {
+  display: grid;
+
+  & > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--gap-lg);
+    padding-block: 12px;
+
+    & + div {
+      border-block-start: var(--account-border);
+    }
+
+    &:first-child {
+      padding-block-start: 0;
+    }
+
+    &:last-child {
+      padding-block-end: 0;
+    }
+  }
+
+  dt {
+    flex-shrink: 0;
+    font-size: var(--text-sm);
+    color: var(--account-muted);
+  }
+
+  dd {
+    min-width: 0;
+    font-size: var(--text-md);
+    font-weight: 500;
+    text-align: end;
+    overflow-wrap: anywhere;
+  }
+}
+
+.address-summary {
+  font-style: normal;
+  font-size: var(--text-md);
+  line-height: 1.7;
+  color: color-mix(in srgb, currentColor 80%, transparent);
+
+  strong {
+    color: rgb(var(--section-text-color));
+    font-weight: 550;
+  }
+}
+
+// ORDERS
+.orders-list {
+  display: grid;
+  border: var(--account-border);
+  border-radius: var(--account-radius);
+  overflow: hidden;
+
+  .orders-head,
+  .order-row {
+    display: grid;
+    // fixed tracks: every row is its own grid, so content-sized columns drift row to row
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+    gap: var(--gap-md);
+    padding: 12px 16px;
+  }
+
+  .orders-head {
+    font-size: var(--text-xs);
+    color: var(--account-muted);
+    background-color: color-mix(in srgb, currentColor 3%, transparent);
+  }
+
+  .order-row {
+    font-size: var(--text-md);
+    color: inherit;
+    border-block-start: var(--account-border);
+
+    &:hover {
+      background-color: color-mix(in srgb, currentColor 3%, transparent);
+    }
+
+    .name {
+      font-weight: 550;
+    }
+
+    .date {
+      color: var(--account-muted);
+    }
+
+    .status {
+      display: flex;
+    }
+  }
+
+  .total {
+    text-align: end;
+    font-weight: 550;
+  }
+}
+
+.account-card yc-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--gap-md);
+
+  & > a {
+    --size: 40px;
+
+    height: var(--size);
+    width: var(--size);
+    border-color: transparent;
+
+    &[data-previous],
+    &[data-next] {
+      width: fit-content;
+
+      &:dir(rtl) .icon {
+        rotate: 180deg;
+      }
+    }
+
+    &[data-active] {
+      border-color: color-mix(in srgb, currentColor 20%, transparent);
+    }
+  }
+
+  .pages-selector {
+    display: none;
+  }
+}
+
+// ADDRESSES
+.addresses {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--gap-lg);
+
+  .address-card {
+    align-content: space-between;
+
+    .yc-badge {
+      width: fit-content;
+    }
+  }
+
+  .address-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-md);
+
+    .remove {
+      color: var(--color-error-500);
+    }
+
+    form {
+      display: contents;
+    }
+  }
+
+  .address-new {
+    display: block;
+  }
+
+  .address-add {
+    width: 100%;
+    height: 100%;
+    min-height: 200px;
+    flex-direction: column;
+    gap: var(--gap-md);
+    color: var(--account-muted);
+    background-color: transparent;
+    border: 1px dashed color-mix(in srgb, currentColor 25%, transparent);
+    border-radius: var(--account-radius);
+
+    &:hover {
+      color: rgb(var(--section-text-color));
+      background-color: color-mix(in srgb, currentColor 3%, transparent);
+    }
+  }
+}
+
+// ORDER DETAIL
+.order-page {
+  display: grid;
+  gap: var(--gap-xl);
+  max-width: 1000px;
+  margin-inline: auto;
+
+  .order-back {
+    justify-self: start;
+    padding: 8px 12px;
+    font-size: var(--text-sm);
+  }
+
+  .order-head {
+    display: grid;
+    gap: var(--gap-2xs);
+  }
+
+  .order-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: var(--gap-xl);
+    align-items: start;
+
+    .order {
+      width: auto;
+      margin: 0;
+    }
+  }
+}
+
+// DRAWER (profile edit, address add / edit)
+.account-drawer {
+  .drawer-box {
+    color: rgb(var(--color-primary));
+    background-color: var(--color-base-white);
+
+    > form {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+  }
+
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-md);
+    padding: 1em 1.5em;
+    border-block-end: var(--account-border);
+  }
+
+  .drawer-body {
+    flex: 1;
+    display: grid;
+    align-content: start;
+    gap: var(--gap-lg);
+    padding: 1.5em;
+    overflow-y: auto;
+  }
+
+  .drawer-foot {
+    padding: 1em 1.5em;
+    border-block-start: var(--account-border);
+  }
+}
+
+// MOBILE
+@include breakpoints.breakpoint("md") {
+  .account-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-lg);
+  }
+
+  .account-nav {
+    position: static;
+    display: flex;
+    align-items: center;
+
+    .links {
+      flex: 1;
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    > .logout {
+      display: none;
+    }
+
+    .more {
+      display: block;
+    }
+  }
+
+  .account-card {
+    padding: 1.25em;
+  }
+
+  .orders-list {
+    .orders-head {
+      display: none;
+    }
+
+    .order-row {
+      grid-template-columns: 1fr auto;
+      grid-template-areas:
+        "name total"
+        "date status";
+      row-gap: var(--gap-xs);
+
+      .name {
+        grid-area: name;
+      }
+
+      .date {
+        grid-area: date;
+        font-size: var(--text-sm);
+      }
+
+      .status {
+        grid-area: status;
+        justify-content: flex-end;
+      }
+
+      .total {
+        grid-area: total;
+      }
+    }
+  }
+
+  .order-page .order-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  // same compact pager as product-listing: ‹ · Page N (drawer of all pages) · ›
+  .account-card yc-pagination {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    > a,
+    > svg {
+      display: none;
+    }
+
+    > a[data-previous],
+    > a[data-next] {
+      display: flex;
+      width: 100%;
+
+      span {
+        display: none;
+      }
+    }
+
+    .pages-selector {
+      display: block;
+
+      .page-trigger {
+        width: 100%;
+        height: 40px;
+      }
+
+      // the sheet is position: fixed with height: fit-content and no cap, so with
+      // many pages it grows off the top of the screen; cap it and let it scroll
+      yc-modal-content {
+        max-height: var(--modal-max-mobile-height, 90%);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+    }
+  }
+}
