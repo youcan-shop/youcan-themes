@@ -1,0 +1,75 @@
+{% comment %}
+  Renders the customer account navigation (account / orders tabs, addresses, logout)
+
+  Accepts:
+  - current: {String} 'account' | 'orders' | 'addresses'
+
+  Usage:
+  {% render 'account-nav', current: 'addresses' %}
+{% endcomment %}
+
+{%- liquid
+  assign account_url = routes.account_url | default: '/account'
+  assign addresses_url = routes.account_addresses_url | default: '/account/addresses'
+  assign logout_url = routes.account_logout_url | default: '/account/logout'
+  assign account_href = account_url | append: '#account'
+  assign orders_href = account_url | append: '#orders'
+-%}
+
+{%- capture tab_links -%}
+  <a
+    href="{{ account_href }}"
+    class="yc-btn ghost"
+    data-account-tab="account"
+    {% if current == 'account' %}
+      aria-current="page"
+    {% endif %}
+  >
+    {% render 'yc-icon', name: 'user' %}
+    <span>{{ 'account.nav_account' | t }}</span>
+  </a>
+  <a
+    href="{{ orders_href }}"
+    class="yc-btn ghost"
+    data-account-tab="orders"
+    {% if current == 'orders' %}
+      aria-current="page"
+    {% endif %}
+  >
+    {% render 'yc-icon', name: 'shopping-bag' %}
+    <span>{{ 'account.orders' | t }}</span>
+  </a>
+  <a
+    href="{{ addresses_url }}"
+    class="yc-btn ghost"
+    {% if current == 'addresses' %}
+      aria-current="page"
+    {% endif %}
+  >
+    {% render 'yc-icon', name: 'map-pin' %}
+    <span>{{ 'account.addresses' | t }}</span>
+  </a>
+{%- endcapture -%}
+
+{%- capture logout_link -%}
+  <a href="{{ logout_url }}" class="yc-btn ghost logout">
+    {% render 'yc-icon', name: 'logout' %}
+    <span>{{ 'account.logout' | t }}</span>
+  </a>
+{%- endcapture -%}
+
+<nav class="account-nav" aria-label="{{ 'account.title' | t }}">
+  <div class="links">
+    {{ tab_links }}
+  </div>
+  {{ logout_link }}
+  <details class="more">
+    <summary class="yc-btn icon" aria-label="{{ 'general.show_more' | t }}">
+      {% render 'yc-icon', name: 'ellipsis-horizontal' %}
+    </summary>
+    <div class="menu">
+      {{ tab_links }}
+      {{ logout_link }}
+    </div>
+  </details>
+</nav>
