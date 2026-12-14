@@ -38,7 +38,6 @@ if (!customElements.get("yc-account-tabs")) {
 if (!window.accountFormsReady) {
   window.accountFormsReady = true;
 
-  // Re-open the drawer holding a form error / success message after the page reload, and focus it
   const revealFormFeedback = () => {
     const feedback = document.querySelector('[data-form-has-errors], yc-drawer .form-feedback[role="status"]');
     if (!feedback) return;
@@ -72,7 +71,6 @@ if (!window.accountFormsReady) {
     if (trigger && !window.confirm(trigger.dataset.confirmMessage)) event.preventDefault();
   });
 
-  // The server does not check the phone format: block the submit while the typed number is invalid
   document.addEventListener("submit", (event) => {
     const phone = event.target.querySelector?.("yc-phone-validation");
     if (!phone?.phoneNumber) return;
@@ -85,7 +83,6 @@ if (!window.accountFormsReady) {
     }
   });
 
-  // Mobile page picker: open the (scrollable) sheet on the current page, not on page 1
   document.addEventListener("click", (event) => {
     const trigger = event.target.closest?.(".account-card .pages-selector [data-trigger]");
     const sheet = trigger?.closest("yc-modal")?.querySelector("yc-modal-content");

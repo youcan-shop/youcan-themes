@@ -1,12 +1,9 @@
 @use "mixins/breakpoints";
 
-// Customer account pages: login / register / recover / reset, account, addresses, order
-
 .account-section {
   --section-space-top: 50px;
   --section-space-bottom: 80px;
   --section-text-color: var(--color-primary);
-  // account sections have no colour settings; `.yc-checkbox` draws its tick with this
   --section-bg-color: var(--color-base-white);
   --account-border: 1px solid color-mix(in srgb, currentColor 10%, transparent);
   --account-radius: var(--button-border-radius);
@@ -27,7 +24,6 @@
   }
 }
 
-// FORMS (pages + drawers)
 .account-section,
 .account-drawer {
   form {
@@ -35,13 +31,11 @@
     gap: var(--gap-xl);
   }
 
-  // hCaptcha the `create_customer` form tag appends after the submit button
   [data-captcha] {
     display: flex;
     justify-content: center;
   }
 
-  // recover sent: the form only shows the success message, so drop the captcha too
   form:has(> .form-feedback[data-status="success"]) [data-captcha] {
     display: none;
   }
@@ -49,6 +43,22 @@
   .fields {
     display: grid;
     gap: var(--gap-lg);
+  }
+
+  input::placeholder {
+    font-size: var(--text-md);
+  }
+
+  yc-phone-validation [data-phone-input-wrapper] {
+    position: relative;
+
+    yc-combobox {
+      position: static;
+
+      yc-combobox-content {
+        width: 100%;
+      }
+    }
   }
 
   .field-grid {
@@ -112,8 +122,6 @@
     cursor: pointer;
     user-select: none;
 
-    // locked "default" box: base `.yc-checkbox:disabled` mixes the rgb triplet
-    // `--section-text-color` as a colour, which is invalid → transparent fill, white tick on white
     .yc-checkbox:disabled {
       background-color: color-mix(in srgb, currentColor 40%, transparent);
     }
@@ -190,7 +198,6 @@
   }
 }
 
-// AUTH
 .account-section[data-auth] {
   .auth {
     width: 100%;
@@ -210,7 +217,6 @@
       display: none;
     }
 
-    // A posted recover form comes back on the login URL: show the card holding its message
     &:has([data-auth-view="recover"] .form-feedback) {
       [data-auth-view="login"] {
         display: none;
@@ -237,7 +243,6 @@
       width: 100%;
     }
 
-    // login/recover: every field is required, so no asterisk (input keeps `required`)
     &[data-auth-view] .field > label::after {
       content: none;
     }
@@ -268,7 +273,6 @@
   }
 }
 
-// ACCOUNT LAYOUT
 .account-shell {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
@@ -377,7 +381,6 @@ yc-account-tabs {
   }
 }
 
-// one item per row: label at the start, value at the end
 .account-card .details {
   display: grid;
 
@@ -428,7 +431,6 @@ yc-account-tabs {
   }
 }
 
-// ORDERS
 .orders-list {
   display: grid;
   border: var(--account-border);
@@ -438,7 +440,6 @@ yc-account-tabs {
   .orders-head,
   .order-row {
     display: grid;
-    // fixed tracks: every row is its own grid, so content-sized columns drift row to row
     grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: center;
     gap: var(--gap-md);
@@ -511,7 +512,6 @@ yc-account-tabs {
   }
 }
 
-// ADDRESSES
 .addresses {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -561,7 +561,6 @@ yc-account-tabs {
   }
 }
 
-// ORDER DETAIL
 .order-page {
   display: grid;
   gap: var(--gap-xl);
@@ -592,7 +591,6 @@ yc-account-tabs {
   }
 }
 
-// DRAWER (profile edit, address add / edit)
 .account-drawer {
   .drawer-box {
     color: rgb(var(--color-primary));
@@ -613,15 +611,21 @@ yc-account-tabs {
     gap: var(--gap-md);
     padding: 1em 1.5em;
     border-block-end: var(--account-border);
+
+    h2 {
+      font-size: var(--text-xl);
+      font-weight: 500;
+    }
   }
 
   .drawer-body {
     flex: 1;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: var(--gap-lg);
     padding: 1.5em;
-    overflow-y: auto;
+    overflow: hidden auto;
   }
 
   .drawer-foot {
@@ -630,7 +634,6 @@ yc-account-tabs {
   }
 }
 
-// MOBILE
 @include breakpoints.breakpoint("md") {
   .account-shell {
     grid-template-columns: minmax(0, 1fr);
@@ -698,7 +701,6 @@ yc-account-tabs {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  // same compact pager as product-listing: ‹ · Page N (drawer of all pages) · ›
   .account-card yc-pagination {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -726,8 +728,6 @@ yc-account-tabs {
         height: 40px;
       }
 
-      // the sheet is position: fixed with height: fit-content and no cap, so with
-      // many pages it grows off the top of the screen; cap it and let it scroll
       yc-modal-content {
         max-height: var(--modal-max-mobile-height, 90%);
         overflow-y: auto;
