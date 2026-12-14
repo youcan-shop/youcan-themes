@@ -61,9 +61,29 @@
           {% endfor %}
         </ul>
       </div>
-      {%- if section.settings.show_language_selector and localization.available_languages.size > 1 -%}
+      {%- liquid
+        assign show_languages = false
+        if section.settings.show_language_selector and localization.available_languages.size > 1
+          assign show_languages = true
+        endif
+
+        if customer
+          assign account_label = 'account.title' | t
+        else
+          assign account_label = 'account.login.title' | t
+        endif
+      -%}
+      {%- if store.customer_accounts_enabled or show_languages -%}
         <div class="menu-foot">
-          {% render 'localization-form', context: 'menu' %}
+          {%- if store.customer_accounts_enabled -%}
+            <a href="{{ routes.account_url | default: '/account' }}" class="menu-account">
+              {% render 'yc-icon', name: 'user' %}
+              <span>{{ account_label }}</span>
+            </a>
+          {%- endif -%}
+          {%- if show_languages -%}
+            {% render 'localization-form', context: 'menu' %}
+          {%- endif -%}
         </div>
       {%- endif -%}
     </div>
