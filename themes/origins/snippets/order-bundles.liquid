@@ -1,0 +1,34 @@
+{% comment %}
+  Renders the bundles of an order (thank-you + customer order pages)
+
+  Accepts:
+  - bundles: {Object} order.bundles
+
+  Usage:
+  {% render 'order-bundles', bundles: order.bundles %}
+{% endcomment %}
+
+{% assign types = 'single,multi,buyxgety' | split: ',' %}
+
+{% for t in types %}
+  {% assign type = bundles[t] %}
+
+  {% for bundle in type %}
+    <div class="bundle">
+      <div class="top">
+        <h4 class="heading">{{ bundle.title }}</h4>
+        <div class="price">
+          <span class="original">{{ bundle.total_price | money }}</span>
+          {% if bundle.compare_price %}
+            <span class="compare-at">{{ bundle.compare_price | money }}</span>
+          {% endif %}
+        </div>
+      </div>
+      <ul class="items">
+        {% for bundle_item in bundle.items %}
+          <li>{% render 'order-summary-item', product: bundle_item %}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endfor %}
+{% endfor %}
