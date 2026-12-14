@@ -1,0 +1,72 @@
+{{ 'account.css' | asset_url | stylesheet_tag }}
+{{ 'component-combobox.css' | asset_url | stylesheet_tag }}
+{{ 'component-combobox.js' | asset_url | script_tag_deferred }}
+
+{%- liquid
+  assign confirm_remove = 'account.address.confirm_remove' | t
+  assign add_title = 'account.address.add' | t
+  assign edit_title = 'account.address.edit' | t
+  assign save_label = 'account.save' | t
+
+  assign first_address = true
+  for address in customer.addresses
+    assign first_address = false
+  endfor
+-%}
+
+<yc-section class="account-section">
+  <div class="account-shell">
+    {% render 'account-nav', current: 'addresses' %}
+
+    <div class="account-panel">
+      <div class="addresses">
+        {% for address in customer.addresses %}
+          {% if address.default %}
+            {% render 'account-address-card', address: address, confirm_remove: confirm_remove, edit_title: edit_title, save_label: save_label %}
+          {% endif %}
+        {% endfor %}
+        {% for address in customer.addresses %}
+          {% unless address.default %}
+            {% render 'account-address-card', address: address, confirm_remove: confirm_remove, edit_title: edit_title, save_label: save_label %}
+          {% endunless %}
+        {% endfor %}
+        <yc-drawer class="account-drawer address-new" data-hidden="true" data-direction="rtl">
+          <button type="button" class="address-add" data-toggle>
+            {% render 'yc-icon', name: 'plus' %}
+            <span>{{ add_title }}</span>
+          </button>
+          <div class="drawer-container">
+            <div class="drawer-box">
+              {% form 'customer_address', customer.new_address %}
+                <div class="drawer-head">
+                  <h2 class="h5">{{ add_title }}</h2>
+                  <button type="button" class="icon" data-size="sm" aria-label="close" data-toggle>
+                    {% render 'yc-icon', name: 'x-mark' %}
+                  </button>
+                </div>
+                <div class="drawer-body">
+                  {% render 'account-form-errors', form: form %}
+                  {% render 'account-address-form', address: customer.new_address, force_default: first_address %}
+                </div>
+                <div class="drawer-foot">
+                  <button type="submit" class="primary">{{ save_label }}</button>
+                </div>
+              {% endform %}
+            </div>
+            <div class="drawer-overlay overlay" data-toggle></div>
+          </div>
+        </yc-drawer>
+      </div>
+    </div>
+  </div>
+</yc-section>
+
+{{ 'account.js' | asset_url | script_tag_deferred }}
+
+{%- schema -%}
+{
+  "label": "t:sections.customer_addresses.label",
+  "templates": ["customer-addresses"],
+  "limit": 1
+}
+{%- endschema -%}

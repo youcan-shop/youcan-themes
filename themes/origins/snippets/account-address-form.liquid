@@ -1,0 +1,112 @@
+{{ 'component-address-fields.js' | asset_url | script_tag_deferred }}
+
+{% comment %}
+  Renders the fields of a customer address form (country / region loaded by component-address-fields.js)
+
+  Accepts:
+  - address: {Object} The address (or customer.new_address)
+  - uid: {String} (optional) Unique id prefix for the inputs
+  - force_default: {Boolean} (optional) The address must be the default one (first address)
+
+  Usage:
+  {% render 'account-address-form', address: address %}
+{% endcomment %}
+
+{%- liquid
+  assign uid = uid | default: address.id | default: 'new'
+  assign address_phone_label = 'account.address.phone' | t
+  assign address_phone_placeholder = 'placeholders.phone' | t
+-%}
+
+<yc-address-fields data-country="{{ address.country_code | escape }}" data-region="{{ address.province | escape }}">
+  <div class="fields">
+    <div class="field-grid">
+      <div class="field">
+        <label for="address-{{ uid }}-first_name">{{ 'account.address.first_name' | t }}</label>
+        <input id="address-{{ uid }}-first_name" type="text" name="first_name" value="{{ address.first_name | escape }}" placeholder="{{ 'placeholders.first_name' | t }}" autocomplete="given-name" required>
+      </div>
+      <div class="field">
+        <label for="address-{{ uid }}-last_name">{{ 'account.address.last_name' | t }}</label>
+        <input id="address-{{ uid }}-last_name" type="text" name="last_name" value="{{ address.last_name | escape }}" placeholder="{{ 'placeholders.last_name' | t }}" autocomplete="family-name" required>
+      </div>
+    </div>
+
+    {% render 'yc-phone-validation',
+      name: 'phone',
+      label: address_phone_label,
+      placeholder: address_phone_placeholder,
+      value: address.phone,
+      required: true
+    %}
+
+    <div class="field">
+      <label for="address-{{ uid }}-first_line">{{ 'account.address.address1' | t }}</label>
+      <input id="address-{{ uid }}-first_line" type="text" name="first_line" value="{{ address.address1 | escape }}" placeholder="{{ 'placeholders.address1' | t }}" autocomplete="address-line1" required>
+    </div>
+    <div class="field">
+      <label for="address-{{ uid }}-second_line">{{ 'account.address.address2' | t }}</label>
+      <input id="address-{{ uid }}-second_line" type="text" name="second_line" value="{{ address.address2 | escape }}" placeholder="{{ 'placeholders.address2' | t }}" autocomplete="address-line2">
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label>{{ 'account.address.country' | t }}</label>
+        <yc-combobox name="country_code" data-address-country required>
+          <yc-combobox-trigger class="yc-btn icon" role="button" tabindex="0" aria-haspopup="listbox">
+            <yc-combobox-value>{% if address.country != blank %}{{ address.country }}{% else %}{{ 'general.select' | t }}{% endif %}</yc-combobox-value>
+          </yc-combobox-trigger>
+          <yc-combobox-content role="listbox">
+            <yc-combobox-search placeholder="{{ 'general.search' | t }}" no-results="{{ 'general.no-results' | t }}"></yc-combobox-search>
+            {% if address.country_code != blank %}
+              <yc-combobox-item value="{{ address.country_code | escape }}" data-value="{{ address.country_code | escape }}" checked required>
+                {{- address.country | default: address.country_code | escape -}}
+              </yc-combobox-item>
+            {% endif %}
+          </yc-combobox-content>
+        </yc-combobox>
+      </div>
+      <div class="field" data-address-region-field>
+        <label>{{ 'account.address.region' | t }}</label>
+        <yc-combobox name="region" data-address-region>
+          <yc-combobox-trigger class="yc-btn icon" role="button" tabindex="0" aria-haspopup="listbox">
+            <yc-combobox-value>{% if address.province != blank %}{{ address.province }}{% else %}{{ 'general.select' | t }}{% endif %}</yc-combobox-value>
+          </yc-combobox-trigger>
+          <yc-combobox-content role="listbox">
+            <yc-combobox-search placeholder="{{ 'general.search' | t }}" no-results="{{ 'general.no-results' | t }}"></yc-combobox-search>
+            {% if address.province != blank %}
+              <yc-combobox-item value="{{ address.province | escape }}" data-value="{{ address.province | escape }}" checked>
+                {{- address.province | escape -}}
+              </yc-combobox-item>
+            {% endif %}
+          </yc-combobox-content>
+        </yc-combobox>
+      </div>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label for="address-{{ uid }}-city">{{ 'account.address.city' | t }}</label>
+        <input id="address-{{ uid }}-city" type="text" name="city" value="{{ address.city | escape }}" placeholder="{{ 'placeholders.city' | t }}" autocomplete="address-level2" required>
+      </div>
+      <div class="field">
+        <label for="address-{{ uid }}-zip_code">{{ 'account.address.zip' | t }}</label>
+        <input id="address-{{ uid }}-zip_code" type="text" name="zip_code" value="{{ address.zip | escape }}" placeholder="{{ 'placeholders.zip' | t }}" autocomplete="postal-code">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="address-{{ uid }}-company">{{ 'account.address.company' | t }}</label>
+      <input id="address-{{ uid }}-company" type="text" name="company" value="{{ address.company | escape }}" placeholder="{{ 'placeholders.company' | t }}" autocomplete="organization">
+    </div>
+
+    <label class="field-checkbox">
+      {% if force_default or address.default %}
+        <input type="hidden" name="default" value="1">
+        <input type="checkbox" class="yc-checkbox" checked disabled>
+      {% else %}
+        <input type="checkbox" class="yc-checkbox" name="default" value="1">
+      {% endif %}
+      <span>{{ 'account.address.set_default' | t }}</span>
+    </label>
+  </div>
+</yc-address-fields>
