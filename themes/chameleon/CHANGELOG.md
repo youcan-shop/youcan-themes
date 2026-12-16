@@ -1,5 +1,15 @@
 # chameleon
 
+## 4.13.0
+
+### Minor Changes
+
+- e4e6387: Add section presets
+
+### Patch Changes
+
+- 4e8ed02: Chameleon: fix compare at price styling in cart drawer
+
 ## 4.12.0
 
 ### Minor Changes

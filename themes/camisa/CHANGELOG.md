@@ -1,5 +1,11 @@
 # camisa
 
+## 1.5.0
+
+### Minor Changes
+
+- e4e6387: Add section presets
+
 ## 1.4.0
 
 ### Minor Changes
