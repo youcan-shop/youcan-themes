@@ -1,6 +1,10 @@
 
+  #menu[popover]{
+    overflow:hidden;
+  }
   #menu[popover] [ui-slot=sheet-header]{
     border-block-end:1px solid var(--color-surface-variant);
+    background-color:var(--sheet-background);
   }
   #menu[popover] [ui-slot=sheet-header] .logo .name{
     font:var(--font-title-md);
@@ -42,7 +46,10 @@
     font:var(--font-body-md);
   }
   #menu[popover] [ui-slot=sheet-body]{
+    min-height:0;
     padding:var(--spacing-24);
+    overflow-y:auto;
+    overscroll-behavior:contain;
   }
   #menu[popover]:not(#\#) [ui-slot=sheet-body] .links .link [ui-slot=button]{
     justify-content:space-between !important;
@@ -50,9 +57,32 @@
   #menu[popover] [ui-slot=sheet-body] .links .link .sub-links{
     margin-inline:var(--spacing-24) var(--spacing-4);
   }
-#menu[popover]:not(#\#) [ui-slot=sheet-footer]:has(.language-trigger){
+  #menu[popover]:not(#\#) [ui-slot=sheet-body] .links .link .sub-links [ui-slot=button]{
+    height:auto !important;
+  }
+  #menu[popover] [ui-slot=sheet-body] .links .link .sub-links [ui-slot=button]{
+    min-height:var(--button-size);
+    padding-block:var(--spacing-6);
+    text-align:start;
+  }
+#menu[popover] [ui-slot=sheet-footer]:has(.language-trigger, .account-link){
+    border-block-start:1px solid var(--color-surface-variant);
+  }
+#menu[popover]:not(#\#) [ui-slot=sheet-footer]:has(> :only-child){
     grid-template-columns:1fr !important;
   }
-#menu[popover] [ui-slot=sheet-footer]:has(.language-trigger){
-    border-block-start:1px solid var(--color-surface-variant);
+#menu[popover] .language-label{
+    display:flex;
+    align-items:center;
+    gap:var(--spacing-12);
+  }
+#menu[popover] .language-label i{
+    flex-shrink:0;
+    font-size:20px;
+  }
+#menu[popover]:not(#\#) .account-link{
+    justify-content:flex-start !important;
+  }
+#menu[popover] .account-link{
+    width:100%;
   }

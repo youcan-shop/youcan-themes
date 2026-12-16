@@ -1,7 +1,10 @@
 @layer snippets {
   #menu[popover] {
+    overflow: hidden;
+
     [ui-slot="sheet-header"] {
       border-block-end: 1px solid var(--color-surface-variant);
+      background-color: var(--sheet-background);
 
       .logo {
         .name {
@@ -52,7 +55,10 @@
     }
 
     [ui-slot="sheet-body"] {
+      min-height: 0;
       padding: var(--spacing-24);
+      overflow-y: auto;
+      overscroll-behavior: contain;
 
       .links {
         .link {
@@ -62,6 +68,13 @@
 
           .sub-links {
             margin-inline: var(--spacing-24) var(--spacing-4);
+
+            [ui-slot="button"] {
+              height: auto !important;
+              min-height: var(--button-size);
+              padding-block: var(--spacing-6);
+              text-align: start;
+            }
           }
         }
       }
@@ -71,9 +84,28 @@
 
 @layer snippets {
   #menu[popover] {
-    [ui-slot="sheet-footer"]:has(.language-trigger) {
-      grid-template-columns: 1fr !important;
+    [ui-slot="sheet-footer"]:has(.language-trigger, .account-link) {
       border-block-start: 1px solid var(--color-surface-variant);
+    }
+
+    [ui-slot="sheet-footer"]:has(> :only-child) {
+      grid-template-columns: 1fr !important;
+    }
+
+    .language-label {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-12);
+
+      i {
+        flex-shrink: 0;
+        font-size: 20px;
+      }
+    }
+
+    .account-link {
+      justify-content: flex-start !important;
+      width: 100%;
     }
   }
 }
