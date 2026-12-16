@@ -1,0 +1,112 @@
+{{ 'thank-you.css' | asset_url | stylesheet_tag }}
+{{ 'account.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign orders_url = routes.account_url | default: '/account' | append: '#orders'
+
+  assign order_title = 'account.order.title' | t | replace: '[name]', order.name
+  assign order_date = order.created_at | date: '%d/%m/%Y'
+  assign placed_on = 'account.order.placed_on' | t | replace: '[date]', order_date
+
+  if order.shippingCost == 0 or order.shippingCost == null
+    assign shipping_cost = 'order.free' | t
+  else
+    assign shipping_cost = order.shippingCost | default: 0 | money
+  endif
+-%}
+
+<yc-section class="account-section">
+  <div class="order-page">
+    <a href="{{ orders_url }}" class="yc-btn ghost order-back">
+      {% render 'yc-icon', name: 'arrow-left', size: 16 %}
+      <span>{{ 'account.back_to_orders' | t }}</span>
+    </a>
+
+    <div class="order-head">
+      <h1 class="h3">{{ order_title }}</h1>
+      <p class="muted">{{ placed_on }}</p>
+    </div>
+
+    <div class="order-layout">
+      <div class="order">
+        <div class="payment">
+          <div class="status">
+            <span class="label">{{ 'order.status.label' | t }}:</span>
+            <span class="value">{% render 'payment-status', status: order.paymentStatusSlug %}</span>
+          </div>
+          <div class="method">
+            <span class="label">{{ 'order.payment_method.label' | t }}:</span>
+            <span class="value">{% render 'payment-gateway', type: order.gatewayType %}</span>
+          </div>
+        </div>
+        <ul class="items">
+          {% for product in order.order_variants %}
+            <li>{% render 'order-summary-item', product: product %}</li>
+          {% endfor %}
+          {% if order.bundles %}
+            <li class="bundles">
+              {% render 'order-bundles', bundles: order.bundles %}
+            </li>
+          {% endif %}
+        </ul>
+        <div class="subtotal">
+          <div class="summary-item">
+            <span class="label">{{ 'order.subtotal' | t }}</span>
+            <span class="value">{{ order.sub_total | default: 0 | money }}</span>
+          </div>
+        </div>
+        <div class="summary">
+          {% if order.coupon != null %}
+            <div class="summary-item">
+              <span class="label">{{ 'order.coupon_code' | t }}</span>
+              <div class="value coupon-code">{{ order.coupon.code }}</div>
+            </div>
+            <div class="summary-item">
+              <span class="label">{{ 'order.discount_amount' | t }}</span>
+              <span class="value">{% render 'discount-value', coupon: order.coupon %}</span>
+            </div>
+          {% endif %}
+          {% if order.vat and order.vat != 0 %}
+            <div class="summary-item">
+              <span class="label">{{ 'cart.page.summary.vat' | t }}</span>
+              <div class="value coupon-code">{{ order.vat | times: 100 | append: '%' }}</div>
+            </div>
+            <div class="summary-item">
+              <span class="label">{{ 'cart.page.summary.tax_amount' | t }}</span>
+              <span class="value">{{ order.total_tax_amount | default: 0 | money }}</span>
+            </div>
+          {% endif %}
+          <div class="summary-item">
+            <span class="label">{{ 'order.shipping' | t }}</span>
+            <span class="value">{{ shipping_cost }}</span>
+          </div>
+        </div>
+        <div class="grand-total">
+          <div class="summary-item">
+            <span class="label">{{ 'order.total' | t }}</span>
+            <span class="value">{{ order.total | default: 0 | money }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="account-card">
+        <div class="card-head">
+          <h2 class="h5">{{ 'account.order.shipping_address' | t }}</h2>
+        </div>
+        {% if order.shipping_address %}
+          {% render 'account-address-summary', address: order.shipping_address %}
+        {% else %}
+          <p class="muted">{{ 'account.no_address' | t }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</yc-section>
+
+{%- schema -%}
+{
+  "label": "t:sections.customer_order.label",
+  "templates": ["customer-order"],
+  "limit": 1
+}
+{%- endschema -%}

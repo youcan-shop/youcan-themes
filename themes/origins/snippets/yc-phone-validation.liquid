@@ -8,16 +8,27 @@
   Renders phone number input with country code selection and validation
 
   Accepts:
-  - field: {Object} field object
+  - field: {Object} (optional) checkout field object
+  - name, label, placeholder, required: (optional) used when there is no field (account forms)
+  - value: {String} (optional) saved E.164 number, kept as-is until the customer edits it
 
   Usage:
   {% render 'yc-phone-validation', field: {...} %}
+  {% render 'yc-phone-validation', name: 'phone', label: 'Phone', value: customer.phone, required: true %}
 {% endcomment %}
 
-<yc-phone-validation>
+{%- liquid
+  assign phone_name = name | default: field.name
+  assign phone_label = label | default: field.display_name
+  assign phone_type = field.type | default: 'tel'
+  assign phone_placeholder = placeholder | default: field.placeholder
+  assign phone_required = required | default: field.required
+-%}
+
+<yc-phone-validation{% if value != blank %} data-initial-value="{{ value | escape }}"{% endif %}>
   <div class="field" data-field data-phone-validation>
-    <label>{{ field.display_name }}</label>
-    <input type="hidden" name="{{ field.name }}" data-phone-hidden-input>
+    <label>{{ phone_label }}</label>
+    <input type="hidden" name="{{ phone_name }}" data-phone-hidden-input>
     <div data-phone-input-wrapper>
       <yc-combobox data-combobox-country-code>
         <yc-combobox-trigger class="yc-btn icon" role="button" tabindex="0" aria-haspopup="listbox">
@@ -28,13 +39,13 @@
         </yc-combobox-content>
       </yc-combobox>
       <input
-        type="{{ field.type }}"
+        type="{{ phone_type }}"
         inputmode="tel"
         name="phone_number"
-        placeholder="{{ field.placeholder }}"
+        placeholder="{{ phone_placeholder }}"
         autocomplete="tel-national"
         data-phone-number
-        {% if field.required %}
+        {% if phone_required %}
           required
         {% endif %}
       >
