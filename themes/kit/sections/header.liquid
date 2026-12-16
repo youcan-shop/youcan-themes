@@ -91,7 +91,7 @@
           <span class="site-header__label" aria-hidden="true">{{ 'header.search' | t }}</span>
         </button>
       {% endif %}
-      {% if section.settings.show_account %}
+      {% if store.customer_accounts_enabled %}
         <a class="button button--ghost button--icon site-header__action site-header__account" href="{{ routes.account_url | default: '/account' }}" aria-label="{% if customer %}{{ 'header.account' | t }}{% else %}{{ 'header.login' | t }}{% endif %}">
           {% render 'icon', name: 'user' %}
           <span class="site-header__label" aria-hidden="true">{% if customer %}{{ 'header.account' | t }}{% else %}{{ 'header.login' | t }}{% endif %}</span>
@@ -147,7 +147,7 @@
         {% render 'language-selector', part: 'trigger', context: 'menu' %}
       {% endif %}
     </nav>
-    {% if section.settings.show_account %}
+    {% if store.customer_accounts_enabled %}
       <div class="drawer__footer">
         <a class="button button--secondary button--full" href="{{ routes.account_url | default: '/account' }}">
           {% render 'icon', name: 'user', px: 18 %}
@@ -466,8 +466,6 @@
     },
     { "type": "paragraph", "content": "t:info.menu_position" },
     { "type": "checkbox", "id": "show_search", "label": "t:settings.show_search", "default": true },
-    { "type": "checkbox", "id": "show_account", "label": "t:settings.show_account", "default": true },
-    { "type": "paragraph", "content": "t:info.show_account" },
     { "type": "checkbox", "id": "show_language_selector", "label": "t:settings.show_language_selector", "default": true },
     {
       "type": "select",
@@ -484,6 +482,8 @@
     { "type": "checkbox", "id": "show_action_labels", "label": "t:settings.show_action_labels", "default": true },
     { "type": "paragraph", "content": "t:info.show_action_labels" },
     { "type": "checkbox", "id": "border", "label": "t:settings.border", "default": false },
+    { "type": "header", "content": "t:content.customer_account" },
+    { "type": "paragraph", "content": "t:info.show_account" },
     { "type": "header", "content": "t:content.appearance" },
     { "type": "color_scheme", "id": "color_scheme", "label": "t:settings.color_scheme", "default": "scheme-1" },
     { "type": "color_scheme", "id": "menu_color_scheme", "label": "t:settings.menu_color_scheme", "default": "scheme-1" },
