@@ -1,5 +1,16 @@
 # aura
 
+## 4.10.0
+
+### Minor Changes
+
+- c4a8078: HAM > Add settings trasnlation
+- e4e6387: Add section presets
+
+### Patch Changes
+
+- 9ed2459: HAM: fix percentage coupon calculation
+
 ## 4.9.1
 
 ### Patch Changes
