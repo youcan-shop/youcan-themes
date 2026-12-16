@@ -1,10 +1,18 @@
 {{ 'https://unpkg.com/libphonenumber-js@1.12.27/bundle/libphonenumber-min.js' | script_tag_deferred }}
 {{ 'core.phone-validation.js' | asset_url | script_tag_deferred }}
 
-<ui-phone-validation>
+{%- liquid
+  assign phone_name = name | default: field.name
+  assign phone_label = label | default: field.display_name
+  assign phone_type = field.type | default: 'tel'
+  assign phone_placeholder = placeholder | default: field.placeholder
+  assign phone_required = required | default: field.required
+-%}
+
+<ui-phone-validation{% if value != blank %} data-initial-value="{{ value | escape }}"{% endif %}>
   <label ui-express-checkout="field">
-    <input type="hidden" name="{{ field.name }}" ui-phone-validator="hidden-input">
-    <span ui-slot="label">{{ field.display_name }}</span>
+    <input type="hidden" name="{{ phone_name }}" ui-phone-validator="hidden-input">
+    <span ui-slot="label">{{ phone_label }}</span>
     <div ui-phone-validator="input-wrapper" dir="ltr">
       <div ui-phone-validator="countries" ui-slot="input" data-size="lg">
         <span ui-phone-validator="displayed-country-code"></span>
@@ -15,15 +23,15 @@
         ></select>
       </div>
       <input
-        type="{{ field.type }}"
+        type="{{ phone_type }}"
         inputmode="tel"
         name="phone_number"
-        placeholder="{{ field.placeholder }}"
+        placeholder="{{ phone_placeholder }}"
         autocomplete="tel-national"
         data-size="lg"
         ui-phone-validator="number"
         ui-slot="input"
-        {% if field.required %}
+        {% if phone_required %}
           required
         {% endif %}
       >
