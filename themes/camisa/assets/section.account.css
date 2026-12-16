@@ -1,0 +1,733 @@
+
+  [ui-section=customer-auth],
+  [ui-section=customer-account],
+  [ui-section=customer-order],
+  .account-sheet{
+    --account-border:1px solid var(--color-surface-variant);
+    --account-muted:var(--color-on-surface-variant);
+    --account-radius:var(--radius-product);
+  }
+  [ui-section=customer-auth] .muted,
+  [ui-section=customer-account] .muted,
+  [ui-section=customer-order] .muted,
+  .account-sheet .muted{
+    color:var(--account-muted);
+    font:var(--font-body-md);
+  }
+  [ui-section=customer-auth] form,
+  [ui-section=customer-account] form,
+  [ui-section=customer-order] form,
+  .account-sheet form{
+    display:grid;
+    grid-gap:var(--spacing-24);
+    gap:var(--spacing-24);
+  }
+  [ui-section=customer-auth] [data-captcha],
+  [ui-section=customer-account] [data-captcha],
+  [ui-section=customer-order] [data-captcha],
+  .account-sheet [data-captcha]{
+    display:flex;
+    justify-content:center;
+  }
+  [ui-section=customer-auth] form:has(.form-feedback[data-status=success]) [data-captcha],
+  [ui-section=customer-account] form:has(.form-feedback[data-status=success]) [data-captcha],
+  [ui-section=customer-order] form:has(.form-feedback[data-status=success]) [data-captcha],
+  .account-sheet form:has(.form-feedback[data-status=success]) [data-captcha]{
+    display:none;
+  }
+  [ui-section=customer-auth] .fields,
+  [ui-section=customer-account] .fields,
+  [ui-section=customer-order] .fields,
+  .account-sheet .fields{
+    display:grid;
+    grid-template-columns:minmax(0, 1fr);
+    grid-gap:var(--spacing-16);
+    gap:var(--spacing-16);
+  }
+  [ui-section=customer-auth] fieldset,
+  [ui-section=customer-account] fieldset,
+  [ui-section=customer-order] fieldset,
+  .account-sheet fieldset{
+    display:grid;
+    grid-gap:var(--spacing-8);
+    gap:var(--spacing-8);
+  }
+  [ui-section=customer-auth] .field-grid,
+  [ui-section=customer-account] .field-grid,
+  [ui-section=customer-order] .field-grid,
+  .account-sheet .field-grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    grid-gap:var(--spacing-16);
+    gap:var(--spacing-16);
+  }
+  @media (max-width: 769px){
+    [ui-section=customer-auth] .field-grid,
+    [ui-section=customer-account] .field-grid,
+    [ui-section=customer-order] .field-grid,
+    .account-sheet .field-grid{
+      grid-template-columns:minmax(0, 1fr);
+    }
+  }
+  [ui-section=customer-auth] .field-row,
+  [ui-section=customer-account] .field-row,
+  [ui-section=customer-order] .field-row,
+  .account-sheet .field-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:var(--spacing-12);
+  }
+  [ui-section=customer-auth] input::-moz-placeholder, [ui-section=customer-account] input::-moz-placeholder, [ui-section=customer-order] input::-moz-placeholder, .account-sheet input::-moz-placeholder{
+    font-size:14px;
+  }
+  [ui-section=customer-auth] input::placeholder,
+  [ui-section=customer-account] input::placeholder,
+  [ui-section=customer-order] input::placeholder,
+  .account-sheet input::placeholder{
+    font-size:14px;
+  }
+  [ui-section=customer-auth] [ui-slot=label]:has(+ .password-field input:required, + .select-field select:required)::after, [ui-section=customer-account] [ui-slot=label]:has(+ .password-field input:required, + .select-field select:required)::after, [ui-section=customer-order] [ui-slot=label]:has(+ .password-field input:required, + .select-field select:required)::after, .account-sheet [ui-slot=label]:has(+ .password-field input:required, + .select-field select:required)::after{
+    content:"*";
+    margin-inline:1px;
+    color:var(--color-error);
+  }
+  [ui-section=customer-auth] .password-field .password-toggle span,
+  [ui-section=customer-account] .password-field .password-toggle span,
+  [ui-section=customer-order] .password-field .password-toggle span,
+  .account-sheet .password-field .password-toggle span{
+    display:flex;
+  }
+  [ui-section=customer-auth] ui-phone-validation [ui-express-checkout=field],
+  [ui-section=customer-account] ui-phone-validation [ui-express-checkout=field],
+  [ui-section=customer-order] ui-phone-validation [ui-express-checkout=field],
+  .account-sheet ui-phone-validation [ui-express-checkout=field]{
+    display:flex;
+    flex-direction:column;
+    gap:var(--spacing-8);
+  }
+  [ui-section=customer-auth]:not(#\#) ui-phone-validation:not(:has([ui-phone-validator=number]:required)) [ui-slot=label]::after,
+  [ui-section=customer-account]:not(#\#) ui-phone-validation:not(:has([ui-phone-validator=number]:required)) [ui-slot=label]::after,
+  [ui-section=customer-order]:not(#\#) ui-phone-validation:not(:has([ui-phone-validator=number]:required)) [ui-slot=label]::after,
+  .account-sheet:not(#\#) ui-phone-validation:not(:has([ui-phone-validator=number]:required)) [ui-slot=label]::after{
+    content:none !important;
+  }
+  [ui-section=customer-auth] .select-field,
+  [ui-section=customer-account] .select-field,
+  [ui-section=customer-order] .select-field,
+  .account-sheet .select-field{
+    position:relative;
+  }
+  [ui-section=customer-auth]:not(#\#) .select-field select,
+  [ui-section=customer-account]:not(#\#) .select-field select,
+  [ui-section=customer-order]:not(#\#) .select-field select,
+  .account-sheet:not(#\#) .select-field select{
+    padding-inline-end:var(--spacing-32) !important;
+  }
+  [ui-section=customer-auth] .select-field select,
+  [ui-section=customer-account] .select-field select,
+  [ui-section=customer-order] .select-field select,
+  .account-sheet .select-field select{
+    width:100%;
+    cursor:pointer;
+    -webkit-appearance:none;
+       -moz-appearance:none;
+            appearance:none;
+  }
+  [ui-section=customer-auth] .select-field::after,
+  [ui-section=customer-account] .select-field::after,
+  [ui-section=customer-order] .select-field::after,
+  .account-sheet .select-field::after{
+    content:"";
+    position:absolute;
+    width:6px;
+    height:6px;
+    transform:translateY(-75%) rotate(45deg);
+    border-inline-end:1.2px solid color-mix(in srgb, var(--color-on-surface) 38%, transparent);
+    border-block-end:1.2px solid color-mix(in srgb, var(--color-on-surface) 38%, transparent);
+    pointer-events:none;
+    inset-block-start:50%;
+    inset-inline-end:var(--spacing-14);
+  }
+  [ui-section=customer-auth] .field-checkbox,
+  [ui-section=customer-account] .field-checkbox,
+  [ui-section=customer-order] .field-checkbox,
+  .account-sheet .field-checkbox{
+    display:flex;
+    align-items:center;
+    font:var(--font-body-md);
+    cursor:pointer;
+    gap:var(--spacing-8);
+    -webkit-user-select:none;
+       -moz-user-select:none;
+            user-select:none;
+  }
+  [ui-section=customer-auth] .field-checkbox [ui-slot=checkbox],
+  [ui-section=customer-account] .field-checkbox [ui-slot=checkbox],
+  [ui-section=customer-order] .field-checkbox [ui-slot=checkbox],
+  .account-sheet .field-checkbox [ui-slot=checkbox]{
+    flex-shrink:0;
+  }
+  [ui-section=customer-auth]:not(#\#) .field-checkbox [ui-slot=checkbox][data-locked]:disabled,
+  [ui-section=customer-account]:not(#\#) .field-checkbox [ui-slot=checkbox][data-locked]:disabled,
+  [ui-section=customer-order]:not(#\#) .field-checkbox [ui-slot=checkbox][data-locked]:disabled,
+  .account-sheet:not(#\#) .field-checkbox [ui-slot=checkbox][data-locked]:disabled{
+    border-color:var(--color-primary) !important;
+    background-color:var(--color-primary) !important;
+  }
+  [ui-section=customer-auth] .field-checkbox [ui-slot=checkbox][data-locked]:disabled,
+  [ui-section=customer-account] .field-checkbox [ui-slot=checkbox][data-locked]:disabled,
+  [ui-section=customer-order] .field-checkbox [ui-slot=checkbox][data-locked]:disabled,
+  .account-sheet .field-checkbox [ui-slot=checkbox][data-locked]:disabled{
+    opacity:0.45;
+  }
+  [ui-section=customer-auth]:not(#\#) .field-checkbox [ui-slot=checkbox][data-locked]:disabled::before,
+  [ui-section=customer-account]:not(#\#) .field-checkbox [ui-slot=checkbox][data-locked]:disabled::before,
+  [ui-section=customer-order]:not(#\#) .field-checkbox [ui-slot=checkbox][data-locked]:disabled::before,
+  .account-sheet:not(#\#) .field-checkbox [ui-slot=checkbox][data-locked]:disabled::before{
+    border-color:var(--color-on-primary) !important;
+  }
+  [ui-section=customer-auth] .field-checkbox:has([data-locked]),
+  [ui-section=customer-account] .field-checkbox:has([data-locked]),
+  [ui-section=customer-order] .field-checkbox:has([data-locked]),
+  .account-sheet .field-checkbox:has([data-locked]){
+    cursor:default;
+  }
+  [ui-section=customer-auth] .password-change,
+  [ui-section=customer-account] .password-change,
+  [ui-section=customer-order] .password-change,
+  .account-sheet .password-change{
+    border-block:var(--account-border);
+  }
+  [ui-section=customer-auth] .password-change summary,
+  [ui-section=customer-account] .password-change summary,
+  [ui-section=customer-order] .password-change summary,
+  .account-sheet .password-change summary{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding-block:var(--spacing-12);
+    font:var(--font-body-md);
+    cursor:pointer;
+    gap:var(--spacing-12);
+    list-style:none;
+  }
+  [ui-section=customer-auth] .password-change summary::-webkit-details-marker,
+  [ui-section=customer-account] .password-change summary::-webkit-details-marker,
+  [ui-section=customer-order] .password-change summary::-webkit-details-marker,
+  .account-sheet .password-change summary::-webkit-details-marker{
+    display:none;
+  }
+  [ui-section=customer-auth] .password-change summary i,
+  [ui-section=customer-account] .password-change summary i,
+  [ui-section=customer-order] .password-change summary i,
+  .account-sheet .password-change summary i{
+    font-size:16px;
+    transition:rotate var(--transition-standard-default-effects);
+  }
+  [ui-section=customer-auth] .password-change[open],
+  [ui-section=customer-account] .password-change[open],
+  [ui-section=customer-order] .password-change[open],
+  .account-sheet .password-change[open]{
+    padding-block-end:var(--spacing-16);
+  }
+  [ui-section=customer-auth] .password-change[open] summary i,
+  [ui-section=customer-account] .password-change[open] summary i,
+  [ui-section=customer-order] .password-change[open] summary i,
+  .account-sheet .password-change[open] summary i{
+    rotate:180deg;
+  }
+  [ui-section=customer-auth] .form-feedback,
+  [ui-section=customer-account] .form-feedback,
+  [ui-section=customer-order] .form-feedback,
+  .account-sheet .form-feedback{
+    display:flex;
+    align-items:flex-start;
+    padding:var(--spacing-12) var(--spacing-14);
+    border-radius:var(--radius-input);
+    outline:none;
+    background-color:var(--color-surface-container-high);
+    color:var(--color-on-surface);
+    font:var(--font-body-md);
+    gap:var(--spacing-8);
+  }
+  [ui-section=customer-auth] .form-feedback[data-status=error],
+  [ui-section=customer-account] .form-feedback[data-status=error],
+  [ui-section=customer-order] .form-feedback[data-status=error],
+  .account-sheet .form-feedback[data-status=error]{
+    background-color:var(--color-error-container);
+    color:var(--color-on-error-container);
+  }
+  [ui-section=customer-auth] .form-feedback[data-status=success],
+  [ui-section=customer-account] .form-feedback[data-status=success],
+  [ui-section=customer-order] .form-feedback[data-status=success],
+  .account-sheet .form-feedback[data-status=success]{
+    background-color:var(--color-success-container);
+    color:var(--color-on-success-container);
+  }
+  [ui-section=customer-auth] .form-feedback > i,
+  [ui-section=customer-account] .form-feedback > i,
+  [ui-section=customer-order] .form-feedback > i,
+  .account-sheet .form-feedback > i{
+    flex-shrink:0;
+    font-size:20px;
+  }
+  [ui-section=customer-auth] .form-feedback ul,
+  [ui-section=customer-account] .form-feedback ul,
+  [ui-section=customer-order] .form-feedback ul,
+  .account-sheet .form-feedback ul{
+    display:grid;
+    grid-gap:var(--spacing-4);
+    gap:var(--spacing-4);
+  }
+  [ui-section=customer-auth]{
+    display:flex;
+    justify-content:center;
+    padding:var(--spacing-48) var(--spacing-24);
+  }
+  [ui-section=customer-auth] .auth{
+    width:100%;
+    max-width:440px;
+  }
+  [ui-section=customer-auth] .auth:has([data-wide]){
+    max-width:560px;
+  }
+  [ui-section=customer-auth] ui-account-view{
+    display:block;
+  }
+  [ui-section=customer-auth] ui-account-view[data-view=login] [data-auth-view=recover], [ui-section=customer-auth] ui-account-view[data-view=recover] [data-auth-view=login]{
+    display:none;
+  }
+  [ui-section=customer-auth] ui-account-view:has([data-auth-view=recover] .form-feedback) [data-auth-view=login]{
+    display:none;
+  }
+  [ui-section=customer-auth] ui-account-view:has([data-auth-view=recover] .form-feedback) [data-auth-view=recover]{
+    display:grid;
+  }
+  [ui-section=customer-auth] .auth-card{
+    display:grid;
+    padding:var(--spacing-32);
+    border:var(--account-border);
+    border-radius:var(--account-radius);
+    grid-gap:var(--spacing-24);
+    gap:var(--spacing-24);
+  }
+  [ui-section=customer-auth] .auth-card > [ui-slot=button],
+  [ui-section=customer-auth] .auth-card form > [ui-slot=button]{
+    width:100%;
+  }
+  [ui-section=customer-auth]:not(#\#) .auth-card[data-auth-view] [ui-slot=label]::after{
+    content:none !important;
+  }
+  @media (max-width: 769px){
+    [ui-section=customer-auth] .auth-card{
+      padding:var(--spacing-24) var(--spacing-16);
+    }
+  }
+  [ui-section=customer-auth] .auth-head{
+    display:grid;
+    grid-gap:var(--spacing-8);
+    gap:var(--spacing-8);
+    text-align:center;
+  }
+  [ui-section=customer-auth] .auth-head .heading{
+    font:400 calc(22px * var(--font-heading-scale))/calc(28px * var(--font-heading-scale)) var(--font-heading-family);
+    text-transform:uppercase;
+  }
+  [ui-section=customer-auth] .auth-head .description{
+    color:var(--account-muted);
+    font:var(--font-body-md);
+    text-wrap:balance;
+  }
+  [ui-section=customer-auth] .auth-foot{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    color:var(--account-muted);
+    font:var(--font-body-md);
+    gap:var(--spacing-4);
+  }
+  [ui-section=customer-account]{
+    padding:var(--spacing-48) var(--spacing-24);
+  }
+  [ui-section=customer-account] ui-account-tabs[data-tab=account] [data-account-panel=orders], [ui-section=customer-account] ui-account-tabs[data-tab=orders] [data-account-panel=account]{
+    display:none;
+  }
+  [ui-section=customer-account] .account-shell{
+    display:grid;
+    grid-template-columns:240px minmax(0, 1fr);
+    align-items:start;
+    max-width:1100px;
+    margin-inline:auto;
+    grid-gap:var(--spacing-32);
+    gap:var(--spacing-32);
+  }
+  [ui-section=customer-account] .account-nav{
+    display:grid;
+    grid-gap:var(--spacing-8);
+    gap:var(--spacing-8);
+  }
+  [ui-section=customer-account] .account-nav .links{
+    display:grid;
+    grid-gap:var(--spacing-4);
+    gap:var(--spacing-4);
+  }
+  [ui-section=customer-account]:not(#\#) .account-nav [ui-slot=button]:not([data-as-icon]){
+    justify-content:flex-start !important;
+  }
+  [ui-section=customer-account] .account-nav [ui-slot=button]:not([data-as-icon]){
+    white-space:nowrap;
+  }
+  [ui-section=customer-account]:not(#\#) .account-nav [ui-slot=button]:not([data-as-icon])[aria-current=page]{
+    background-color:var(--color-primary-container) !important;
+  }
+  [ui-section=customer-account] .account-nav .more{
+    display:none;
+    position:relative;
+  }
+  [ui-section=customer-account] .account-nav .more summary{
+    list-style:none;
+  }
+  [ui-section=customer-account] .account-nav .more summary::-webkit-details-marker{
+    display:none;
+  }
+  [ui-section=customer-account] .account-nav .more .menu{
+    display:grid;
+    position:absolute;
+    z-index:3;
+    min-width:220px;
+    padding:var(--spacing-6);
+    border:var(--account-border);
+    border-radius:var(--radius-12);
+    background-color:var(--color-on-primary);
+    box-shadow:0 16px 32px -12px color-mix(in srgb, var(--color-on-background) 12%, transparent);
+    grid-gap:var(--spacing-4);
+    gap:var(--spacing-4);
+    inset-block-start:calc(100% + var(--spacing-6));
+    inset-inline-end:0;
+  }
+  [ui-section=customer-account] .account-panel{
+    display:grid;
+    grid-gap:var(--spacing-16);
+    gap:var(--spacing-16);
+  }
+  [ui-section=customer-account] .details{
+    display:grid;
+  }
+  [ui-section=customer-account] .details > div{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    padding-block:var(--spacing-12);
+    gap:var(--spacing-16);
+  }
+  [ui-section=customer-account] .details > div + div{
+    border-block-start:var(--account-border);
+  }
+  [ui-section=customer-account] .details > div:first-child{
+    padding-block-start:0;
+  }
+  [ui-section=customer-account] .details > div:last-child{
+    padding-block-end:0;
+  }
+  [ui-section=customer-account] .details dt{
+    flex-shrink:0;
+    color:var(--account-muted);
+    font:var(--font-body-md);
+  }
+  [ui-section=customer-account] .details dd{
+    min-width:0;
+    font:var(--font-title-sm);
+    text-align:end;
+    word-wrap:anywhere;
+  }
+  [ui-section=customer-account] .orders-list{
+    display:grid;
+    overflow:hidden;
+    border:var(--account-border);
+    border-radius:var(--account-radius);
+  }
+  [ui-section=customer-account] .orders-list .orders-head,
+  [ui-section=customer-account] .orders-list .order-row{
+    display:grid;
+    grid-template-columns:repeat(4, minmax(0, 1fr));
+    align-items:center;
+    padding:var(--spacing-12) var(--spacing-16);
+    grid-gap:var(--spacing-12);
+    gap:var(--spacing-12);
+  }
+  [ui-section=customer-account] .orders-list .orders-head{
+    background-color:var(--color-surface-container-low);
+    color:var(--account-muted);
+    font:var(--font-label-md);
+    text-transform:uppercase;
+  }
+  [ui-section=customer-account] .orders-list .order-row{
+    transition:background-color var(--transition-standard-default-effects);
+    border-block-start:var(--account-border);
+    font:var(--font-body-md);
+  }
+  [ui-section=customer-account] .orders-list .order-row:hover{
+    background-color:var(--color-surface-container-low);
+  }
+  [ui-section=customer-account] .orders-list .order-row .name{
+    font:var(--font-title-sm);
+  }
+  [ui-section=customer-account] .orders-list .order-row .date{
+    color:var(--account-muted);
+  }
+  [ui-section=customer-account] .orders-list .order-row .status{
+    display:flex;
+    min-width:0;
+  }
+  [ui-section=customer-account] .orders-list .total{
+    font-weight:500;
+    text-align:end;
+  }
+  [ui-section=customer-account] [ui-slot=pagination]{
+    flex-wrap:wrap;
+  }
+  [ui-section=customer-account] .addresses{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
+    grid-gap:var(--spacing-16);
+    gap:var(--spacing-16);
+  }
+  [ui-section=customer-account] .addresses .address-card{
+    align-content:space-between;
+  }
+  [ui-section=customer-account] .addresses .address-card .default-badge{
+    width:-moz-fit-content;
+    width:fit-content;
+  }
+  [ui-section=customer-account] .addresses .address-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:var(--spacing-8);
+  }
+  [ui-section=customer-account] .addresses .address-actions form{
+    display:contents;
+  }
+  [ui-section=customer-account] .addresses .address-add{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    height:100%;
+    min-height:200px;
+    transition:all var(--transition-standard-default-effects);
+    border:1px dashed var(--color-surface-variant);
+    border-radius:var(--account-radius);
+    color:var(--account-muted);
+    font:var(--font-body-md);
+    gap:var(--spacing-8);
+  }
+  [ui-section=customer-account] .addresses .address-add i{
+    font-size:24px;
+  }
+  [ui-section=customer-account] .addresses .address-add:hover{
+    border-color:currentcolor;
+    background-color:var(--color-surface-container-low);
+    color:var(--color-primary);
+  }
+  @media (max-width: 769px){
+    [ui-section=customer-account]{
+      padding-block:var(--spacing-24);
+    }
+    [ui-section=customer-account] .account-shell{
+      grid-template-columns:minmax(0, 1fr);
+      gap:var(--spacing-16);
+    }
+    [ui-section=customer-account] .account-nav{
+      display:flex;
+      align-items:center;
+    }
+    [ui-section=customer-account] .account-nav .links{
+      display:grid;
+      flex:1;
+      grid-template-columns:repeat(3, minmax(0, 1fr));
+      grid-gap:var(--spacing-4);
+      gap:var(--spacing-4);
+    }
+    [ui-section=customer-account]:not(#\#) .account-nav .links > [ui-slot=button]{
+      justify-content:center !important;
+      height:auto !important;
+      padding:var(--spacing-8) var(--spacing-4) !important;
+      font:var(--font-label-sm) !important;
+      gap:var(--spacing-4) !important;
+    }
+    [ui-section=customer-account] .account-nav .links > [ui-slot=button]{
+      flex-direction:column;
+      text-align:center;
+      white-space:normal;
+    }
+    [ui-section=customer-account]:not(#\#) .account-nav .links > [ui-slot=button] > i{
+      margin-inline:0 !important;
+    }
+    [ui-section=customer-account] .account-nav .links > [ui-slot=button] > span{
+      max-width:100%;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    [ui-section=customer-account]:not(#\#) .account-nav > .logout{
+      display:none !important;
+    }
+    [ui-section=customer-account] .account-nav .more{
+      display:block;
+    }
+    [ui-section=customer-account] .orders-list .orders-head{
+      display:none;
+    }
+    [ui-section=customer-account] .orders-list .order-row{
+      grid-template-areas:"name total" "date status";
+      grid-template-columns:repeat(2, minmax(0, 1fr));
+      row-gap:var(--spacing-8);
+    }
+    [ui-section=customer-account] .orders-list .order-row .name{
+      grid-area:name;
+    }
+    [ui-section=customer-account] .orders-list .order-row .date{
+      grid-area:date;
+      font:var(--font-body-sm);
+    }
+    [ui-section=customer-account] .orders-list .order-row .status{
+      grid-area:status;
+      justify-content:flex-end;
+    }
+    [ui-section=customer-account] .orders-list .order-row .total{
+      grid-area:total;
+    }
+    [ui-section=customer-account] [ui-slot=pagination]{
+      flex-wrap:nowrap;
+    }
+    [ui-section=customer-account]:not(#\#) [ui-slot=pagination] [ui-slot=pagination-item]:not([aria-current=true]),
+    [ui-section=customer-account]:not(#\#) [ui-slot=pagination] [ui-slot=pagination-ellipsis]{
+      display:none !important;
+    }
+  }
+  [ui-section=customer-account] .account-card,
+  [ui-section=customer-order] .account-card{
+    display:grid;
+    align-content:start;
+    padding:var(--spacing-24);
+    border:var(--account-border);
+    border-radius:var(--account-radius);
+    grid-gap:var(--spacing-16);
+    gap:var(--spacing-16);
+  }
+  [ui-section=customer-account] .account-card .card-head,
+  [ui-section=customer-order] .account-card .card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:var(--spacing-12);
+  }
+  [ui-section=customer-account] .account-card .card-head .title,
+  [ui-section=customer-order] .account-card .card-head .title{
+    font:var(--font-title-md);
+    text-transform:uppercase;
+  }
+  [ui-section=customer-account] .account-card ui-empty,
+  [ui-section=customer-order] .account-card ui-empty{
+    padding-block:var(--spacing-16) 0;
+  }
+  @media (max-width: 769px){
+    [ui-section=customer-account] .account-card,
+    [ui-section=customer-order] .account-card{
+      padding:var(--spacing-16);
+    }
+  }
+  [ui-section=customer-account] .address-summary,
+  [ui-section=customer-order] .address-summary{
+    color:var(--account-muted);
+    font:var(--font-body-md);
+    font-style:normal;
+    line-height:1.7;
+  }
+  [ui-section=customer-account] .address-summary strong,
+  [ui-section=customer-order] .address-summary strong{
+    color:var(--color-primary);
+    font-weight:500;
+  }
+  [ui-section=customer-order]{
+    padding:var(--spacing-48) var(--spacing-24);
+  }
+  [ui-section=customer-order] .order-page{
+    display:grid;
+    max-width:1000px;
+    margin-inline:auto;
+    grid-gap:var(--spacing-24);
+    gap:var(--spacing-24);
+  }
+  [ui-section=customer-order] .order-back{
+    align-items:center;
+    justify-self:start;
+  }
+  [ui-section=customer-order] .order-head{
+    display:grid;
+    grid-gap:var(--spacing-4);
+    gap:var(--spacing-4);
+  }
+  [ui-section=customer-order] .order-head .heading{
+    font:400 calc(22px * var(--font-heading-scale))/calc(28px * var(--font-heading-scale)) var(--font-heading-family);
+    text-transform:uppercase;
+  }
+  [ui-section=customer-order] .order-head .description{
+    color:var(--account-muted);
+    font:var(--font-body-md);
+  }
+  [ui-section=customer-order] .order-layout{
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) 320px;
+    align-items:start;
+    grid-gap:var(--spacing-24);
+    gap:var(--spacing-24);
+  }
+  @media (max-width: 769px){
+    [ui-section=customer-order] .order-layout{
+      grid-template-columns:minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 769px){
+    [ui-section=customer-order]{
+      padding-block:var(--spacing-24);
+    }
+  }
+  .account-sheet[popover]{
+    max-height:calc(100dvh - 0px);
+    max-height:calc(100dvh - var(--preview-bar-height, 0px));
+  }
+  .account-sheet[popover] > form{
+    display:flex;
+    flex:1;
+    flex-direction:column;
+    min-height:0;
+    gap:0;
+  }
+  .account-sheet[popover] [ui-slot=sheet-header]{
+    border-block-end:var(--account-border);
+  }
+  .account-sheet[popover]:not(#\#) [ui-slot=sheet-header] [ui-slot=sheet-title]{
+    font:500 18px/24px var(--font-family) !important;
+  }
+  .account-sheet[popover] [ui-slot=sheet-body]{
+    display:grid;
+    flex:1;
+    grid-template-columns:minmax(0, 1fr);
+    align-content:start;
+    padding-block:var(--spacing-24);
+    overflow-x:hidden;
+    overflow-y:auto;
+    overflow:hidden auto;
+    grid-gap:var(--spacing-16);
+    gap:var(--spacing-16);
+    overscroll-behavior:contain;
+  }
+  .account-sheet[popover] [ui-slot=sheet-footer]{
+    border-block-start:var(--account-border);
+  }
+  html:has(.account-sheet:popover-open){
+    overflow:hidden;
+  }

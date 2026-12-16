@@ -1,0 +1,87 @@
+{{ 'section.account.css' | asset_url | stylesheet_tag }}
+{{ 'core.express-checkout.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign confirm_remove = 'account.address.confirm_remove' | t
+  assign add_title = 'account.address.add' | t
+  assign edit_title = 'account.address.edit' | t
+  assign save_label = 'account.save' | t
+
+  assign first_address = true
+  for address in customer.addresses
+    assign first_address = false
+  endfor
+-%}
+
+<div ui-section="customer-account">
+  <div class="account-shell">
+    {% render 'misc.account-nav', current: 'addresses' %}
+
+    <div class="account-panel">
+      <div class="addresses">
+        {% for address in customer.addresses %}
+          {% if address.default %}
+            {% render 'misc.address-card', address: address, confirm_remove: confirm_remove, edit_title: edit_title, save_label: save_label %}
+          {% endif %}
+        {% endfor %}
+        {% for address in customer.addresses %}
+          {% unless address.default %}
+            {% render 'misc.address-card', address: address, confirm_remove: confirm_remove, edit_title: edit_title, save_label: save_label %}
+          {% endunless %}
+        {% endfor %}
+        <button type="button" class="address-add" popovertarget="address-new">
+          {% render 'misc.icon', name: 'hgi-add-01' %}
+          <span>{{ add_title }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="account-sheet" ui-slot="sheet-content" id="address-new" popover>
+    {% form 'customer_address', customer.new_address %}
+      <div ui-slot="sheet-header">
+        <h2 ui-slot="sheet-title">{{ add_title }}</h2>
+        <button
+          type="button"
+          ui-slot="button"
+          data-variant="primary"
+          data-mode="ghost"
+          data-size="md"
+          aria-label="Close"
+          popovertarget="address-new"
+        >
+          {% render 'misc.icon', name: 'hgi-cancel-01' %}
+        </button>
+      </div>
+      <div ui-slot="sheet-body">
+        {% render 'misc.form-errors', form: form %}
+        {% render 'misc.address-form', address: customer.new_address, force_default: first_address %}
+      </div>
+      <div ui-slot="sheet-footer">
+        <button
+          type="button"
+          ui-slot="button"
+          data-variant="primary"
+          data-mode="stroke"
+          data-size="lg"
+          popovertarget="address-new"
+        >
+          {{ 'general.cancel' | t }}
+        </button>
+        <button type="submit" ui-slot="button" data-variant="primary" data-mode="filled" data-size="lg">
+          {{ save_label }}
+        </button>
+      </div>
+    {% endform %}
+  </div>
+</div>
+
+{{ 'misc.account.js' | asset_url | script_tag_deferred }}
+
+{% schema %}
+{
+  "label": "t:sections.customer_addresses.label",
+  "templates": ["customer-addresses"],
+  "limit": 1
+}
+{% endschema %}
