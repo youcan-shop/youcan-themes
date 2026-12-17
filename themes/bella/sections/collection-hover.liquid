@@ -1,0 +1,283 @@
+{{ 'section.collection-hover.css' | asset_url | stylesheet_tag }}
+{{ 'misc.switch.js' | asset_url | script_tag_deferred }}
+
+<ui-switch
+  hover
+  ui-section="collection-hover"
+  style="
+    --top-spacing: {{ section.settings.top_spacing }}px;
+    --bottom-spacing: {{ section.settings.bottom_spacing }}px;
+    {% if section.settings.override_global_colors %}
+      --brand-lightness: {{ section.settings.main_color.lightness | divided_by: 100.0 }};
+      --brand-chroma: {{ section.settings.main_color.chroma }};
+      --brand-hue: {{ section.settings.main_color.oklch_hue }};
+    {% endif %}
+  "
+  {% if section.settings.override_global_colors %}
+    data-scoped-color
+    data-intensity="{{ section.settings.color_intensity }}"
+  {% endif %}
+  data-layout="{{ section.settings.layout }}"
+>
+  <div class="media-area">
+    {% for block in section.blocks %}
+      {% assign collection = block.settings.collection %}
+      <a
+        class="panel"
+        href="{{ collection.url }}"
+        data-index="{{ forloop.index0 }}"
+        {% if forloop.first %}
+          data-active
+        {% endif %}
+      >
+        {% if block.settings.image.src %}
+          <img
+            src="{{ block.settings.image.src }}"
+            style="object-position: {{ block.settings.image.presentation.focal_point }}"
+            alt="{{ collection.name }}"
+            height="100%"
+            width="100%"
+            loading="lazy"
+          >
+        {% elsif collection.preview_image %}
+          <img
+            srcset="{{ collection.preview_image.medium }} 480w, {{ collection.preview_image.large }} 800w, {{ collection.preview_image.original }} 1200w"
+            sizes="(max-width: 768px) 100vw, 50vw"
+            src="{{ collection.preview_image.large }}"
+            alt="{{ collection.name }}"
+            height="100%"
+            width="100%"
+            loading="lazy"
+          >
+        {% else %}
+          {% render 'misc.image-fallback', icon_size: 64 %}
+        {% endif %}
+        <span class="panel-content">
+          <span class="panel-title">{{ collection.name | default: 'collection.title' | t }}</span>
+          {% if section.settings.link_label %}
+            <span ui-slot="link-button" data-underline="true">{{ section.settings.link_label }}</span>
+          {% endif %}
+        </span>
+      </a>
+    {% endfor %}
+  </div>
+  {% if section.settings.layout == 'centered' %}
+    {% if section.settings.image_1.src %}
+      <div class="float" aria-hidden="true">
+        <img
+          src="{{ section.settings.image_1.src }}"
+          style="object-position: {{ section.settings.image_1.presentation.focal_point }}"
+          alt=""
+          loading="lazy"
+        >
+      </div>
+    {% endif %}
+    {% if section.settings.image_2.src %}
+      <div class="float" aria-hidden="true">
+        <img
+          src="{{ section.settings.image_2.src }}"
+          style="object-position: {{ section.settings.image_2.presentation.focal_point }}"
+          alt=""
+          loading="lazy"
+        >
+      </div>
+    {% endif %}
+  {% endif %}
+  <div class="list-area">
+    {% if section.settings.subheading or section.settings.heading %}
+      <div ui-slot="head">
+        {% if section.settings.subheading %}
+          <p class="subheading">{{ section.settings.subheading }}</p>
+        {% endif %}
+        {% if section.settings.heading %}
+          <h1 class="heading">{{ section.settings.heading }}</h1>
+        {% endif %}
+      </div>
+    {% endif %}
+    <ul class="items-area">
+      {% for block in section.blocks %}
+        {% assign collection = block.settings.collection %}
+        <li ui-block="collection-link" {{ block.youcan_attributes }}>
+          <a
+            href="{{ collection.url }}"
+            ui-switch="trigger"
+            data-index="{{ forloop.index0 }}"
+            {% if forloop.first %}
+              data-active
+            {% endif %}
+          >
+            <span class="name">{{ collection.name | default: 'collection.title' | t }}</span>
+            {% if collection.products_count %}
+              <sup class="count">{{ collection.products_count }}</sup>
+            {% endif %}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</ui-switch>
+
+{% schema %}
+{
+  "name": "t:sections.collection_hover.label",
+  "templates": [
+    "index",
+    "page"
+  ],
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:common.headers.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "override_global_colors",
+      "label": "t:common.colors.override_global_colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "main_color",
+      "label": "t:common.colors.main_color",
+      "default": "#121212"
+    },
+    {
+      "type": "select",
+      "id": "color_intensity",
+      "label": "t:common.colors.color_intensity",
+      "options": [
+        {
+          "label": "t:common.colors.options.as_solid_bg",
+          "value": "as-solid-bg"
+        },
+        {
+          "label": "t:common.colors.options.as_light_bg",
+          "value": "as-light-bg"
+        },
+        {
+          "label": "t:common.colors.options.as_foreground",
+          "value": "as-foreground"
+        }
+      ],
+      "default": "as-foreground"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.layout"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:sections.collection_hover.layout.label",
+      "options": [
+        {
+          "label": "t:sections.collection_hover.layout.options.split",
+          "value": "split"
+        },
+        {
+          "label": "t:sections.collection_hover.layout.options.centered",
+          "value": "centered"
+        }
+      ],
+      "default": "split"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_1",
+      "label": "t:common.globals.image_1",
+      "info": "t:sections.collection_hover.floating_info"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2",
+      "label": "t:common.globals.image_2",
+      "info": "t:sections.collection_hover.floating_info"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.header"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "t:common.header.subheading",
+      "default": "t:sections.collection_hover.default.subheading"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:common.header.heading",
+      "default": "t:sections.collection_hover.default.heading"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "t:sections.collection_hover.link_label",
+      "default": "t:sections.collection_hover.default.link_label"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.spacing"
+    },
+    {
+      "type": "range",
+      "id": "top_spacing",
+      "label": "t:common.spacing.top_spacing",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "bottom_spacing",
+      "label": "t:common.spacing.bottom_spacing",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection_item",
+      "name": "t:sections.collections.blocks.collection.label",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "t:common.globals.collection"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:common.globals.image"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.collection_hover.label",
+      "category": "t:categories.collections",
+      "blocks": [
+        {
+          "type": "collection_item"
+        },
+        {
+          "type": "collection_item"
+        },
+        {
+          "type": "collection_item"
+        },
+        {
+          "type": "collection_item"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

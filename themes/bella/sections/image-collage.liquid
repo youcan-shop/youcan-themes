@@ -1,0 +1,261 @@
+{{ 'section.image-collage.css' | asset_url | stylesheet_tag }}
+
+<div
+  ui-section="image-collage"
+  style="
+    --top-spacing: {{ section.settings.top_spacing }}px;
+    --bottom-spacing: {{ section.settings.bottom_spacing }}px;
+    {% if section.settings.override_global_colors %}
+      --brand-lightness: {{ section.settings.main_color.lightness | divided_by: 100.0 }};
+      --brand-chroma: {{ section.settings.main_color.chroma }};
+      --brand-hue: {{ section.settings.main_color.oklch_hue }};
+    {% endif %}
+  "
+  {% if section.settings.override_global_colors %}
+    data-scoped-color
+    data-intensity="{{ section.settings.color_intensity }}"
+  {% endif %}
+>
+  <div class="collage">
+    <div class="side" data-side="start">
+      <div class="frame" data-frame="1">
+        {% if section.settings.image_1.src %}
+          <img
+            src="{{ section.settings.image_1.src }}"
+            style="object-position: {{ section.settings.image_1.presentation.focal_point }}"
+            alt="{{ section.settings.heading }}"
+            height="100%"
+            width="100%"
+            loading="lazy"
+          >
+        {% else %}
+          {% render 'misc.image-fallback', icon_size: 40 %}
+        {% endif %}
+      </div>
+      <div class="frame" data-frame="2">
+        {% if section.settings.image_2.src %}
+          <img
+            src="{{ section.settings.image_2.src }}"
+            style="object-position: {{ section.settings.image_2.presentation.focal_point }}"
+            alt="{{ section.settings.heading }}"
+            height="100%"
+            width="100%"
+            loading="lazy"
+          >
+        {% else %}
+          {% render 'misc.image-fallback', icon_size: 40 %}
+        {% endif %}
+      </div>
+    </div>
+    <div class="content">
+      {% if section.settings.subheading %}
+        <p class="subheading">{{ section.settings.subheading }}</p>
+      {% endif %}
+      {% if section.settings.heading %}
+        <h1 class="heading">{{ section.settings.heading }}</h1>
+      {% endif %}
+      {% if section.settings.button_label %}
+        <a
+          class="cta"
+          {% if section.settings.button_style == 'underline' %}
+            ui-slot="link-button"
+            data-underline="true"
+          {% else %}
+            ui-slot="button"
+            data-variant="primary"
+            data-size="lg"
+            {% if section.settings.button_style == 'primary' %}data-mode="filled"{% else %}data-mode="lighter"{% endif %}
+          {% endif %}
+          href="{{ section.settings.button_link }}"
+        >
+          {{ section.settings.button_label }}
+        </a>
+      {% endif %}
+    </div>
+    <div class="side" data-side="end">
+      <div class="frame" data-frame="3">
+        {% if section.settings.image_3.src %}
+          <img
+            src="{{ section.settings.image_3.src }}"
+            style="object-position: {{ section.settings.image_3.presentation.focal_point }}"
+            alt="{{ section.settings.heading }}"
+            height="100%"
+            width="100%"
+            loading="lazy"
+          >
+        {% else %}
+          {% render 'misc.image-fallback', icon_size: 40 %}
+        {% endif %}
+      </div>
+      <div class="frame" data-frame="4">
+        {% if section.settings.image_4.src %}
+          <img
+            src="{{ section.settings.image_4.src }}"
+            style="object-position: {{ section.settings.image_4.presentation.focal_point }}"
+            alt="{{ section.settings.heading }}"
+            height="100%"
+            width="100%"
+            loading="lazy"
+          >
+        {% else %}
+          {% render 'misc.image-fallback', icon_size: 40 %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.image_collage.label",
+  "templates": [
+    "index",
+    "page"
+  ],
+  "limit": 2,
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:common.headers.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "override_global_colors",
+      "label": "t:common.colors.override_global_colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "main_color",
+      "label": "t:common.colors.main_color",
+      "default": "#121212"
+    },
+    {
+      "type": "select",
+      "id": "color_intensity",
+      "label": "t:common.colors.color_intensity",
+      "options": [
+        {
+          "label": "t:common.colors.options.as_solid_bg",
+          "value": "as-solid-bg"
+        },
+        {
+          "label": "t:common.colors.options.as_light_bg",
+          "value": "as-light-bg"
+        },
+        {
+          "label": "t:common.colors.options.as_foreground",
+          "value": "as-foreground"
+        }
+      ],
+      "default": "as-foreground"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.media"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_1",
+      "label": "t:sections.image_collage.image_1"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2",
+      "label": "t:sections.image_collage.image_2"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_3",
+      "label": "t:sections.image_collage.image_3"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_4",
+      "label": "t:sections.image_collage.image_4"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.header"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "t:common.header.subheading",
+      "default": "t:sections.image_collage.default.subheading"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:common.header.heading",
+      "default": "t:sections.image_collage.default.heading"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.button"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:common.button.label",
+      "default": "t:sections.image_collage.default.button"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:common.button.link",
+      "default": "/collections"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "options": [
+        {
+          "label": "t:common.button.style.options.primary",
+          "value": "primary"
+        },
+        {
+          "label": "t:common.button.style.options.secondary",
+          "value": "secondary"
+        },
+        {
+          "label": "t:common.button.style.options.underline",
+          "value": "underline"
+        }
+      ],
+      "label": "t:common.button.style.label",
+      "default": "underline"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.spacing"
+    },
+    {
+      "type": "range",
+      "id": "top_spacing",
+      "label": "t:common.spacing.top_spacing",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "bottom_spacing",
+      "label": "t:common.spacing.bottom_spacing",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.image_collage.label",
+      "category": "t:categories.media"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,290 @@
+{{ 'section.product-spotlight.css' | asset_url | stylesheet_tag }}
+{{ 'misc.switch.js' | asset_url | script_tag_deferred }}
+
+<ui-switch
+  ui-section="product-spotlight"
+  style="
+    --top-spacing: {{ section.settings.top_spacing }}px;
+    --bottom-spacing: {{ section.settings.bottom_spacing }}px;
+    {% if section.settings.override_global_colors %}
+      --brand-lightness: {{ section.settings.main_color.lightness | divided_by: 100.0 }};
+      --brand-chroma: {{ section.settings.main_color.chroma }};
+      --brand-hue: {{ section.settings.main_color.oklch_hue }};
+    {% endif %}
+  "
+  {% if section.settings.override_global_colors %}
+    data-scoped-color
+    data-intensity="{{ section.settings.color_intensity }}"
+  {% endif %}
+>
+  {% if section.settings.subheading or section.settings.heading %}
+    <div ui-slot="head">
+      {% if section.settings.subheading %}
+        <p class="subheading">{{ section.settings.subheading }}</p>
+      {% endif %}
+      {% if section.settings.heading %}
+        <h1 class="heading">{{ section.settings.heading }}</h1>
+      {% endif %}
+    </div>
+  {% endif %}
+  <div class="wrapper-area">
+    <ol class="list-area">
+      {% for item in section.blocks %}
+        <li {{ item.youcan_attributes }}>
+          <button
+            type="button"
+            ui-switch="trigger"
+            data-index="{{ forloop.index0 }}"
+            {% if forloop.first %}
+              data-active
+            {% endif %}
+          >
+            <span class="number">{{ forloop.index | prepend: '0' | slice: -2, 2 }}.</span>
+            <span class="title">{{ item.settings.title | default: item.settings.product.name }}</span>
+          </button>
+        </li>
+      {% endfor %}
+    </ol>
+    <div class="media-area" data-image-ratio="{{ section.settings.image_ratio }}">
+      {% for item in section.blocks %}
+        <div
+          class="panel"
+          data-index="{{ forloop.index0 }}"
+          {% if forloop.first %}
+            data-active
+          {% endif %}
+        >
+          {% if item.settings.image.src %}
+            <img
+              src="{{ item.settings.image.src }}"
+              style="object-position: {{ item.settings.image.presentation.focal_point }}"
+              alt="{{ item.settings.heading | default: item.settings.product.name }}"
+              height="100%"
+              width="100%"
+              loading="lazy"
+            >
+          {% elsif item.settings.product.preview_image %}
+            <img
+              src="{{ item.settings.product.preview_image.large }}"
+              alt="{{ item.settings.product.name }}"
+              height="100%"
+              width="100%"
+              loading="lazy"
+            >
+          {% else %}
+            {% render 'misc.image-fallback', icon_size: 64 %}
+          {% endif %}
+          {% if item.settings.product %}
+            <div class="pill">
+              {% render 'misc.product-pill', product: item.settings.product %}
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="detail-area">
+      {% for item in section.blocks %}
+        <div
+          class="detail"
+          data-index="{{ forloop.index0 }}"
+          {% if forloop.first %}
+            data-active
+          {% endif %}
+        >
+          {% if item.settings.product %}
+            <p class="subheading">{{ item.settings.product.name }}</p>
+          {% endif %}
+          {% if item.settings.heading %}
+            <h2 class="heading">{{ item.settings.heading }}</h2>
+          {% endif %}
+          {% if item.settings.description %}
+            <p class="description">{{ item.settings.description }}</p>
+          {% endif %}
+          {% if item.settings.button_label %}
+            <a
+              ui-slot="button"
+              data-variant="primary"
+              data-mode="filled"
+              data-size="lg"
+              href="{{ item.settings.product.url | default: '#' }}"
+            >
+              {{ item.settings.button_label }}
+            </a>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</ui-switch>
+
+{% schema %}
+{
+  "name": "t:sections.product_spotlight.label",
+  "templates": [
+    "index",
+    "product",
+    "page"
+  ],
+  "max_blocks": 5,
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:common.headers.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "override_global_colors",
+      "label": "t:common.colors.override_global_colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "main_color",
+      "label": "t:common.colors.main_color",
+      "default": "#121212"
+    },
+    {
+      "type": "select",
+      "id": "color_intensity",
+      "label": "t:common.colors.color_intensity",
+      "options": [
+        {
+          "label": "t:common.colors.options.as_solid_bg",
+          "value": "as-solid-bg"
+        },
+        {
+          "label": "t:common.colors.options.as_light_bg",
+          "value": "as-light-bg"
+        },
+        {
+          "label": "t:common.colors.options.as_foreground",
+          "value": "as-foreground"
+        }
+      ],
+      "default": "as-foreground"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.header"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "t:common.header.subheading"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:common.header.heading",
+      "default": "t:sections.product_spotlight.default.heading"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.layout"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "t:common.globals.image_ratio",
+      "options": [
+        {
+          "label": "t:common.layout.ratio.square",
+          "value": "square"
+        },
+        {
+          "label": "t:common.layout.ratio.portrait",
+          "value": "portrait"
+        },
+        {
+          "label": "t:common.layout.ratio.landscape",
+          "value": "landscape"
+        }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.spacing"
+    },
+    {
+      "type": "range",
+      "id": "top_spacing",
+      "label": "t:common.spacing.top_spacing",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "bottom_spacing",
+      "label": "t:common.spacing.bottom_spacing",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "t:sections.product_spotlight.blocks.item.label",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "t:common.globals.product"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:common.globals.image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.product_spotlight.blocks.item.title",
+          "default": "t:sections.product_spotlight.blocks.item.default.title"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:common.header.heading",
+          "default": "t:sections.product_spotlight.blocks.item.default.heading"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "t:common.header.description",
+          "default": "t:sections.product_spotlight.blocks.item.default.description"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "t:common.button.label",
+          "default": "t:sections.product_spotlight.blocks.item.default.button"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.product_spotlight.label",
+      "category": "t:categories.products",
+      "blocks": [
+        {
+          "type": "item"
+        },
+        {
+          "type": "item"
+        },
+        {
+          "type": "item"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

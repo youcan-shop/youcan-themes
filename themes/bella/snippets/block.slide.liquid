@@ -63,18 +63,20 @@
       <picture>{{ placeholder_name | placeholder_svg_tag: 'placeholder-hero' }}</picture>
     {% endif %}
   </div>
-  <div class="content">
-    <div ui-slot="head" data-height="{{ section.settings.height }}">
-      {% if slide.settings.slide_subheading %}
-        <p class="subheading">{{ slide.settings.slide_subheading }}</p>
-      {% endif %}
-      {% if slide.settings.slide_heading %}
-        <h1 class="heading">{{ slide.settings.slide_heading }}</h1>
-      {% endif %}
-      {% if slide.settings.slide_description %}
-        <p class="description">{{ slide.settings.slide_description }}</p>
-      {% endif %}
-    </div>
+  <div class="content" ui-carousel="tint">
+    {% if slide.settings.slide_subheading or slide.settings.slide_heading or slide.settings.slide_description %}
+      <div ui-slot="head" data-height="{{ section.settings.height }}">
+        {% if slide.settings.slide_subheading %}
+          <p class="subheading">{{ slide.settings.slide_subheading }}</p>
+        {% endif %}
+        {% if slide.settings.slide_heading %}
+          <h1 class="heading">{{ slide.settings.slide_heading }}</h1>
+        {% endif %}
+        {% if slide.settings.slide_description %}
+          <p class="description">{{ slide.settings.slide_description }}</p>
+        {% endif %}
+      </div>
+    {% endif %}
     {% if slide.settings.slide_button_label %}
       <a
         class="cta"

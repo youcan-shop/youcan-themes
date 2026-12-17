@@ -1,0 +1,341 @@
+{{ 'section.steps.css' | asset_url | stylesheet_tag }}
+{{ 'misc.switch.js' | asset_url | script_tag_deferred }}
+
+<ui-switch
+  ui-section="steps"
+  style="
+    --top-spacing: {{ section.settings.top_spacing }}px;
+    --bottom-spacing: {{ section.settings.bottom_spacing }}px;
+    --height: {{ section.settings.height }}vh;
+    {% if section.settings.override_global_colors %}
+      --brand-lightness: {{ section.settings.main_color.lightness | divided_by: 100.0 }};
+      --brand-chroma: {{ section.settings.main_color.chroma }};
+      --brand-hue: {{ section.settings.main_color.oklch_hue }};
+    {% endif %}
+  "
+  {% if section.settings.override_global_colors %}
+    data-scoped-color
+    data-intensity="{{ section.settings.color_intensity }}"
+  {% endif %}
+  data-image-placement="{{ section.settings.image_placement }}"
+>
+  <div class="wrapper-area">
+    <div class="content-area">
+      <ol class="markers">
+        {% for step in section.blocks %}
+          <li>
+            <button
+              type="button"
+              ui-switch="trigger"
+              data-index="{{ forloop.index0 }}"
+              aria-label="{{ section.settings.step_label }} {{ forloop.index }}"
+              {% if forloop.first %}
+                data-active
+              {% endif %}
+            >
+              {{ forloop.index }}
+            </button>
+          </li>
+        {% endfor %}
+      </ol>
+      {% for step in section.blocks %}
+        <div
+          class="step"
+          data-index="{{ forloop.index0 }}"
+          {{ step.youcan_attributes }}
+          {% if forloop.first %}
+            data-active
+          {% endif %}
+        >
+          <p class="subheading">{{ section.settings.step_label }} {{ forloop.index | prepend: '0' | slice: -2, 2 }}</p>
+          {% if step.settings.heading %}
+            <h2 class="heading">{{ step.settings.heading }}</h2>
+          {% endif %}
+          {% if step.settings.description %}
+            <p class="description">{{ step.settings.description }}</p>
+          {% endif %}
+          {% if step.settings.button_label %}
+            <a
+              class="cta"
+              {% if step.settings.button_style == 'underline' %}
+                ui-slot="link-button"
+                data-underline="true"
+              {% else %}
+                ui-slot="button"
+                data-variant="primary"
+                data-size="lg"
+                {% if step.settings.button_style == 'primary' %}data-mode="filled"{% else %}data-mode="lighter"{% endif %}
+              {% endif %}
+              href="{{ step.settings.button_link }}"
+            >
+              {{ step.settings.button_label }}
+            </a>
+          {% endif %}
+        </div>
+      {% endfor %}
+      {% if section.blocks.size > 1 %}
+        <div class="actions">
+          <button
+            type="button"
+            ui-switch="previous"
+            ui-slot="button"
+            data-variant="primary"
+            data-mode="stroke"
+            data-size="lg"
+            data-as-icon
+            data-flip-icon-in-rtl
+            aria-label="Previous"
+          >
+            {% render 'misc.icon', name: 'hgi-arrow-left-01' %}
+          </button>
+          <button
+            type="button"
+            ui-switch="next"
+            ui-slot="button"
+            data-variant="primary"
+            data-mode="stroke"
+            data-size="lg"
+            data-as-icon
+            data-flip-icon-in-rtl
+            aria-label="Next"
+          >
+            {% render 'misc.icon', name: 'hgi-arrow-right-01' %}
+          </button>
+        </div>
+      {% endif %}
+    </div>
+    <div class="media-area">
+      {% for step in section.blocks %}
+        <div
+          class="panel"
+          data-index="{{ forloop.index0 }}"
+          {% if forloop.first %}
+            data-active
+          {% endif %}
+        >
+          {% if step.settings.image.src %}
+            <img
+              src="{{ step.settings.image.src }}"
+              style="object-position: {{ step.settings.image.presentation.focal_point }}"
+              alt="{{ step.settings.heading | default: step.settings.product.name }}"
+              height="100%"
+              width="100%"
+              loading="lazy"
+            >
+          {% elsif step.settings.product.preview_image %}
+            <img
+              src="{{ step.settings.product.preview_image.large }}"
+              alt="{{ step.settings.product.name }}"
+              height="100%"
+              width="100%"
+              loading="lazy"
+            >
+          {% else %}
+            {% render 'misc.image-fallback', icon_size: 64 %}
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</ui-switch>
+
+{% schema %}
+{
+  "name": "t:sections.steps.label",
+  "templates": [
+    "index",
+    "product",
+    "page"
+  ],
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:common.headers.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "override_global_colors",
+      "label": "t:common.colors.override_global_colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "main_color",
+      "label": "t:common.colors.main_color",
+      "default": "#121212"
+    },
+    {
+      "type": "select",
+      "id": "color_intensity",
+      "label": "t:common.colors.color_intensity",
+      "options": [
+        {
+          "label": "t:common.colors.options.as_solid_bg",
+          "value": "as-solid-bg"
+        },
+        {
+          "label": "t:common.colors.options.as_light_bg",
+          "value": "as-light-bg"
+        },
+        {
+          "label": "t:common.colors.options.as_foreground",
+          "value": "as-foreground"
+        }
+      ],
+      "default": "as-foreground"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.layout"
+    },
+    {
+      "type": "text",
+      "id": "step_label",
+      "label": "t:sections.steps.step_label",
+      "default": "t:sections.steps.default.step_label"
+    },
+    {
+      "type": "select",
+      "id": "image_placement",
+      "label": "t:common.globals.image_placement",
+      "options": [
+        {
+          "label": "t:common.layout.image_placement.image_first",
+          "value": "first"
+        },
+        {
+          "label": "t:common.layout.image_placement.image_second",
+          "value": "second"
+        }
+      ],
+      "default": "second"
+    },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "t:common.globals.desktop_height",
+      "options": [
+        {
+          "label": "55vh",
+          "value": "55"
+        },
+        {
+          "label": "70vh",
+          "value": "70"
+        },
+        {
+          "label": "85vh",
+          "value": "85"
+        }
+      ],
+      "default": "70"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.spacing"
+    },
+    {
+      "type": "range",
+      "id": "top_spacing",
+      "label": "t:common.spacing.top_spacing",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "bottom_spacing",
+      "label": "t:common.spacing.bottom_spacing",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "t:sections.steps.blocks.step.label",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:common.globals.image"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:common.header.heading",
+          "default": "t:sections.steps.blocks.step.default.heading"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "t:common.header.description",
+          "default": "t:sections.steps.blocks.step.default.description"
+        },
+        {
+          "type": "header",
+          "content": "t:common.headers.button"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "t:common.button.label",
+          "default": "t:sections.steps.blocks.step.default.button"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "t:common.button.link",
+          "default": "/collections"
+        },
+        {
+          "type": "select",
+          "id": "button_style",
+          "options": [
+            {
+              "label": "t:common.button.style.options.primary",
+              "value": "primary"
+            },
+            {
+              "label": "t:common.button.style.options.secondary",
+              "value": "secondary"
+            },
+            {
+              "label": "t:common.button.style.options.underline",
+              "value": "underline"
+            }
+          ],
+          "label": "t:common.button.style.label",
+          "default": "underline"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.steps.label",
+      "category": "t:categories.media",
+      "blocks": [
+        {
+          "type": "step"
+        },
+        {
+          "type": "step"
+        },
+        {
+          "type": "step"
+        },
+        {
+          "type": "step"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

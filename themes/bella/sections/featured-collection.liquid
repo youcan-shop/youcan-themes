@@ -16,10 +16,16 @@
     data-intensity="{{ section.settings.color_intensity }}"
   {% endif %}
 >
-  <div ui-slot="head">
-    <p class="subheading">{{ section.settings.subheading }}</p>
-    <h1 class="heading">{{ section.settings.heading }}</h1>
-  </div>
+  {% if section.settings.subheading or section.settings.heading %}
+    <div ui-slot="head">
+      {% if section.settings.subheading %}
+        <p class="subheading">{{ section.settings.subheading }}</p>
+      {% endif %}
+      {% if section.settings.heading %}
+        <h1 class="heading">{{ section.settings.heading }}</h1>
+      {% endif %}
+    </div>
+  {% endif %}
   <div class="core-area">
     {% if section.settings.show_image %}
       {% for block in section.blocks %}
@@ -45,8 +51,12 @@
                 data-text-alignment="{{ block.settings.text_alignment }}"
                 data-vertical-alignment="{{ block.settings.vertical_alignment }}"
               >
-                <p class="subheading">{{ block.settings.block_subheading }}</p>
-                <h1 class="heading">{{ block.settings.block_heading }}</h1>
+                {% if block.settings.block_subheading %}
+                  <p class="subheading">{{ block.settings.block_subheading }}</p>
+                {% endif %}
+                {% if block.settings.block_heading %}
+                  <h1 class="heading">{{ block.settings.block_heading }}</h1>
+                {% endif %}
                 <a
                   class="cta"
                   {% if block.settings.block_button_style == 'underline' %}
@@ -144,7 +154,7 @@
       "default": "t:sections.featured_collection.default.subheading"
     },
     {
-      "type": "text",
+      "type": "inline_richtext",
       "id": "heading",
       "label": "t:common.header.heading",
       "default": "t:sections.featured_collection.default.heading"

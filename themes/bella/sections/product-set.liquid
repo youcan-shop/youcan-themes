@@ -35,10 +35,16 @@
     {% endif %}
   </div>
   <div class="core-area">
-    <div ui-slot="head">
-      <p class="subheading">{{ section.settings.subheading }}</p>
-      <h1 class="heading">{{ section.settings.heading }}</h1>
-    </div>
+    {% if section.settings.subheading or section.settings.heading %}
+      <div ui-slot="head">
+        {% if section.settings.subheading %}
+          <p class="subheading">{{ section.settings.subheading }}</p>
+        {% endif %}
+        {% if section.settings.heading %}
+          <h1 class="heading">{{ section.settings.heading }}</h1>
+        {% endif %}
+      </div>
+    {% endif %}
     <ol class="items-box">
       {% for product in section.blocks %}
         {% render 'block.product-item' %}
@@ -172,7 +178,7 @@
       "default": "t:sections.product_set.default.subheading"
     },
     {
-      "type": "text",
+      "type": "inline_richtext",
       "id": "heading",
       "label": "t:common.header.heading",
       "default": "t:sections.product_set.default.heading"
