@@ -1,0 +1,95 @@
+@layer sections {
+  [ui-section="image-collage"] {
+    padding: var(--top-spacing) 4% var(--bottom-spacing) !important;
+    overflow: hidden;
+
+    .collage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr);
+      align-items: center;
+      gap: var(--spacing-32);
+    }
+
+    .side {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .frame {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-media);
+
+      & > img {
+        object-fit: cover;
+      }
+
+      &[data-frame="1"] {
+        width: 75%;
+        aspect-ratio: 4 / 3;
+        margin-inline-start: 12%;
+      }
+
+      &[data-frame="2"] {
+        width: 45%;
+        aspect-ratio: 1;
+        margin-block-start: -12%;
+      }
+
+      &[data-frame="3"] {
+        width: 80%;
+        aspect-ratio: 1;
+        margin-inline-start: auto;
+      }
+
+      &[data-frame="4"] {
+        width: 60%;
+        aspect-ratio: 1;
+        margin-block-start: -10%;
+        margin-inline-start: 8%;
+      }
+    }
+
+    .content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--spacing-24);
+      text-align: center;
+
+      .subheading {
+        font: var(--font-subheading-weight) calc(16px * var(--font-subheading-scale)) / 1.5 var(--font-subheading-family);
+        text-transform: var(--text-subheading-transform);
+      }
+
+      .heading {
+        font: var(--font-heading-style) var(--font-heading-weight) calc(64px * var(--font-heading-scale)) / 1.05 var(--font-heading-family);
+        text-transform: var(--text-heading-transform);
+      }
+    }
+
+    @media (width <= 769px) {
+      .collage {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .content {
+        order: -1;
+
+        .heading {
+          font-size: calc(40px * var(--font-heading-scale));
+        }
+      }
+
+      .side {
+        flex-direction: row;
+        align-items: center;
+
+        .frame {
+          width: 50%;
+          margin: 0;
+        }
+      }
+    }
+  }
+}

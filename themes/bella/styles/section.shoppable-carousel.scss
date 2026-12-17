@@ -1,0 +1,69 @@
+@use "image-ratio" as *;
+
+@layer sections {
+  [ui-section="shoppable-carousel"] {
+    --gap: var(--spacing-16);
+    --item-size: 100%;
+    --per-page: var(--per-page-desktop);
+
+    display: flex;
+    flex-direction: column;
+    padding: var(--top-spacing) 0 var(--bottom-spacing) !important;
+    gap: var(--spacing-48);
+
+    .head-area {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding-inline: 8%;
+      gap: var(--spacing-24);
+
+      [ui-slot="head"] {
+        align-items: flex-start;
+        text-align: start;
+      }
+
+      .actions {
+        display: flex;
+        gap: var(--spacing-16);
+      }
+    }
+
+    [ui-slot="carousel"] {
+      padding-inline: 8%;
+      scroll-padding-inline: 8%;
+    }
+
+    [ui-block="card"] {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-media);
+
+      .media {
+        @include image-ratio;
+
+        video {
+          display: block;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+      }
+
+      .pill {
+        position: absolute;
+        inset: auto var(--spacing-12) var(--spacing-12);
+        container-type: inline-size;
+      }
+    }
+
+    @media (width <= 769px) {
+      --per-page: var(--per-page-mobile);
+      --item-size: 85%;
+
+      .head-area .actions {
+        display: none;
+      }
+    }
+  }
+}
