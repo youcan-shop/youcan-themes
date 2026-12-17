@@ -1,0 +1,154 @@
+@layer sections{
+  [ui-section=promo-cards]{
+    display:flex;
+    flex-direction:column;
+    padding:var(--top-spacing) 8% var(--bottom-spacing) !important;
+    gap:var(--spacing-48);
+  }
+  [ui-section=promo-cards] .items-area{
+    --card-ratio:3 / 4;
+    display:grid;
+    grid-template-columns:repeat(var(--columns), minmax(0, 1fr));
+    grid-gap:var(--spacing-48);
+    gap:var(--spacing-48);
+  }
+  [ui-section=promo-cards] .items-area[data-image-ratio=square]{
+    --card-ratio:1 / 1;
+  }
+  [ui-section=promo-cards] .items-area[data-image-ratio=landscape]{
+    --card-ratio:4 / 3;
+  }
+  [ui-section=promo-cards] [ui-block=card]{
+    display:flex;
+    position:relative;
+    aspect-ratio:var(--card-ratio);
+    overflow:hidden;
+    border-radius:var(--radius-media);
+  }
+  [ui-section=promo-cards] [ui-block=card]:not([data-scoped-color]):not([data-has-image]){
+    background-color:var(--color-surface-container-low);
+  }
+  [ui-section=promo-cards] [ui-block=card] .media{
+    position:absolute;
+    -o-object-fit:cover;
+       object-fit:cover;
+    filter:brightness(var(--overlay));
+    inset:0;
+  }
+  [ui-section=promo-cards] [ui-block=card][data-has-image] .content{
+    color:rgb(255, 255, 255);
+  }
+  [ui-section=promo-cards] [ui-block=card][data-has-image] .content [ui-slot=link-button]{
+    color:inherit;
+  }
+  [ui-section=promo-cards] [ui-block=card] .content{
+    display:flex;
+    position:relative;
+    flex:1;
+    flex-direction:column;
+    align-items:center;
+    justify-content:space-between;
+    padding:var(--spacing-32) var(--spacing-24);
+    gap:var(--spacing-16);
+    text-align:center;
+  }
+  [ui-section=promo-cards] [ui-block=card] .text{
+    display:flex;
+    flex:1;
+    flex-direction:column;
+    align-items:center;
+    gap:var(--spacing-12);
+  }
+  [ui-section=promo-cards] [ui-block=card] .subheading{
+    font:var(--font-label-md);
+    text-transform:var(--text-subheading-transform);
+  }
+  [ui-section=promo-cards] [ui-block=card] .heading{
+    font:var(--font-heading-style) var(--font-heading-weight) calc(32px * var(--font-heading-scale))/1.15 var(--font-heading-family);
+    text-transform:uppercase;
+  }
+  [ui-section=promo-cards] [ui-block=card] .description{
+    font:var(--font-body-sm);
+  }
+  [ui-section=promo-cards] .badge{
+    display:grid;
+    position:absolute;
+    z-index:1;
+    width:84px;
+    aspect-ratio:1;
+    padding:var(--spacing-8);
+    border-radius:50%;
+    background-color:var(--color-highlight);
+    color:rgb(22, 22, 22);
+    font:var(--font-heading-style) var(--font-heading-weight) calc(13px * var(--font-heading-scale))/1.1 var(--font-heading-family);
+    text-align:center;
+    text-transform:uppercase;
+    inset:var(--spacing-16) var(--spacing-16) auto auto;
+    align-items:center;
+    justify-items:center;
+    place-items:center;
+    rotate:-12deg;
+  }
+  [dir="rtl"] [ui-section=promo-cards] .badge{
+    inset:var(--spacing-16) auto auto var(--spacing-16);
+  }
+  [ui-section=promo-cards] [data-layout=side] [ui-block=card]{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    align-items:center;
+    aspect-ratio:auto;
+    overflow:visible;
+    grid-gap:var(--spacing-24);
+    gap:var(--spacing-24);
+    border-radius:0;
+    background-color:transparent !important;
+  }
+  [ui-section=promo-cards] [data-layout=side] [ui-block=card] .media{
+    position:relative;
+    height:auto;
+    aspect-ratio:var(--card-ratio);
+    overflow:hidden;
+    border-radius:var(--radius-media);
+    background-color:var(--color-surface-container-low);
+    filter:none;
+    inset:auto;
+  }
+  [ui-section=promo-cards] [data-layout=side] [ui-block=card] .badge{
+    inset:calc(var(--spacing-16) * -1) auto auto calc(50% - var(--spacing-12) - 64px);
+  }
+  [dir="rtl"] [ui-section=promo-cards] [data-layout=side] [ui-block=card] .badge{
+    inset:calc(var(--spacing-16) * -1) calc(50% - var(--spacing-12) - 64px) auto auto;
+  }
+  [ui-section=promo-cards] [data-layout=side] [ui-block=card] .content{
+    align-items:flex-start;
+    justify-content:center;
+    padding:0;
+    color:inherit;
+    text-align:start;
+  }
+  [ui-section=promo-cards] [data-layout=side] [ui-block=card] .content [ui-slot=link-button]{
+    color:inherit;
+  }
+  [ui-section=promo-cards] [data-layout=side] [ui-block=card] .text{
+    flex:none;
+    align-items:flex-start;
+  }
+  @media (max-width: 769px){
+    [ui-section=promo-cards] .items-area{
+      grid-template-columns:minmax(0, 1fr);
+      gap:var(--spacing-24);
+    }
+    [ui-section=promo-cards] [data-layout=side]{
+      gap:var(--spacing-48);
+    }
+    [ui-section=promo-cards] [data-layout=side] [ui-block=card]{
+      grid-template-columns:minmax(0, 1fr);
+    }
+    [ui-section=promo-cards] [data-layout=side] [ui-block=card] .badge{
+      inset:calc(var(--spacing-12) * -1) var(--spacing-12) auto auto;
+    }
+    [dir="rtl"] [ui-section=promo-cards] [data-layout=side] [ui-block=card] .badge{
+      inset:calc(var(--spacing-12) * -1) auto auto var(--spacing-12);
+    }
+  }
+}

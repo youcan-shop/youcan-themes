@@ -1,0 +1,247 @@
+{{ 'section.collection-mosaic.css' | asset_url | stylesheet_tag }}
+
+<div
+  ui-section="collection-mosaic"
+  style="
+    --top-spacing: {{ section.settings.top_spacing }}px;
+    --bottom-spacing: {{ section.settings.bottom_spacing }}px;
+    {% if section.settings.override_global_colors %}
+      --brand-lightness: {{ section.settings.main_color.lightness | divided_by: 100.0 }};
+      --brand-chroma: {{ section.settings.main_color.chroma }};
+      --brand-hue: {{ section.settings.main_color.oklch_hue }};
+    {% endif %}
+  "
+  {% if section.settings.override_global_colors %}
+    data-scoped-color
+    data-intensity="{{ section.settings.color_intensity }}"
+  {% endif %}
+>
+  {% if section.settings.subheading or section.settings.heading %}
+    <div ui-slot="head">
+      {% if section.settings.subheading %}
+        <p class="subheading">{{ section.settings.subheading }}</p>
+      {% endif %}
+      {% if section.settings.heading %}
+        <h1 class="heading">{{ section.settings.heading }}</h1>
+      {% endif %}
+    </div>
+  {% endif %}
+  <ul class="items-area" data-image-ratio="{{ section.settings.image_ratio }}">
+    {% for block in section.blocks %}
+      {% assign collection = block.settings.collection %}
+      <li ui-block="collection" data-size="{{ block.settings.size }}" {{ block.youcan_attributes }}>
+        <a class="media" href="{{ collection.url }}">
+          {% if block.settings.image.src %}
+            <img
+              src="{{ block.settings.image.src }}"
+              style="object-position: {{ block.settings.image.presentation.focal_point }}"
+              alt="{{ collection.name }}"
+              height="100%"
+              width="100%"
+              loading="lazy"
+            >
+          {% elsif collection.preview_image %}
+            <img
+              srcset="{{ collection.preview_image.medium }} 480w, {{ collection.preview_image.large }} 800w, {{ collection.preview_image.original }} 1200w"
+              sizes="(max-width: 768px) 100vw, 50vw"
+              src="{{ collection.preview_image.large }}"
+              alt="{{ collection.name }}"
+              height="100%"
+              width="100%"
+              loading="lazy"
+            >
+          {% else %}
+            {% render 'misc.image-fallback', icon_size: 48 %}
+          {% endif %}
+        </a>
+        <div class="content">
+          <div class="text">
+            <a class="title" href="{{ collection.url }}">{{ collection.name | default: 'collection.title' | t }}</a>
+            {% if collection.products_count %}
+              <p class="count">{{ collection.products_count }} {{ 'collection.items' | t }}</p>
+            {% endif %}
+          </div>
+          <a
+            href="{{ collection.url }}"
+            ui-slot="button"
+            data-variant="primary"
+            data-mode="stroke"
+            data-size="md"
+            data-as-icon
+            data-flip-icon-in-rtl
+            aria-label="{{ collection.name }}"
+          >
+            {% render 'misc.icon', name: 'hgi-arrow-up-right-01' %}
+          </a>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.collection_mosaic.label",
+  "templates": [
+    "index",
+    "page"
+  ],
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:common.headers.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "override_global_colors",
+      "label": "t:common.colors.override_global_colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "main_color",
+      "label": "t:common.colors.main_color",
+      "default": "#121212"
+    },
+    {
+      "type": "select",
+      "id": "color_intensity",
+      "label": "t:common.colors.color_intensity",
+      "options": [
+        {
+          "label": "t:common.colors.options.as_solid_bg",
+          "value": "as-solid-bg"
+        },
+        {
+          "label": "t:common.colors.options.as_light_bg",
+          "value": "as-light-bg"
+        },
+        {
+          "label": "t:common.colors.options.as_foreground",
+          "value": "as-foreground"
+        }
+      ],
+      "default": "as-foreground"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.header"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "t:common.header.subheading",
+      "default": "t:sections.collection_mosaic.default.subheading"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:common.header.heading",
+      "default": "t:sections.collection_mosaic.default.heading"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.layout"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "t:common.globals.image_ratio",
+      "options": [
+        {
+          "label": "t:common.layout.ratio.square",
+          "value": "square"
+        },
+        {
+          "label": "t:common.layout.ratio.portrait",
+          "value": "portrait"
+        },
+        {
+          "label": "t:common.layout.ratio.landscape",
+          "value": "landscape"
+        }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.spacing"
+    },
+    {
+      "type": "range",
+      "id": "top_spacing",
+      "label": "t:common.spacing.top_spacing",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "bottom_spacing",
+      "label": "t:common.spacing.bottom_spacing",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection_item",
+      "name": "t:sections.collections.blocks.collection.label",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "t:common.globals.collection"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:common.globals.image"
+        },
+        {
+          "type": "select",
+          "id": "size",
+          "label": "t:common.globals.size",
+          "options": [
+            {
+              "label": "t:common.layout.size.large",
+              "value": "large"
+            },
+            {
+              "label": "t:common.layout.size.small",
+              "value": "small"
+            }
+          ],
+          "default": "large"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.collection_mosaic.label",
+      "category": "t:categories.collections",
+      "blocks": [
+        {
+          "type": "collection_item",
+          "settings": {
+            "size": "small"
+          }
+        },
+        {
+          "type": "collection_item",
+          "settings": {
+            "size": "large"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

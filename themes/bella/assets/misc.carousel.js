@@ -103,6 +103,9 @@ if (!customElements.get("ui-carousel")) {
 
       if (this.arrows.previous && this.arrows.next) this.setArrowsState();
 
+      const tint = this.slides[index]?.querySelector('[ui-carousel="tint"]');
+      if (tint) this.style.setProperty("--active-tint", getComputedStyle(tint).color);
+
       this.pauseHiddenVideos();
     }
 

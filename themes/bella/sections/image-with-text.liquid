@@ -2,6 +2,9 @@
 
 <div
   ui-section="image-with-text"
+  {% if section.settings.full_width %}
+    data-full-width
+  {% endif %}
   style="
     --top-spacing: {{ section.settings.top_spacing }}px;
     --bottom-spacing: {{ section.settings.bottom_spacing }}px;
@@ -160,6 +163,12 @@
       "default": "first"
     },
     {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "t:common.globals.full_width",
+      "default": false
+    },
+    {
       "type": "header",
       "content": "t:common.headers.content"
     },
@@ -230,7 +239,7 @@
       "limit": 1,
       "settings": [
         {
-          "type": "text",
+          "type": "inline_richtext",
           "id": "content",
           "label": "t:common.headers.content",
           "default": "t:sections.image_with_text.default.heading"

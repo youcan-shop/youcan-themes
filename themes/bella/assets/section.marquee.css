@@ -1,0 +1,90 @@
+@layer sections{
+  [ui-section=marquee]{
+    --marquee-size:56px;
+    --marquee-shift:-50%;
+    padding:var(--top-spacing) 0 var(--bottom-spacing) !important;
+    overflow:hidden;
+  }
+  [dir="rtl"] [ui-section=marquee]{
+    --marquee-shift:50%;
+  }
+  [ui-section=marquee][data-size=md]{
+    --marquee-size:32px;
+  }
+  [ui-section=marquee][data-size=xl]{
+    --marquee-size:80px;
+  }
+  [ui-section=marquee] .track{
+    display:flex;
+    width:-moz-max-content;
+    width:max-content;
+    animation:marquee-scroll var(--duration) linear infinite;
+  }
+  [ui-section=marquee] .group{
+    display:flex;
+    flex-shrink:0;
+    align-items:center;
+    padding-inline-end:0.5em;
+    gap:0.5em;
+    font:var(--font-heading-style) var(--font-heading-weight) var(--marquee-size)/1.15 var(--font-heading-family);
+    text-transform:var(--text-heading-transform);
+  }
+  [ui-section=marquee] .item,
+  [ui-section=marquee] .separator{
+    color:color-mix(in oklch, currentcolor 35%, transparent);
+    text-transform:uppercase;
+    white-space:nowrap;
+  }
+  [ui-section=marquee][data-outline] .item:nth-child(4n+3){
+    color:inherit;
+    -webkit-text-fill-color:transparent;
+    -webkit-text-stroke:1.5px currentcolor;
+  }
+  [ui-section=marquee][data-has-image]{
+    position:relative;
+    color:var(--color-highlight);
+  }
+  [ui-section=marquee][data-has-image] .background{
+    position:absolute;
+    width:100%;
+    height:100%;
+    -o-object-fit:cover;
+       object-fit:cover;
+    filter:brightness(0.75);
+    inset:0;
+  }
+  [ui-section=marquee][data-has-image] .track{
+    position:relative;
+  }
+  [ui-section=marquee][data-has-image] .item,
+  [ui-section=marquee][data-has-image] .separator{
+    color:inherit;
+  }
+  [ui-section=marquee][data-direction=reverse] .track{
+    animation-direction:reverse;
+  }
+  [ui-section=marquee]:hover .track{
+    animation-play-state:paused;
+  }
+  @media (max-width: 769px){
+    [ui-section=marquee]{
+      --marquee-size:36px;
+    }
+    [ui-section=marquee][data-size=md]{
+      --marquee-size:24px;
+    }
+    [ui-section=marquee][data-size=xl]{
+      --marquee-size:48px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce){
+    [ui-section=marquee] .track{
+      animation:none;
+    }
+  }
+}
+@keyframes marquee-scroll{
+  to{
+    translate:var(--marquee-shift) 0;
+  }
+}

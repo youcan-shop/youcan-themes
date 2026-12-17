@@ -17,11 +17,19 @@
   {% endif %}
 >
   <div class="content-area">
-    <div ui-slot="head">
-      <p class="subheading">{{ section.settings.subheading }}</p>
-      <h1 class="heading">{{ section.settings.heading }}</h1>
-      <p class="description">{{ section.settings.description }}</p>
-    </div>
+    {% if section.settings.subheading or section.settings.heading or section.settings.description %}
+      <div ui-slot="head">
+        {% if section.settings.subheading %}
+          <p class="subheading">{{ section.settings.subheading }}</p>
+        {% endif %}
+        {% if section.settings.heading %}
+          <h1 class="heading">{{ section.settings.heading }}</h1>
+        {% endif %}
+        {% if section.settings.description %}
+          <p class="description">{{ section.settings.description }}</p>
+        {% endif %}
+      </div>
+    {% endif %}
     {% if section.blocks.size > 1 %}
       <div class="actions">
         <button

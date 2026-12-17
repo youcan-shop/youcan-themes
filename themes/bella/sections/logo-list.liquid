@@ -1,0 +1,300 @@
+{{ 'section.logo-list.css' | asset_url | stylesheet_tag }}
+{% if section.settings.quote_style == 'slider' %}
+  {{ 'misc.switch.js' | asset_url | script_tag_deferred }}
+{% endif %}
+
+<ui-switch
+  hover
+  ui-section="logo-list"
+  style="
+    --top-spacing: {{ section.settings.top_spacing }}px;
+    --bottom-spacing: {{ section.settings.bottom_spacing }}px;
+    --logo-height: {{ section.settings.logo_height }}px;
+    {% if section.settings.override_global_colors %}
+      --brand-lightness: {{ section.settings.main_color.lightness | divided_by: 100.0 }};
+      --brand-chroma: {{ section.settings.main_color.chroma }};
+      --brand-hue: {{ section.settings.main_color.oklch_hue }};
+    {% endif %}
+  "
+  {% if section.settings.override_global_colors %}
+    data-scoped-color
+    data-intensity="{{ section.settings.color_intensity }}"
+  {% endif %}
+  {% if section.settings.grayscale %}
+    data-grayscale
+  {% endif %}
+  data-quote-style="{{ section.settings.quote_style }}"
+>
+  {% if section.settings.subheading or section.settings.heading %}
+    <div ui-slot="head">
+      {% if section.settings.subheading %}
+        <p class="subheading">{{ section.settings.subheading }}</p>
+      {% endif %}
+      {% if section.settings.heading %}
+        <h1 class="heading">{{ section.settings.heading }}</h1>
+      {% endif %}
+    </div>
+  {% endif %}
+  {% if section.settings.quote_style == 'slider' %}
+    <div class="quote-area">
+      <button
+        ui-switch="previous"
+        ui-slot="button"
+        data-variant="primary"
+        data-mode="stroke"
+        data-size="md"
+        data-as-icon
+        data-flip-icon-in-rtl
+        aria-label="Previous"
+      >
+        {% render 'misc.icon', name: 'hgi-arrow-left-01' %}
+      </button>
+      <div class="quotes">
+        {% for logo in section.blocks %}
+          {% if logo.settings.quote %}
+            <blockquote
+              class="slide-quote"
+              data-index="{{ forloop.index0 }}"
+              {% if forloop.first %}
+                data-active
+              {% endif %}
+            >
+              {{ logo.settings.quote }}
+            </blockquote>
+          {% endif %}
+        {% endfor %}
+      </div>
+      <button
+        ui-switch="next"
+        ui-slot="button"
+        data-variant="primary"
+        data-mode="stroke"
+        data-size="md"
+        data-as-icon
+        data-flip-icon-in-rtl
+        aria-label="Next"
+      >
+        {% render 'misc.icon', name: 'hgi-arrow-right-01' %}
+      </button>
+    </div>
+  {% endif %}
+  <ul class="items-area">
+    {% for logo in section.blocks %}
+      <li
+        ui-block="logo"
+        {% if section.settings.quote_style == 'slider' %}
+          ui-switch="trigger"
+          data-index="{{ forloop.index0 }}"
+          tabindex="0"
+          {% if forloop.first %}
+            data-active
+          {% endif %}
+        {% endif %}
+        {{ logo.youcan_attributes }}
+      >
+        {% if logo.settings.link %}
+          <a class="logo" href="{{ logo.settings.link }}" target="_blank" rel="noopener">
+        {% else %}
+          <span class="logo">
+        {% endif %}
+        {% if logo.settings.image.src %}
+          <img
+            src="{{ logo.settings.image.src }}"
+            alt="{{ logo.settings.name }}"
+            height="{{ section.settings.logo_height }}"
+            loading="lazy"
+          >
+        {% else %}
+          <span class="wordmark">{{ logo.settings.name }}</span>
+        {% endif %}
+        {% if logo.settings.link %}
+          </a>
+        {% else %}
+          </span>
+        {% endif %}
+        {% if logo.settings.quote and section.settings.quote_style != 'slider' %}
+          <p class="quote">{{ logo.settings.quote }}</p>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</ui-switch>
+
+{% schema %}
+{
+  "name": "t:sections.logo_list.label",
+  "templates": [
+    "index",
+    "product",
+    "page"
+  ],
+  "limit": 3,
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:common.headers.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "override_global_colors",
+      "label": "t:common.colors.override_global_colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "main_color",
+      "label": "t:common.colors.main_color",
+      "default": "#121212"
+    },
+    {
+      "type": "select",
+      "id": "color_intensity",
+      "label": "t:common.colors.color_intensity",
+      "options": [
+        {
+          "label": "t:common.colors.options.as_solid_bg",
+          "value": "as-solid-bg"
+        },
+        {
+          "label": "t:common.colors.options.as_light_bg",
+          "value": "as-light-bg"
+        },
+        {
+          "label": "t:common.colors.options.as_foreground",
+          "value": "as-foreground"
+        }
+      ],
+      "default": "as-foreground"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.header"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "t:common.header.subheading",
+      "default": "t:sections.logo_list.default.subheading"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:common.header.heading",
+      "default": "t:sections.logo_list.default.heading"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.layout"
+    },
+    {
+      "type": "range",
+      "id": "logo_height",
+      "label": "t:sections.logo_list.logo_height",
+      "min": 24,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "checkbox",
+      "id": "grayscale",
+      "label": "t:sections.logo_list.grayscale",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "quote_style",
+      "label": "t:sections.logo_list.quote_style.label",
+      "options": [
+        {
+          "label": "t:sections.logo_list.quote_style.options.below",
+          "value": "below"
+        },
+        {
+          "label": "t:sections.logo_list.quote_style.options.slider",
+          "value": "slider"
+        }
+      ],
+      "default": "below"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.spacing"
+    },
+    {
+      "type": "range",
+      "id": "top_spacing",
+      "label": "t:common.spacing.top_spacing",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "bottom_spacing",
+      "label": "t:common.spacing.bottom_spacing",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "blocks": [
+    {
+      "type": "logo",
+      "name": "t:sections.logo_list.blocks.logo.label",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:common.globals.image"
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "label": "t:sections.logo_list.blocks.logo.name",
+          "default": "t:sections.logo_list.blocks.logo.default.name"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:sections.logo_list.blocks.logo.link"
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "t:sections.logo_list.blocks.logo.quote"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.logo_list.label",
+      "category": "t:categories.media",
+      "blocks": [
+        {
+          "type": "logo"
+        },
+        {
+          "type": "logo"
+        },
+        {
+          "type": "logo"
+        },
+        {
+          "type": "logo"
+        },
+        {
+          "type": "logo"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
