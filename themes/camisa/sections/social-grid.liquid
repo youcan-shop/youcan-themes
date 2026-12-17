@@ -1,0 +1,207 @@
+{{ 'section.social-grid.css' | asset_url | stylesheet_tag }}
+
+<div
+  ui-section="social-grid"
+  {% if section.settings.override_global_colors %}
+    style="
+      --brand-lightness: {{ section.settings.main_color.lightness | divided_by: 100.0 }};
+      --brand-chroma: {{ section.settings.main_color.chroma }};
+      --brand-hue: {{ section.settings.main_color.oklch_hue }};
+    "
+    data-scoped-color
+    data-intensity="{{ section.settings.color_intensity }}"
+  {% endif %}
+  data-top-spacing="{{ section.settings.top_spacing }}"
+  data-bottom-spacing="{{ section.settings.bottom_spacing }}"
+  data-full-width
+>
+  <div class="background" style="--overlay: {{ section.settings.overlay_opacity | divided_by: 100.0 }};">
+    {% if section.settings.background.src %}
+      <img src="{{ section.settings.background.src }}" alt="" loading="lazy">
+    {% else %}
+      {{ 'hero-3' | placeholder_svg_tag: 'placeholder-hero' }}
+    {% endif %}
+  </div>
+  <div class="inner">
+    {% if section.settings.heading %}
+      <h2 class="heading">{{ section.settings.heading }}</h2>
+    {% endif %}
+    {% if section.blocks.size > 0 %}
+      <ul class="tiles" style="--columns: {{ section.blocks.size }};">
+        {% for block in section.blocks %}
+          <li class="tile" {{ block.youcan_attributes }}>
+            <a href="{{ block.settings.link | default: section.settings.button_link | default: '#' }}" target="_blank" rel="noopener">
+              {% if block.settings.image.src %}
+                <img src="{{ block.settings.image.src }}" alt="{{ section.settings.heading | strip_html | escape }}" loading="lazy">
+              {% else %}
+                {%- assign placeholder_name = forloop.index0 | modulo: 5 | plus: 1 | prepend: 'product-' -%}
+                {{ placeholder_name | placeholder_svg_tag: 'placeholder-svg' }}
+              {% endif %}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% if section.settings.button_label %}
+      <a class="follow" href="{{ section.settings.button_link | default: '#' }}" target="_blank" rel="noopener">
+        {{ section.settings.button_label }}
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "label": "t:sections.social_grid.label",
+  "templates": [
+    "index",
+    "product",
+    "page",
+    "cart"
+  ],
+  "limit": 2,
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:common.headers.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "override_global_colors",
+      "label": "t:common.colors.override_global_colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "main_color",
+      "label": "t:common.colors.main_color",
+      "default": "#121212"
+    },
+    {
+      "type": "select",
+      "id": "color_intensity",
+      "label": "t:common.colors.color_intensity",
+      "options": [
+        {
+          "label": "t:common.colors.options.as_solid_bg",
+          "value": "as-solid-bg"
+        },
+        {
+          "label": "t:common.colors.options.as_light_bg",
+          "value": "as-light-bg"
+        },
+        {
+          "label": "t:common.colors.options.as_foreground",
+          "value": "as-foreground"
+        }
+      ],
+      "default": "as-foreground"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.media"
+    },
+    {
+      "type": "image_picker",
+      "id": "background",
+      "label": "t:sections.social_grid.background"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "t:sections.social_grid.overlay_opacity",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.content"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:common.header.heading",
+      "default": "t:sections.social_grid.default.heading"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:common.button.label",
+      "default": "t:sections.social_grid.default.button"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:common.button.link",
+      "default": "https://instagram.com"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.spacing"
+    },
+    {
+      "type": "range",
+      "id": "top_spacing",
+      "label": "t:common.spacing.top_spacing",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "bottom_spacing",
+      "label": "t:common.spacing.bottom_spacing",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "post",
+      "label": "t:sections.social_grid.blocks.post.label",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:common.globals.image"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:sections.social_grid.blocks.post.link",
+          "info": "t:sections.social_grid.blocks.post.link_info"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.social_grid.label",
+      "category": "t:categories.media",
+      "blocks": [
+        {
+          "type": "post"
+        },
+        {
+          "type": "post"
+        },
+        {
+          "type": "post"
+        },
+        {
+          "type": "post"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

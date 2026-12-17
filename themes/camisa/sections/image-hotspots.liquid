@@ -1,0 +1,237 @@
+{{ 'section.image-hotspots.css' | asset_url | stylesheet_tag }}
+
+<div
+  ui-section="image-hotspots"
+  {% if section.settings.override_global_colors %}
+    style="
+      --brand-lightness: {{ section.settings.main_color.lightness | divided_by: 100.0 }};
+      --brand-chroma: {{ section.settings.main_color.chroma }};
+      --brand-hue: {{ section.settings.main_color.oklch_hue }};
+    "
+    data-scoped-color
+    data-intensity="{{ section.settings.color_intensity }}"
+  {% endif %}
+  data-layout="{{ section.settings.layout | default: 'split' }}"
+  data-top-spacing="{{ section.settings.top_spacing }}"
+  data-bottom-spacing="{{ section.settings.bottom_spacing }}"
+>
+  {% if section.settings.subheading or section.settings.heading or section.settings.description or section.settings.button_label %}
+    <div class="content">
+      {% if section.settings.subheading %}
+        <p class="subheading">{{ section.settings.subheading }}</p>
+      {% endif %}
+      {% if section.settings.heading %}
+        <h2 class="heading">{{ section.settings.heading }}</h2>
+      {% endif %}
+      {% if section.settings.description %}
+        <p class="description">{{ section.settings.description }}</p>
+      {% endif %}
+      {% if section.settings.button_label %}
+        <a class="cta" ui-slot="link-button" data-underline="true" href="{{ section.settings.button_link }}">
+          {{ section.settings.button_label }}
+        </a>
+      {% endif %}
+    </div>
+  {% endif %}
+  <div class="media" data-image-ratio="{{ section.settings.image_ratio }}">
+    {% if section.settings.image.src %}
+      <img
+        src="{{ section.settings.image.src }}"
+        alt="{{ section.settings.heading | strip_html | escape }}"
+        loading="lazy"
+      >
+    {% else %}
+      {% render 'misc.image-fallback', icon_size: 80 %}
+    {% endif %}
+    {% assign placeholder = 'product.title' | t %}
+    {% for block in section.blocks %}
+      <div
+        class="hotspot"
+        style="--x: {{ block.settings.x }}%; --y: {{ block.settings.y }}%;"
+        {% if block.settings.x > 60 %}
+          data-flip-x
+        {% endif %}
+        {% if block.settings.y > 60 %}
+          data-flip-y
+        {% endif %}
+        {{ block.youcan_attributes }}
+      >
+        <button type="button" class="dot" aria-label="{{ block.settings.product.name | default: placeholder | escape }}">
+          {% render 'misc.icon', name: 'hgi-add-01', size: 16 %}
+        </button>
+        <div class="card">
+          {% render 'misc.product-pill', product: block.settings.product, show_price: true, icon: 'hgi-shopping-bag-02' %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "label": "t:sections.image_hotspots.label",
+  "templates": ["index", "product", "page", "cart"],
+  "limit": 3,
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:common.headers.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "override_global_colors",
+      "label": "t:common.colors.override_global_colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "main_color",
+      "label": "t:common.colors.main_color",
+      "default": "#121212"
+    },
+    {
+      "type": "select",
+      "id": "color_intensity",
+      "label": "t:common.colors.color_intensity",
+      "options": [
+        { "label": "t:common.colors.options.as_solid_bg", "value": "as-solid-bg" },
+        { "label": "t:common.colors.options.as_light_bg", "value": "as-light-bg" },
+        { "label": "t:common.colors.options.as_foreground", "value": "as-foreground" }
+      ],
+      "default": "as-foreground"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.media"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:common.globals.image"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "t:common.globals.image_ratio",
+      "options": [
+        { "label": "t:common.layout.ratio.square", "value": "square" },
+        { "label": "t:common.layout.ratio.portrait", "value": "portrait" },
+        { "label": "t:common.layout.ratio.landscape", "value": "landscape" }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:sections.image_hotspots.layout.label",
+      "options": [
+        { "label": "t:sections.image_hotspots.layout.options.split", "value": "split" },
+        { "label": "t:sections.image_hotspots.layout.options.full", "value": "full" }
+      ],
+      "default": "split"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.content"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "t:common.header.subheading",
+      "default": "t:sections.image_hotspots.default.subheading"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:common.header.heading",
+      "default": "t:sections.image_hotspots.default.heading"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:common.header.description",
+      "default": "t:sections.image_hotspots.default.description"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:common.button.label",
+      "default": "t:sections.image_hotspots.default.button"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:common.button.link",
+      "default": "/collections"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.spacing"
+    },
+    {
+      "type": "range",
+      "id": "top_spacing",
+      "label": "t:common.spacing.top_spacing",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "bottom_spacing",
+      "label": "t:common.spacing.bottom_spacing",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "blocks": [
+    {
+      "type": "hotspot",
+      "label": "t:sections.image_hotspots.blocks.hotspot.label",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "t:common.globals.product"
+        },
+        {
+          "type": "range",
+          "id": "x",
+          "label": "t:sections.image_hotspots.blocks.hotspot.x",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "y",
+          "label": "t:sections.image_hotspots.blocks.hotspot.y",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.image_hotspots.label",
+      "category": "t:categories.media",
+      "blocks": [
+        { "type": "hotspot", "settings": { "x": 35, "y": 30 } },
+        { "type": "hotspot", "settings": { "x": 60, "y": 65 } }
+      ]
+    }
+  ]
+}
+{% endschema %}

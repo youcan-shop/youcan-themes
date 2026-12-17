@@ -13,10 +13,17 @@
   {% endif %}
   data-top-spacing="{{ section.settings.top_spacing }}"
   data-bottom-spacing="{{ section.settings.bottom_spacing }}"
-  {% if section.blocks.size > 1 %}
-    data-gap="8"
-    data-item-size="85"
+  {% unless section.settings.full_width %}
+    {% if section.blocks.size > 1 %}
+      data-gap="8"
+      data-item-size="85"
+    {% endif %}
+  {% endunless %}
+  {% if section.settings.full_width %}
+    data-full-width
   {% endif %}
+  data-content-position="{{ section.settings.content_position | default: 'middle-start' }}"
+  data-heading-size="{{ section.settings.heading_size | default: 'small' }}"
   {% if section.settings.auto_rotate %}
     autoplay
     interval="{{ section.settings.change_every | times: 1000 }}"
@@ -32,8 +39,16 @@
       {% render 'block.slide' %}
     {% endfor %}
   </ul>
+  {% if section.settings.show_arrows and section.blocks.size > 1 %}
+    <button ui-carousel="arrow-previous" class="arrow" data-side="start" data-flip-icon-in-rtl aria-label="Previous">
+      {% render 'misc.icon', name: 'hgi-arrow-left-01' %}
+    </button>
+    <button ui-carousel="arrow-next" class="arrow" data-side="end" data-flip-icon-in-rtl aria-label="Next">
+      {% render 'misc.icon', name: 'hgi-arrow-right-01' %}
+    </button>
+  {% endif %}
   {% if section.settings.show_controls and section.blocks.size > 1 %}
-    <div class="pagination">
+    <div class="pagination" data-style="{{ section.settings.controls_style | default: 'dots' }}">
       {% for marker in section.blocks %}
         <button
           ui-carousel="marker"
@@ -103,6 +118,57 @@
       "id": "show_controls",
       "label": "t:sections.slideshow.show_controls",
       "default": true
+    },
+    {
+      "type": "select",
+      "id": "controls_style",
+      "label": "t:sections.slideshow.controls_style.label",
+      "options": [
+        { "label": "t:sections.slideshow.controls_style.options.dots", "value": "dots" },
+        { "label": "t:sections.slideshow.controls_style.options.lines", "value": "lines" }
+      ],
+      "default": "dots",
+      "visible_if": { "setting_id": "show_controls", "value": true }
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "t:sections.slideshow.show_arrows",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "t:common.globals.full_width",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.desktop"
+    },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "t:sections.slideshow.content_position.label",
+      "options": [
+        { "label": "t:sections.slideshow.content_position.options.middle_start", "value": "middle-start" },
+        { "label": "t:sections.slideshow.content_position.options.middle_center", "value": "middle-center" },
+        { "label": "t:sections.slideshow.content_position.options.middle_end", "value": "middle-end" },
+        { "label": "t:sections.slideshow.content_position.options.bottom_start", "value": "bottom-start" },
+        { "label": "t:sections.slideshow.content_position.options.bottom_center", "value": "bottom-center" }
+      ],
+      "default": "middle-start"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:sections.slideshow.heading_size",
+      "options": [
+        { "label": "t:common.layout.size.small", "value": "small" },
+        { "label": "t:common.layout.size.medium", "value": "medium" },
+        { "label": "t:common.layout.size.large", "value": "large" }
+      ],
+      "default": "small"
     },
     {
       "type": "header",
@@ -218,6 +284,12 @@
           "label": "t:common.globals.mobile_image"
         },
         {
+          "type": "image_picker",
+          "id": "slide_secondary_image",
+          "label": "t:sections.slideshow.blocks.slide.secondary_image",
+          "info": "t:sections.slideshow.blocks.slide.secondary_image_info"
+        },
+        {
           "type": "header",
           "content": "t:common.headers.overlay"
         },
@@ -237,6 +309,11 @@
         },
         {
           "type": "text",
+          "id": "slide_subheading",
+          "label": "t:common.header.subheading"
+        },
+        {
+          "type": "inline_richtext",
           "id": "slide_heading",
           "label": "t:common.header.heading",
           "default": "t:sections.slideshow.blocks.slide.default.heading"

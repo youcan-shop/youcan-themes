@@ -6,6 +6,51 @@
       border-block-start: 1px solid var(--color-surface-variant);
     }
 
+    &[data-has-countdown] {
+      display: flex;
+      align-items: center;
+
+      ui-marquee {
+        flex: 1;
+      }
+    }
+
+    .announcement-countdown {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      padding-inline: var(--spacing-16);
+      gap: var(--spacing-8);
+      font: var(--font-title-sm);
+      text-transform: uppercase;
+
+      .countdown {
+        display: flex;
+        gap: var(--spacing-4);
+        font-variant-numeric: tabular-nums;
+
+        .unit:not(:last-child)::after {
+          content: ":";
+          margin-inline-start: var(--spacing-4);
+        }
+      }
+    }
+
+    @media (width <= 769px) {
+      &[data-has-countdown] {
+        flex-direction: column;
+
+        ui-marquee {
+          width: 100%;
+          padding-block: var(--spacing-8);
+        }
+
+        .announcement-countdown {
+          padding-block-end: var(--spacing-8);
+        }
+      }
+    }
+
     .items-wrapper {
       display: flex;
       position: relative;

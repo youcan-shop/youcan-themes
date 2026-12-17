@@ -1,0 +1,222 @@
+{{ 'section.countdown-banner.css' | asset_url | stylesheet_tag }}
+
+<div
+  ui-section="countdown-banner"
+  {% if section.settings.override_global_colors %}
+    style="
+      --brand-lightness: {{ section.settings.main_color.lightness | divided_by: 100.0 }};
+      --brand-chroma: {{ section.settings.main_color.chroma }};
+      --brand-hue: {{ section.settings.main_color.oklch_hue }};
+    "
+    data-scoped-color
+    data-intensity="{{ section.settings.color_intensity }}"
+  {% endif %}
+  data-layout="{{ section.settings.layout | default: 'split' }}"
+  {% if section.settings.layout == 'overlay' %}
+    data-full-width
+  {% endif %}
+  data-top-spacing="{{ section.settings.top_spacing }}"
+  data-bottom-spacing="{{ section.settings.bottom_spacing }}"
+>
+  <div class="wrapper-area">
+    {% unless section.settings.layout == 'text' %}
+      <div class="media">
+        {% if section.settings.image.src %}
+          <img
+            src="{{ section.settings.image.src }}"
+            style="object-position: {{ section.settings.image.presentation.focal_point }}"
+            alt="{{ section.settings.heading | strip_html | escape }}"
+            loading="lazy"
+          >
+        {% else %}
+          {% render 'misc.image-fallback', icon_size: 80 %}
+        {% endif %}
+      </div>
+    {% endunless %}
+    <div class="content" data-text-alignment="{{ section.settings.text_alignment }}">
+      {% if section.settings.subheading %}
+        <p class="subheading">{{ section.settings.subheading }}</p>
+      {% endif %}
+      {% if section.settings.heading %}
+        <h2 class="heading">{{ section.settings.heading }}</h2>
+      {% endif %}
+      {% if section.settings.end %}
+        {% render 'misc.countdown', end: section.settings.end %}
+      {% endif %}
+      {% if section.settings.description %}
+        <p class="description">{{ section.settings.description }}</p>
+      {% endif %}
+      {% if section.settings.button_label %}
+        <a
+          class="cta"
+          {% if section.settings.button_style == 'underline' %}
+            ui-slot="link-button"
+            data-underline="true"
+          {% else %}
+            ui-slot="button"
+            data-variant="primary"
+            data-size="lg"
+            {% if section.settings.button_style == 'primary' %}
+              data-mode="filled"
+            {% else %}
+              data-mode="stroke"
+            {% endif %}
+          {% endif %}
+          href="{{ section.settings.button_link }}"
+        >
+          {{ section.settings.button_label }}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "label": "t:sections.countdown_banner.label",
+  "templates": ["index", "product", "page", "cart"],
+  "limit": 2,
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:common.headers.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "override_global_colors",
+      "label": "t:common.colors.override_global_colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "main_color",
+      "label": "t:common.colors.main_color",
+      "default": "#121212"
+    },
+    {
+      "type": "select",
+      "id": "color_intensity",
+      "label": "t:common.colors.color_intensity",
+      "options": [
+        { "label": "t:common.colors.options.as_solid_bg", "value": "as-solid-bg" },
+        { "label": "t:common.colors.options.as_light_bg", "value": "as-light-bg" },
+        { "label": "t:common.colors.options.as_foreground", "value": "as-foreground" }
+      ],
+      "default": "as-foreground"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.layout"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:sections.countdown_banner.layout.label",
+      "options": [
+        { "label": "t:sections.countdown_banner.layout.options.split", "value": "split" },
+        { "label": "t:sections.countdown_banner.layout.options.overlay", "value": "overlay" },
+        { "label": "t:sections.countdown_banner.layout.options.text", "value": "text" }
+      ],
+      "default": "split"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:common.globals.image"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "t:common.globals.text_alignment",
+      "options": [
+        { "label": "t:common.layout.alignment.start", "value": "start" },
+        { "label": "t:common.layout.alignment.center", "value": "center" },
+        { "label": "t:common.layout.alignment.end", "value": "end" }
+      ],
+      "default": "start"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.content"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "t:common.header.subheading",
+      "default": "t:sections.countdown_banner.default.subheading"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:common.header.heading",
+      "default": "t:sections.countdown_banner.default.heading"
+    },
+    {
+      "type": "text",
+      "id": "end",
+      "label": "t:sections.promotion_banner.countdown.end",
+      "info": "t:sections.promotion_banner.countdown.end_info",
+      "placeholder": "2027-01-31T23:59"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:common.header.description",
+      "default": "t:sections.countdown_banner.default.description"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:common.button.label",
+      "default": "t:sections.countdown_banner.default.button"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:common.button.link",
+      "default": "/collections"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "t:common.button.style.label",
+      "options": [
+        { "label": "t:common.button.style.options.primary", "value": "primary" },
+        { "label": "t:common.button.style.options.secondary", "value": "secondary" },
+        { "label": "t:common.button.style.options.underline", "value": "underline" }
+      ],
+      "default": "primary"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.spacing"
+    },
+    {
+      "type": "range",
+      "id": "top_spacing",
+      "label": "t:common.spacing.top_spacing",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "bottom_spacing",
+      "label": "t:common.spacing.bottom_spacing",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.countdown_banner.label",
+      "category": "t:categories.banners"
+    }
+  ]
+}
+{% endschema %}

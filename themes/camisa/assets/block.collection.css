@@ -3,32 +3,43 @@
     display:flex;
     flex-direction:column;
   }
-  [ui-block=collection] a{
+  [ui-block=collection] a,
+  [ui-block=collection] .story-trigger{
     position:relative;
   }
-  [ui-block=collection] a:hover .media{
-    filter:brightness(0.8);
+  @media (hover: hover){
+    [ui-block=collection] a:hover .media > img,
+    [ui-block=collection] .story-trigger:hover .media > img{
+      scale:1.03;
+    }
   }
-  [ui-block=collection] a .media{
+  [ui-block=collection] a .media,
+  [ui-block=collection] .story-trigger .media{
     height:auto;
     overflow:hidden;
     border-radius:var(--radius-collection);
     transition:var(--transition-standard-fast-effects);
   }
-  [ui-block=collection] a .media[data-image-ratio=square]{
+  [ui-block=collection] a .media[data-image-ratio=square],
+  [ui-block=collection] .story-trigger .media[data-image-ratio=square]{
     aspect-ratio:1/1;
   }
-  [ui-block=collection] a .media[data-image-ratio=portrait]{
+  [ui-block=collection] a .media[data-image-ratio=portrait],
+  [ui-block=collection] .story-trigger .media[data-image-ratio=portrait]{
     aspect-ratio:3/4;
   }
-  [ui-block=collection] a .media[data-image-ratio=landscape]{
+  [ui-block=collection] a .media[data-image-ratio=landscape],
+  [ui-block=collection] .story-trigger .media[data-image-ratio=landscape]{
     aspect-ratio:4/3;
   }
-  [ui-block=collection] a .media > img{
+  [ui-block=collection] a .media > img,
+  [ui-block=collection] .story-trigger .media > img{
     -o-object-fit:cover;
        object-fit:cover;
+    transition:scale 0.8s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  [ui-block=collection] a .name{
+  [ui-block=collection] a .name,
+  [ui-block=collection] .story-trigger .name{
     position:absolute;
     text-transform:uppercase;
     inset-inline-start:var(--spacing-16);

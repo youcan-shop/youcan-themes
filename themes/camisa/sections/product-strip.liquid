@@ -1,0 +1,205 @@
+{{ 'section.product-strip.css' | asset_url | stylesheet_tag }}
+
+<div
+  ui-section="product-strip"
+  {% if section.settings.override_global_colors %}
+    style="
+      --brand-lightness: {{ section.settings.main_color.lightness | divided_by: 100.0 }};
+      --brand-chroma: {{ section.settings.main_color.chroma }};
+      --brand-hue: {{ section.settings.main_color.oklch_hue }};
+    "
+    data-scoped-color
+    data-intensity="{{ section.settings.color_intensity }}"
+  {% endif %}
+  data-top-spacing="{{ section.settings.top_spacing }}"
+  data-bottom-spacing="{{ section.settings.bottom_spacing }}"
+>
+  {% if section.settings.subheading or section.settings.heading or section.settings.description %}
+    <div ui-slot="head" data-heading-size="{{ section.settings.heading_size | default: 'medium' }}">
+      {% if section.settings.subheading %}
+        <p class="subheading">{{ section.settings.subheading }}</p>
+      {% endif %}
+      {% if section.settings.heading %}
+        <h2 class="heading">{{ section.settings.heading }}</h2>
+      {% endif %}
+      {% if section.settings.description %}
+        <p class="description">{{ section.settings.description }}</p>
+      {% endif %}
+      {% if section.settings.button_label %}
+        <a class="link" ui-slot="link-button" data-underline="true" href="{{ section.settings.button_link }}">
+          {{ section.settings.button_label }}
+        </a>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% assign placeholder = 'product.title' | t %}
+  <ul class="items-area" style="--count: {{ section.settings.max_products_to_show }}">
+    {% if section.settings.collection %}
+      {% for product in section.settings.collection.products limit: section.settings.max_products_to_show %}
+        <li class="item">
+          <a href="{{ product.url }}">
+            <span class="media">
+              {% if product.preview_image %}
+                <img src="{{ product.preview_image.large }}" alt="{{ product.name | escape }}" loading="lazy">
+              {% else %}
+                {% render 'misc.image-fallback', icon_size: 40 %}
+              {% endif %}
+            </span>
+            {% if section.settings.show_name %}
+              <span class="name">{{ product.name }}</span>
+            {% endif %}
+          </a>
+        </li>
+      {% endfor %}
+    {% else %}
+      {% for i in (1..section.settings.max_products_to_show) %}
+        <li class="item">
+          <a href="#">
+            <span class="media">
+              {%- assign placeholder_name = forloop.index0 | modulo: 5 | plus: 1 | prepend: 'product-' | append: '-transparent' -%}
+              {{ placeholder_name | placeholder_svg_tag }}
+            </span>
+            {% if section.settings.show_name %}
+              <span class="name">{{ placeholder }}</span>
+            {% endif %}
+          </a>
+        </li>
+      {% endfor %}
+    {% endif %}
+  </ul>
+</div>
+
+{% schema %}
+{
+  "label": "t:sections.product_strip.label",
+  "templates": ["index", "product", "page", "cart"],
+  "limit": 3,
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:common.headers.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "override_global_colors",
+      "label": "t:common.colors.override_global_colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "main_color",
+      "label": "t:common.colors.main_color",
+      "default": "#121212"
+    },
+    {
+      "type": "select",
+      "id": "color_intensity",
+      "label": "t:common.colors.color_intensity",
+      "options": [
+        { "label": "t:common.colors.options.as_solid_bg", "value": "as-solid-bg" },
+        { "label": "t:common.colors.options.as_light_bg", "value": "as-light-bg" },
+        { "label": "t:common.colors.options.as_foreground", "value": "as-foreground" }
+      ],
+      "default": "as-foreground"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.content"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "t:common.header.subheading",
+      "default": "t:sections.product_strip.default.subheading"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:common.header.heading",
+      "default": "t:sections.product_strip.default.heading"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:sections.slideshow.heading_size",
+      "options": [
+        { "label": "t:common.layout.size.small", "value": "small" },
+        { "label": "t:common.layout.size.medium", "value": "medium" },
+        { "label": "t:common.layout.size.large", "value": "large" }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:common.header.description"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:common.button.label"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:common.button.link",
+      "default": "/collections"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.layout"
+    },
+    {
+      "type": "category",
+      "id": "collection",
+      "label": "t:common.globals.collection"
+    },
+    {
+      "type": "range",
+      "id": "max_products_to_show",
+      "label": "t:common.globals.max_products",
+      "min": 3,
+      "max": 8,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "type": "checkbox",
+      "id": "show_name",
+      "label": "t:sections.product_strip.show_name",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.spacing"
+    },
+    {
+      "type": "range",
+      "id": "top_spacing",
+      "label": "t:common.spacing.top_spacing",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "bottom_spacing",
+      "label": "t:common.spacing.bottom_spacing",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.product_strip.label",
+      "category": "t:categories.products"
+    }
+  ]
+}
+{% endschema %}

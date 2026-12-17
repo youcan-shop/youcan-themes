@@ -65,9 +65,7 @@ if (!customElements.get("ui-carousel")) {
       this.ignoreScroll = true;
 
       this.wrapper.scrollTo({
-        [this.orientation === "vertical" ? "left" : "top"]:
-          ((this.wrapper[this.orientation === "vertical" ? "scrollWidth" : "scrollHeight"] * index) / this.TOTAL) *
-          (this.orientation === "vertical" ? this.isRTL : 1),
+        [this.orientation === "vertical" ? "left" : "top"]: index * (this.orientation === "vertical" ? this.slideWidth : this.slideHeight),
         behavior: "smooth",
       });
 
@@ -104,6 +102,10 @@ if (!customElements.get("ui-carousel")) {
 
       this.markers?.forEach((marker, i) => {
         marker.setAttribute("aria-current", currentPage === i);
+      });
+
+      this.slides.forEach((slide, i) => {
+        slide.toggleAttribute("data-active", i >= index && i < index + this.perPage);
       });
 
       if (this.arrows.previous && this.arrows.next) this.setArrowsState();
@@ -177,7 +179,10 @@ if (!customElements.get("ui-carousel")) {
     }
 
     get slideWidth() {
-      return (this.wrapper.scrollWidth / this.TOTAL) * this.isRTL;
+      const style = getComputedStyle(this.wrapper);
+      const padding = parseFloat(style.paddingInlineStart) + parseFloat(style.paddingInlineEnd);
+
+      return ((this.wrapper.scrollWidth - padding) / this.TOTAL) * this.isRTL;
     }
 
     get slideHeight() {

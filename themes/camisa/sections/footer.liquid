@@ -24,6 +24,16 @@
   data-top-spacing="{{ section.settings.top_spacing }}"
   data-bottom-spacing="{{ section.settings.bottom_spacing }}"
 >
+  {% if section.blocks.size > 0 %}
+    <ul class="trust-bar">
+      {% for block in section.blocks %}
+        <li class="trust-item" {{ block.youcan_attributes }}>
+          {% render 'misc.icon', name: block.settings.icon %}
+          <span>{{ block.settings.text }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
   <div class="groups">
     {% for list in link-lists %}
       {% if list.links.size > 0 and list != main-link-list %}
@@ -69,6 +79,37 @@
         </ul>
       </div>
     {% endif %}
+    {% if section.settings.show_newsletter %}
+      <div class="group newsletter">
+        {% if section.settings.newsletter_heading %}
+          <h3 class="title">{{ section.settings.newsletter_heading }}</h3>
+        {% endif %}
+        {% form 'customer', class: 'newsletter-form' %}
+          {% if form.posted_successfully %}
+            <p class="newsletter-message" role="status">{{ 'newsletter.success' | t }}</p>
+          {% else %}
+            {% if form.errors %}
+              <p class="newsletter-message" data-error role="alert">{{ form.errors | first | last }}</p>
+            {% endif %}
+            <div class="newsletter-field">
+              <input
+                ui-slot="input"
+                data-size="lg"
+                type="email"
+                name="email"
+                autocomplete="email"
+                placeholder="{{ 'newsletter.email' | t }}"
+                aria-label="{{ 'newsletter.email' | t }}"
+                required
+              >
+              <button type="submit" ui-slot="button" data-variant="primary" data-mode="filled" data-size="lg">
+                {{ 'newsletter.subscribe' | t }}
+              </button>
+            </div>
+          {% endif %}
+        {% endform %}
+      </div>
+    {% endif %}
   </div>
   <div class="logo">
     {% if settings.logo_desktop.src or settings.logo_mobile.src %}
@@ -104,6 +145,15 @@
       {{ section.settings.copyright_content | default: copyright_fallback }}
     </span>
   </div>
+  {% if section.settings.show_wordmark %}
+    <a class="wordmark" href="{{ routes.root_url }}" aria-hidden="true" tabindex="-1">{{ store.name }}</a>
+  {% endif %}
+  {% if section.settings.show_back_to_top %}
+    <a class="back-to-top" href="#main" onclick="window.scrollTo({ top: 0, behavior: 'smooth' }); return false;">
+      {{ 'general.back_to_top' | t }}
+      <span class="icon">{% render 'misc.icon', name: 'hgi-arrow-up-01', size: 16 %}</span>
+    </a>
+  {% endif %}
 </div>
 {% schema %}
 {
@@ -132,9 +182,18 @@
       "id": "color_intensity",
       "label": "t:common.colors.color_intensity",
       "options": [
-        { "label": "t:common.colors.options.as_solid_bg", "value": "as-solid-bg" },
-        { "label": "t:common.colors.options.as_light_bg", "value": "as-light-bg" },
-        { "label": "t:common.colors.options.as_foreground", "value": "as-foreground" }
+        {
+          "label": "t:common.colors.options.as_solid_bg",
+          "value": "as-solid-bg"
+        },
+        {
+          "label": "t:common.colors.options.as_light_bg",
+          "value": "as-light-bg"
+        },
+        {
+          "label": "t:common.colors.options.as_foreground",
+          "value": "as-foreground"
+        }
       ],
       "default": "as-foreground"
     },
@@ -154,6 +213,22 @@
     },
     {
       "type": "header",
+      "content": "t:sections.footer.newsletter.header"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_newsletter",
+      "label": "t:sections.footer.newsletter.show",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "newsletter_heading",
+      "label": "t:common.header.heading",
+      "default": "t:sections.footer.newsletter.default_heading"
+    },
+    {
+      "type": "header",
       "content": "t:common.headers.general"
     },
     {
@@ -161,6 +236,18 @@
       "id": "copyright_content",
       "placeholder": "t:sections.footer.copyright.placeholder",
       "label": "t:sections.footer.copyright.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_wordmark",
+      "label": "t:sections.footer.show_wordmark",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_back_to_top",
+      "label": "t:sections.footer.show_back_to_top",
+      "default": true
     },
     {
       "type": "checkbox",
@@ -191,6 +278,165 @@
     {
       "type": "paragraph",
       "content": "t:sections.footer.about_menu_links"
+    }
+  ],
+  "max_blocks": 4,
+  "blocks": [
+    {
+      "type": "trust_item",
+      "label": "t:sections.footer.blocks.trust_item.label",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "t:sections.feature_list.blocks.feature.icon",
+          "options": [
+            {
+              "label": "t:common.icons.truck",
+              "value": "hgi-shipping-truck-02"
+            },
+            {
+              "label": "t:common.icons.check_mark",
+              "value": "hgi-tick-02"
+            },
+            {
+              "label": "t:common.icons.alarm",
+              "value": "hgi-alarm-clock"
+            },
+            {
+              "label": "t:common.icons.user",
+              "value": "hgi-user"
+            },
+            {
+              "label": "t:common.icons.dollar",
+              "value": "hgi-dollar-circle"
+            },
+            {
+              "label": "t:common.icons.wallet",
+              "value": "hgi-wallet-01"
+            },
+            {
+              "label": "t:common.icons.setting",
+              "value": "hgi-settings-03"
+            },
+            {
+              "label": "t:common.icons.zap",
+              "value": "hgi-zap"
+            },
+            {
+              "label": "t:common.icons.shield_energy",
+              "value": "hgi-shield-energy"
+            },
+            {
+              "label": "t:common.icons.percentage",
+              "value": "hgi-percent"
+            },
+            {
+              "label": "t:common.icons.gift",
+              "value": "hgi-gift"
+            },
+            {
+              "label": "t:common.icons.battery",
+              "value": "hgi-battery-charging-01"
+            },
+            {
+              "label": "t:common.icons.bell",
+              "value": "hgi-notification-01"
+            },
+            {
+              "label": "t:common.icons.open_book",
+              "value": "hgi-book-open-01"
+            },
+            {
+              "label": "t:common.icons.droplet",
+              "value": "hgi-droplet"
+            },
+            {
+              "label": "t:common.icons.eye",
+              "value": "hgi-view"
+            },
+            {
+              "label": "t:common.icons.glasses",
+              "value": "hgi-glasses"
+            },
+            {
+              "label": "t:common.icons.ruler",
+              "value": "hgi-ruler"
+            },
+            {
+              "label": "t:common.icons.handbag",
+              "value": "hgi-hand-bag-02"
+            },
+            {
+              "label": "t:common.icons.headset",
+              "value": "hgi-headset"
+            },
+            {
+              "label": "t:common.icons.shirt",
+              "value": "hgi-shirt-01"
+            },
+            {
+              "label": "t:common.icons.sparkles",
+              "value": "hgi-sparkles"
+            },
+            {
+              "label": "t:common.icons.smiley_face",
+              "value": "hgi-smile"
+            },
+            {
+              "label": "t:common.icons.smartphone",
+              "value": "hgi-smart-phone-02"
+            },
+            {
+              "label": "t:common.icons.x",
+              "value": "hgi-cancel-01"
+            },
+            {
+              "label": "t:common.icons.shopping_bag",
+              "value": "hgi-shopping-bag-02"
+            },
+            {
+              "label": "t:common.icons.arrow_up_right",
+              "value": "hgi-arrow-up-right-03"
+            },
+            {
+              "label": "t:common.icons.arrow_left",
+              "value": "hgi-arrow-left-01"
+            },
+            {
+              "label": "t:common.icons.arrow_right",
+              "value": "hgi-arrow-right-01"
+            },
+            {
+              "label": "t:common.icons.arrow_up",
+              "value": "hgi-arrow-up-01"
+            },
+            {
+              "label": "t:common.icons.arrow_down",
+              "value": "hgi-arrow-down-01"
+            },
+            {
+              "label": "t:common.icons.filter",
+              "value": "hgi-filter-vertical"
+            },
+            {
+              "label": "t:common.icons.search",
+              "value": "hgi-search-01"
+            },
+            {
+              "label": "t:common.icons.tag",
+              "value": "hgi-tag-02"
+            }
+          ],
+          "default": "hgi-shipping-truck-02"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "t:common.headers.content",
+          "default": "t:sections.footer.blocks.trust_item.default"
+        }
+      ]
     }
   ]
 }
