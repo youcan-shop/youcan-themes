@@ -4,7 +4,7 @@ const path = require("path");
 const postcss = require("postcss");
 const nesting = require("postcss-nesting");
 
-const FOLDERS = ["layout", "layouts", "sections", "blocks", "locales", "snippets", "assets", "config", "templates"];
+const FOLDERS = ["layout", "layouts", "sections", "blocks", "locales", "snippets", "assets", "config", "templates", "listings"];
 const ROOT = path.resolve(__dirname, "..");
 const THEMES = path.join(ROOT, "themes");
 const DIST = path.join(ROOT, "dist");

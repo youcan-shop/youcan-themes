@@ -1,8 +1,12 @@
 class Motion extends HTMLElement {
+  static FADE = '[ui-slot="head"] > *, [ui-block], .content:not([ui-block] .content) > *:not([ui-block])';
+  static SKIP = '[ui-section="navbar"], [ui-section="announcement-bar"], [ui-section="single-product"]';
+
   constructor() {
     super();
 
-    this.sections = this.querySelectorAll('.youcan-section, [ui-motion="custom"]');
+    this.sections = this.querySelectorAll(".youcan-section");
+    this.custom = this.querySelectorAll('[ui-motion="custom"]');
   }
 
   connectedCallback() {
@@ -10,21 +14,38 @@ class Motion extends HTMLElement {
   }
 
   _render() {
-    if (this.inIframe()) {
+    if (this.inIframe() || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       this.dataset.status = "ignore";
 
       return;
     }
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.setAttribute("data-motion", "in-view");
-        }
-      });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries
+          .filter((entry) => entry.isIntersecting)
+          .forEach((entry, i) => {
+            entry.target.style.setProperty("--motion-index", Math.min(i, 8));
+            entry.target.setAttribute("data-motion", "in-view");
+            observer.unobserve(entry.target);
+          });
+      },
+      { threshold: 0.2 },
+    );
+
+    const watch = (element, type) => {
+      element.setAttribute("data-motion-item", type);
+      observer.observe(element);
+    };
+
+    this.sections.forEach((section) => {
+      if (section.querySelector(Motion.SKIP)) return;
+
+      section.querySelectorAll(Motion.FADE).forEach((element) => watch(element, "fade"));
+      section.querySelectorAll("img").forEach((element) => watch(element, "zoom"));
     });
 
-    this.sections.forEach((section) => observer.observe(section));
+    this.custom.forEach((element) => watch(element, "fade"));
   }
 
   inIframe() {
