@@ -2,6 +2,9 @@
 
 <div
   ui-section="image-with-text"
+  {% if section.settings.full_width %}
+    data-full-width
+  {% endif %}
   {% if section.settings.override_global_colors %}
     style="
       --brand-lightness: {{ section.settings.main_color.lightness | divided_by: 100.0 }};
@@ -14,12 +17,29 @@
   data-top-spacing="{{ section.settings.top_spacing }}"
   data-bottom-spacing="{{ section.settings.bottom_spacing }}"
 >
-  <div class="wrapper-area" data-height="{{ section.settings.image_height }}">
+  {% assign layout = section.settings.layout | default: 'split' %}
+  <div
+    class="wrapper-area"
+    data-layout="{{ layout }}"
+    data-height="{{ section.settings.image_height }}"
+    style="--image-width: {{ section.settings.image_width | default: 70 }}%"
+  >
     <div
       ui-block="media"
       data-image-placement="{{ section.settings.image_placement }}"
       data-image-ratio="{{ section.settings.image_ratio }}"
     >
+      {% if section.settings.product and layout == 'split' %}
+        {% if section.settings.product_style == 'card' %}
+          <ul class="product-card" data-scoped-color data-intensity="as-foreground">
+            {% render 'block.product', product: section.settings.product %}
+          </ul>
+        {% else %}
+          <div class="floating-product">
+            {% render 'misc.product-pill', product: section.settings.product, show_price: true, icon: 'hgi-shopping-bag-02' %}
+          </div>
+        {% endif %}
+      {% endif %}
       {% if section.settings.image.src %}
         <img
           src="{{ section.settings.image.src }}"
@@ -40,10 +60,51 @@
     >
       {% for block in section.blocks %}
         {% case block.type %}
+          {% when 'subheading' %}
+            <p class="subheading" {{ block.youcan_attributes }}>{{ block.settings.content }}</p>
           {% when 'heading' %}
             <h1 class="heading" {{ block.youcan_attributes }}>{{ block.settings.content }}</h1>
           {% when 'description' %}
             <p class="description" {{ block.youcan_attributes }}>{{ block.settings.content }}</p>
+          {% when 'image' %}
+            {% if block.settings.image.src %}
+              <img
+                class="inline-image"
+                src="{{ block.settings.image.src }}"
+                alt="{{ block.settings.image.alt | default: 'Image' }}"
+                style="width: {{ block.settings.width }}px"
+                loading="lazy"
+                {{ block.youcan_attributes }}
+              >
+            {% endif %}
+          {% when 'signature' %}
+            {% if block.settings.image.src %}
+              <img
+                class="signature"
+                src="{{ block.settings.image.src }}"
+                alt="Signature"
+                style="height: {{ block.settings.height }}px"
+                loading="lazy"
+                {{ block.youcan_attributes }}
+              >
+            {% endif %}
+          {% when 'coupon' %}
+            <div class="coupon" {{ block.youcan_attributes }}>
+              {% if block.settings.label %}
+                <span class="coupon-label">{{ block.settings.label }}</span>
+              {% endif %}
+              <div class="coupon-box">
+                <span class="coupon-code">{{ block.settings.code }}</span>
+                <button
+                  type="button"
+                  class="coupon-copy"
+                  data-copied="{{ 'general.copied' | t }}"
+                  onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent.trim()).then(() => { this.textContent = this.dataset.copied; })"
+                >
+                  {{ 'general.copy' | t }}
+                </button>
+              </div>
+            </div>
           {% when 'button' %}
             <a
               class="cta"
@@ -68,6 +129,11 @@
         {% endcase %}
       {% endfor %}
     </div>
+    {% if section.settings.product and layout == 'overlay' %}
+      <ul class="product-card" data-scoped-color data-intensity="as-foreground">
+        {% render 'block.product', product: section.settings.product %}
+      </ul>
+    {% endif %}
   </div>
 </div>
 
@@ -76,7 +142,7 @@
   "label": "t:sections.image_with_text.label",
   "templates": ["index", "product", "list-collections", "page", "cart"],
   "limit": 3,
-  "max_blocks": 3,
+  "max_blocks": 6,
   "settings": [
     {
       "type": "header",
@@ -104,6 +170,38 @@
         { "label": "t:common.colors.options.as_foreground", "value": "as-foreground" }
       ],
       "default": "as-foreground"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.layout"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:sections.image_with_text.layout.label",
+      "options": [
+        { "label": "t:sections.image_with_text.layout.split", "value": "split" },
+        { "label": "t:sections.image_with_text.layout.overlay", "value": "overlay" }
+      ],
+      "default": "split"
+    },
+    {
+      "type": "select",
+      "id": "image_width",
+      "label": "t:sections.image_with_text.image_width",
+      "options": [
+        { "label": "50%", "value": "50" },
+        { "label": "60%", "value": "60" },
+        { "label": "70%", "value": "70" }
+      ],
+      "default": "70",
+      "visible_if": { "setting_id": "layout", "value": "split" }
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "t:sections.image_with_text.full_width",
+      "default": false
     },
     {
       "type": "header",
@@ -138,6 +236,23 @@
       ],
       "default": "55",
       "visible_if": { "setting_id": "image_ratio", "value": "fixed_height" }
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "t:sections.image_with_text.product",
+      "info": "t:sections.image_with_text.product_info"
+    },
+    {
+      "type": "select",
+      "id": "product_style",
+      "label": "t:sections.image_with_text.product_style.label",
+      "options": [
+        { "label": "t:sections.image_with_text.product_style.pill", "value": "pill" },
+        { "label": "t:sections.image_with_text.product_style.card", "value": "card" }
+      ],
+      "default": "pill",
+      "visible_if": { "setting_id": "layout", "value": "split" }
     },
     {
       "type": "select",
@@ -202,12 +317,25 @@
   ],
   "blocks": [
     {
+      "type": "subheading",
+      "label": "t:common.header.subheading",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "content",
+          "label": "t:common.headers.content",
+          "default": "t:sections.image_with_text.default.subheading"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "label": "t:common.header.heading",
       "limit": 1,
       "settings": [
         {
-          "type": "text",
+          "type": "inline_richtext",
           "id": "content",
           "label": "t:common.headers.content",
           "default": "t:sections.image_with_text.default.heading"
@@ -224,6 +352,68 @@
           "id": "content",
           "label": "t:common.headers.content",
           "default": "t:sections.image_with_text.default.description"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "label": "t:sections.image_with_text.blocks.image.label",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:common.globals.image"
+        },
+        {
+          "type": "range",
+          "id": "width",
+          "label": "t:sections.image_with_text.blocks.image.width",
+          "min": 80,
+          "max": 400,
+          "step": 8,
+          "unit": "px",
+          "default": 160
+        }
+      ]
+    },
+    {
+      "type": "signature",
+      "label": "t:sections.image_with_text.blocks.signature.label",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:common.globals.image"
+        },
+        {
+          "type": "range",
+          "id": "height",
+          "label": "t:common.globals.height",
+          "min": 24,
+          "max": 120,
+          "step": 4,
+          "unit": "px",
+          "default": 56
+        }
+      ]
+    },
+    {
+      "type": "coupon",
+      "label": "t:sections.image_with_text.blocks.coupon.label",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "t:common.button.label",
+          "default": "t:sections.image_with_text.blocks.coupon.default_label"
+        },
+        {
+          "type": "text",
+          "id": "code",
+          "label": "t:sections.image_with_text.blocks.coupon.code",
+          "default": "WELCOME10"
         }
       ]
     },

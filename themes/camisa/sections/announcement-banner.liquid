@@ -4,6 +4,9 @@
   ui-section="promotion-banner"
   data-as="layout"
   role="banner"
+  {% if section.settings.countdown_end %}
+    data-has-countdown
+  {% endif %}
   {% if section.settings.override_global_colors %}
     style="
       --brand-lightness: {{ section.settings.main_color.lightness | divided_by: 100.0 }};
@@ -43,6 +46,14 @@
       </ul>
     </div>
   </ui-marquee>
+  {% if section.settings.countdown_end %}
+    <div class="announcement-countdown">
+      {% if section.settings.countdown_label %}
+        <span>{{ section.settings.countdown_label }}</span>
+      {% endif %}
+      {% render 'misc.countdown', end: section.settings.countdown_end %}
+    </div>
+  {% endif %}
 </div>
 
 {% schema %}
@@ -108,6 +119,23 @@
       "id": "pause_on_hover",
       "label": "t:sections.promotion_banner.pause_on_hover",
       "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.promotion_banner.countdown.label"
+    },
+    {
+      "type": "text",
+      "id": "countdown_label",
+      "label": "t:common.button.label",
+      "placeholder": "t:sections.promotion_banner.countdown.label_placeholder"
+    },
+    {
+      "type": "text",
+      "id": "countdown_end",
+      "label": "t:sections.promotion_banner.countdown.end",
+      "info": "t:sections.promotion_banner.countdown.end_info",
+      "placeholder": "2027-01-31T23:59"
     }
   ],
   "blocks": [

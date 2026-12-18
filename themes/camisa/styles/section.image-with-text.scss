@@ -1,4 +1,5 @@
 @use "image-ratio" as *;
+@use "heading" as *;
 
 @layer sections {
   [ui-section="image-with-text"] {
@@ -11,11 +12,11 @@
       gap: var(--spacing-32);
 
       &:has([data-image-placement="first"]) {
-        grid-template-columns: 70% auto;
+        grid-template-columns: var(--image-width) auto;
       }
 
       &:has([data-image-placement="second"]) {
-        grid-template-columns: auto 70%;
+        grid-template-columns: auto var(--image-width);
       }
 
       &:has([ui-block="media"]#{image-ratio-set()}) {
@@ -23,7 +24,29 @@
       }
 
       [ui-block="media"] {
+        position: relative;
         height: inherit;
+
+        .product-card {
+          position: absolute;
+          z-index: 1;
+          top: 50%;
+          left: 50%;
+          width: min(300px, 60%);
+          padding: var(--spacing-24) var(--spacing-24) var(--spacing-16);
+          translate: -50% -50%;
+          background-color: var(--color-surface);
+          color: var(--color-on-surface);
+          list-style: none;
+        }
+
+        .floating-product {
+          position: absolute;
+          z-index: 1;
+          width: min(320px, calc(100% - var(--spacing-32)));
+          inset-inline-start: var(--spacing-16);
+          inset-block-end: var(--spacing-16);
+        }
 
         & > img {
           object-fit: cover;
@@ -71,10 +94,62 @@
           justify-content: flex-end;
         }
 
+        .heading {
+          @include heading(32px, 40px);
+        }
+
         .description {
           color: var(--color-on-surface-variant);
           font: var(--font-body-lg);
           text-wrap: balance;
+        }
+
+        .inline-image {
+          max-width: 100%;
+          height: auto;
+          aspect-ratio: 4 / 5;
+          object-fit: cover;
+        }
+
+        .signature {
+          width: auto;
+          max-width: 100%;
+          object-fit: contain;
+        }
+
+        .coupon {
+          display: flex;
+          flex-direction: column;
+          gap: var(--spacing-8);
+          width: min(100%, 360px);
+
+          .coupon-label {
+            font: var(--font-title-sm);
+            text-transform: uppercase;
+          }
+
+          .coupon-box {
+            display: flex;
+            border: 1px dashed currentcolor;
+            border-radius: var(--radius-input);
+
+            .coupon-code {
+              flex: 1;
+              padding: var(--spacing-12) var(--spacing-16);
+              font: var(--font-title-sm);
+              letter-spacing: 0.08em;
+            }
+
+            .coupon-copy {
+              padding-inline: var(--spacing-16);
+              border-start-end-radius: var(--radius-input);
+              border-end-end-radius: var(--radius-input);
+              background-color: var(--color-primary);
+              color: var(--color-on-primary);
+              font: var(--font-title-sm);
+              text-transform: uppercase;
+            }
+          }
         }
 
         .cta {
@@ -87,7 +162,88 @@
       }
     }
 
+    &[data-full-width] {
+      padding-inline: 0 !important;
+
+      .wrapper-area[data-layout="split"] {
+        gap: 0;
+
+        [ui-block="content"] {
+          padding: var(--spacing-48) clamp(var(--spacing-24), 8vw, 140px);
+        }
+      }
+    }
+
+    .wrapper-area[data-layout="overlay"] {
+      position: relative;
+      grid-template: "content ." auto ". card" 1fr / minmax(0, 520px) auto !important;
+      justify-content: space-between;
+      height: auto;
+      min-height: max(attr(data-height vh, 70vh), 640px);
+      padding: var(--spacing-48);
+      color: #fff;
+
+      &:has([data-image-placement="first"]) {
+        grid-template: ". content" auto "card ." 1fr / auto minmax(0, 520px) !important;
+      }
+
+      [ui-block="media"] {
+        position: absolute;
+        inset: 0;
+        height: 100%;
+        aspect-ratio: auto;
+
+        &::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: rgb(0 0 0 / 0.2);
+        }
+      }
+
+      [ui-block="content"] {
+        position: relative;
+        grid-area: content;
+
+        .description {
+          color: rgb(255 255 255 / 0.85);
+        }
+      }
+
+      .product-card {
+        position: relative;
+        grid-area: card;
+        align-self: end;
+        width: min(340px, 40vw);
+        padding: 0 0 var(--spacing-16);
+        background-color: var(--color-surface);
+        color: var(--color-on-surface);
+        list-style: none;
+
+        [ui-block="product"] .content {
+          padding-inline: var(--spacing-16);
+        }
+      }
+    }
+
     @media (width <= 1028px) {
+      .wrapper-area[data-layout="overlay"],
+      .wrapper-area[data-layout="overlay"]:has([data-image-placement="first"]) {
+        grid-template: "content" auto "card" 1fr / 1fr !important;
+        min-height: 0;
+        padding: var(--spacing-24);
+        gap: var(--spacing-48);
+
+        [ui-block="media"] {
+          height: 100%;
+        }
+
+        .product-card {
+          justify-self: end;
+          width: min(260px, 70%);
+        }
+      }
+
       .wrapper-area {
         grid-template-columns: 1fr !important;
         height: auto;

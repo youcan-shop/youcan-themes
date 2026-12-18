@@ -1,0 +1,18 @@
+{% comment %}
+  Renders a live countdown
+
+  Accepts:
+  - end: {String} End date and time, e.g. 2027-01-31T23:59
+
+  Usage:
+  {% render 'misc.countdown', end: '2027-01-31T23:59' %}
+{% endcomment %}
+
+{{ 'misc.countdown.js' | asset_url | script_tag_deferred }}
+
+<ui-countdown class="countdown" end="{{ end }}">
+  <span class="unit"><span data-unit="days">00</span><small>{{ 'general.countdown.days' | t }}</small></span>
+  <span class="unit"><span data-unit="hours">00</span><small>{{ 'general.countdown.hours' | t }}</small></span>
+  <span class="unit"><span data-unit="minutes">00</span><small>{{ 'general.countdown.minutes' | t }}</small></span>
+  <span class="unit"><span data-unit="seconds">00</span><small>{{ 'general.countdown.seconds' | t }}</small></span>
+</ui-countdown>
