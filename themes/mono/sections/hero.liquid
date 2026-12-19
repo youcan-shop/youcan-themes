@@ -1,0 +1,254 @@
+{{ 'section.hero.css' | asset_url | stylesheet_tag }}
+{{ 'misc.edges.css' | asset_url | stylesheet_tag }}
+
+{% if section.settings.custom_color %}
+  {% style %}
+    #youcan-section--{{ section.id }}:has([ui-section="hero"]) {
+      --brand-lightness: {{ section.settings.color.lightness | divided_by: 100.0 }};
+      --brand-chroma: {{ section.settings.color.chroma }};
+      --brand-hue: {{ section.settings.color.oklch_hue }};
+      {% render 'misc.solid-color', color: section.settings.color %}
+    }
+  {% endstyle %}
+{% endif %}
+
+<div
+  ui-section="hero"
+  data-layout="{{ section.settings.layout }}"
+  data-heading-size="{{ section.settings.heading_size }}"
+  data-edge="{{ section.settings.edge }}"
+  {% if section.settings.custom_color %}
+    data-custom-color
+    data-theme="{{ section.settings.theme }}"
+  {% endif %}
+>
+  <div class="content">
+    {% if section.settings.eyebrow != blank %}
+      <span class="eyebrow">{{ section.settings.eyebrow }}</span>
+    {% endif %}
+    {% if section.settings.heading != blank %}
+      <h2 class="heading">{{ section.settings.heading }}</h2>
+    {% endif %}
+    {% if section.settings.layout != 'stacked' %}
+      {% if section.settings.description != blank %}
+        <p class="description">{{ section.settings.description }}</p>
+      {% endif %}
+      {% if section.settings.button_label != blank %}
+        <a class="action" ui-slot="button" data-mode="filled" data-size="lg" href="{{ section.settings.button_url | default: '#' }}">
+          {{- section.settings.button_label -}}
+        </a>
+      {% endif %}
+    {% endif %}
+  </div>
+  {% unless section.settings.layout == 'text' %}
+    <div class="figure" data-aspect-ratio="{{ section.settings.aspect_ratio }}">
+      <div class="media">
+        {% if section.settings.image.src %}
+          <img
+            src="{{ section.settings.image.src }}"
+            style="object-position: {{ section.settings.image.presentation.focal_point }}"
+            alt="{{ section.settings.image_alt | default: section.settings.heading | escape }}"
+            height="100%"
+            width="100%"
+          >
+        {% else %}
+          {{ 'hero-3' | placeholder_svg_tag: 'placeholder-hero' }}
+        {% endif %}
+      </div>
+      {% for block in section.blocks %}
+        {% if block.settings.text != blank %}
+          {% assign brightness = block.settings.color | color_brightness %}
+          <span
+            class="sticker"
+            data-shape="{{ block.settings.shape }}"
+            data-position="{{ block.settings.position }}"
+            style="--sticker-color: {{ block.settings.color.hex }}; --sticker-ink: {% if brightness > 118 %}#121212{% else %}#ffffff{% endif %};"
+            {{ block.youcan_attributes }}
+          >
+            <span>{{ block.settings.text }}</span>
+          </span>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endunless %}
+  {% if section.settings.layout == 'stacked' %}
+    <div class="content">
+      {% if section.settings.description != blank %}
+        <p class="description">{{ section.settings.description }}</p>
+      {% endif %}
+      {% if section.settings.button_label != blank %}
+        <a class="action" ui-slot="button" data-mode="filled" data-size="lg" href="{{ section.settings.button_url | default: '#' }}">
+          {{- section.settings.button_label -}}
+        </a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "label": "t:sections.hero.label",
+  "limit": 3,
+  "max_blocks": 3,
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:sections.hero.layout.label",
+      "options": [
+        { "label": "t:sections.hero.layout.options.stacked", "value": "stacked" },
+        { "label": "t:sections.hero.layout.options.split", "value": "split" },
+        { "label": "t:sections.hero.layout.options.text", "value": "text" }
+      ],
+      "default": "stacked"
+    },
+    { "type": "header", "content": "t:common.headers.content" },
+    { "type": "text", "id": "eyebrow", "label": "t:sections.hero.eyebrow" },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "t:common.header.heading",
+      "default": "t:sections.hero.default.heading"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:sections.hero.heading_size.label",
+      "options": [
+        { "label": "t:sections.hero.heading_size.options.medium", "value": "medium" },
+        { "label": "t:sections.hero.heading_size.options.large", "value": "large" },
+        { "label": "t:sections.hero.heading_size.options.huge", "value": "huge" }
+      ],
+      "default": "large"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:common.header.description",
+      "default": "t:sections.hero.default.description"
+    },
+    { "type": "header", "content": "t:common.headers.button" },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:common.button.label.label",
+      "default": "t:common.button.label.default"
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "t:common.button.url",
+      "default": "#"
+    },
+    { "type": "header", "content": "t:common.headers.media" },
+    { "type": "image_picker", "id": "image", "label": "t:common.media.image" },
+    {
+      "type": "textarea",
+      "id": "image_alt",
+      "label": "t:common.media.alt.label",
+      "placeholder": "t:common.media.alt.placeholder"
+    },
+    {
+      "type": "select",
+      "id": "aspect_ratio",
+      "label": "t:common.aspect_ratio.label",
+      "options": [
+        { "label": "t:common.aspect_ratio.options.square", "value": "square" },
+        { "label": "t:common.aspect_ratio.options.portrait", "value": "portrait" },
+        { "label": "t:common.aspect_ratio.options.landscape", "value": "landscape" }
+      ],
+      "default": "landscape"
+    },
+    { "type": "header", "content": "t:common.headers.appearance" },
+    {
+      "type": "checkbox",
+      "id": "custom_color",
+      "label": "t:common.custom_color.label",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "color",
+      "label": "t:common.custom_color.color",
+      "default": "#121212",
+      "visible_if": { "setting_id": "custom_color", "value": true }
+    },
+    {
+      "type": "select",
+      "id": "theme",
+      "label": "t:common.custom_color.theme.label",
+      "options": [
+        { "label": "t:common.custom_color.theme.options.light", "value": "light" },
+        { "label": "t:common.custom_color.theme.options.dark", "value": "dark" },
+        { "label": "t:common.custom_color.theme.options.solid", "value": "solid" }
+      ],
+      "default": "light",
+      "visible_if": { "setting_id": "custom_color", "value": true }
+    },
+    {
+      "type": "select",
+      "id": "edge",
+      "label": "t:common.edge.label",
+      "options": [
+        { "label": "t:common.edge.options.none", "value": "none" },
+        { "label": "t:common.edge.options.wave", "value": "wave" },
+        { "label": "t:common.edge.options.zigzag", "value": "zigzag" },
+        { "label": "t:common.edge.options.scallop", "value": "scallop" }
+      ],
+      "default": "none"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "sticker",
+      "label": "t:sections.hero.sticker.label",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "t:sections.hero.sticker.text",
+          "default": "t:sections.hero.sticker.default"
+        },
+        {
+          "type": "select",
+          "id": "shape",
+          "label": "t:sections.hero.sticker.shape.label",
+          "options": [
+            { "label": "t:sections.hero.sticker.shape.options.burst", "value": "burst" },
+            { "label": "t:sections.hero.sticker.shape.options.circle", "value": "circle" },
+            { "label": "t:sections.hero.sticker.shape.options.pill", "value": "pill" }
+          ],
+          "default": "burst"
+        },
+        {
+          "type": "color",
+          "id": "color",
+          "label": "t:common.custom_color.color",
+          "default": "#FFD400"
+        },
+        {
+          "type": "select",
+          "id": "position",
+          "label": "t:common.custom_badge.position.label",
+          "options": [
+            { "label": "t:common.custom_badge.position.options.top_left", "value": "top_left" },
+            { "label": "t:common.custom_badge.position.options.top_right", "value": "top_right" },
+            { "label": "t:common.custom_badge.position.options.bottom_left", "value": "bottom_left" },
+            { "label": "t:common.custom_badge.position.options.bottom_right", "value": "bottom_right" }
+          ],
+          "default": "top_right"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.hero.label",
+      "category": "t:categories.banners",
+      "blocks": [
+        { "type": "sticker" }
+      ]
+    }
+  ]
+}
+{% endschema %}
