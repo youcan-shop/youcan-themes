@@ -3,6 +3,7 @@
 
   Accepts:
   - settings: {Object} Slide settings
+  - content_style: {String} (optional) card | overlay
 
   Usage:
   {% render 'block-slideshow', slide: {...} %}
@@ -47,6 +48,15 @@
   {% if settings.heading or settings.subheading or settings.button_text %}
     <div class="content">
       <div class="text">
+        {% if settings.eyebrow != blank %}
+          <span class="eyebrow">{{ settings.eyebrow }}</span>
+        {% endif %}
+        {% if settings.rating_text != blank %}
+          <span class="rating">
+            {% render 'ui-stars', rating: 5 %}
+            {{ settings.rating_text }}
+          </span>
+        {% endif %}
         {% if settings.heading %}
           <h2 class="title">{{ settings.heading }}</h2>
         {% endif %}
@@ -54,10 +64,28 @@
           <p class="description">{{ settings.subheading }}</p>
         {% endif %}
       </div>
-      {% if settings.button_text %}
-        <a href="{{ settings.button_url }}" ui-link="secondary" class="action">
-          {{ settings.button_text }}
-        </a>
+      {% if content_style == 'overlay' %}
+        {% if settings.button_text != blank or settings.button_2_text != blank %}
+          <div class="actions">
+            {% if settings.button_text != blank %}
+              <a href="{{ settings.button_url }}" ui-button data-size="md" class="main-action">{{ settings.button_text }}</a>
+            {% endif %}
+            {% if settings.button_2_text != blank %}
+              <a href="{{ settings.button_2_url }}" ui-button data-variant="outline" data-size="md">{{ settings.button_2_text }}</a>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% else %}
+        {% if settings.button_text %}
+          <a href="{{ settings.button_url }}" ui-link="secondary" class="action">
+            {{ settings.button_text }}
+          </a>
+        {% endif %}
+        {% if settings.button_2_text != blank %}
+          <a href="{{ settings.button_2_url }}" ui-link="secondary" class="action">
+            {{ settings.button_2_text }}
+          </a>
+        {% endif %}
       {% endif %}
     </div>
   {% endif %}

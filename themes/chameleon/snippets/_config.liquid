@@ -5,8 +5,14 @@
 {% render 'config-google-icons' %}
 
 {% comment %} Fonts {% endcomment %}
+{% assign headings_font = '' %}
+{% assign has_headings_font = false %}
+{% if settings.font_family_headings != blank and settings.font_family_headings != 'inherit' and settings.font_family_headings != settings.font_family %}
+  {% assign has_headings_font = true %}
+  {% assign headings_font = '&family=' | append: settings.font_family_headings | append: ':wght@400;500;600;700' %}
+{% endif %}
 <link
-  href="https://fonts.googleapis.com/css2?family={{ settings.font_family }}:wght@400;500;600;700&display=swap"
+  href="https://fonts.googleapis.com/css2?family={{ settings.font_family }}:wght@400;500;600;700{{ headings_font }}&display=swap"
   rel="stylesheet"
 >
 
@@ -51,6 +57,52 @@
     --product-image-ratio: {{ product_image_ratio }};
     --product-image-box-ratio: {{ product_image_box_ratio }};
     --product-image-fit: {{ product_image_fit }};
+    {% if has_headings_font %}
+      --font-family-headings: '{{ settings.font_family_headings | replace: '+', ' ' }}', var(--font-family);
+    {% endif %}
+    --font-weight-headings: {{ settings.font_weight_headings | default: 400 }};
+    {% if settings.page_width != blank and settings.page_width != 'full' %}
+      --page-max-width: {{ settings.page_width }}px;
+      --page-gutter: max(0px, (100% - var(--page-max-width)) / 2);
+    {% endif %}
+    {% if settings.button_shape == 'pill' %}
+      --radius-button: var(--radius-rounded);
+    {% endif %}
+    {% case settings.section_spacing %}
+      {% when 'medium' %}
+        --section-gap: clamp(24px, 3vw, 40px);
+      {% when 'large' %}
+        --section-gap: clamp(40px, 5vw, 72px);
+    {% endcase %}
+    {% case settings.corner_style %}
+      {% when 'sharp' %}
+        --radius-xs: 0px;
+        --radius-sm: 0px;
+        --radius-md: 0px;
+        --radius-lg: 0px;
+        --radius-lg-inc: 0px;
+        --radius-xl: 0px;
+        --radius-xl-inc: 0px;
+        --radius-xxl: 0px;
+      {% when 'small' %}
+        --radius-xs: 2px;
+        --radius-sm: 4px;
+        --radius-md: 6px;
+        --radius-lg: 8px;
+        --radius-lg-inc: 10px;
+        --radius-xl: 14px;
+        --radius-xl-inc: 16px;
+        --radius-xxl: 24px;
+      {% when 'large' %}
+        --radius-xs: 8px;
+        --radius-sm: 12px;
+        --radius-md: 20px;
+        --radius-lg: 24px;
+        --radius-lg-inc: 28px;
+        --radius-xl: 36px;
+        --radius-xl-inc: 40px;
+        --radius-xxl: 56px;
+    {% endcase %}
   }
 {% endstyle %}
 
@@ -86,7 +138,7 @@
 {{ '_pubsub.js' | asset_url | script_tag_deferred }}
 {{ '_cart.js' | asset_url | script_tag_deferred }}
 
-{% if template.name != 'cart' and template.name != 'thankyou' and template.name != 'page' %}
+{% if template.name != 'thankyou' and template.name != 'page' %}
   {{ 'block.product.css' | asset_url | stylesheet_tag }}
   {{ 'core.product-button.js' | asset_url | script_tag_deferred }}
 {% endif %}

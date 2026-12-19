@@ -17,6 +17,24 @@ if (!customElements.get("ui-slideshow")) {
 
     connectedCallback() {
       this._render();
+      this.startAutoplay();
+    }
+
+    disconnectedCallback() {
+      clearInterval(this.autoplay);
+    }
+
+    startAutoplay() {
+      const seconds = Number(this.dataset.autoplay);
+
+      if (!seconds || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      clearInterval(this.autoplay);
+      this.autoplay = setInterval(() => {
+        if (document.hidden || this.matches(":hover, :focus-within")) return;
+
+        this.swipe((this.index + 1) % this.TOTAL);
+      }, seconds * 1000);
     }
 
     _render() {

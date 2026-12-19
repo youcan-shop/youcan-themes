@@ -1,0 +1,157 @@
+{{ 'section.countdown.css' | asset_url | stylesheet_tag }}
+{{ 'section.countdown.js' | asset_url | script_tag_deferred }}
+
+<ui-countdown
+  section="countdown"
+  data-end="{{ section.settings.end_date | escape }}"
+  {% if section.settings.hide_when_finished %}
+    data-hide-when-finished
+  {% endif %}
+  {% if settings.enable_global_theme_style %}
+    theme="{{ settings.theme_style }}"
+  {% else %}
+    theme="{{ section.settings.theme }}"
+  {% endif %}
+>
+  {% if section.settings.image.src %}
+    <div class="media">
+      <picture>
+        {% if section.settings.mobile_image.src %}
+          <source srcset="{{ section.settings.mobile_image.src }}" media="(max-width: 769px)">
+        {% endif %}
+        <img
+          src="{{ section.settings.image.src }}"
+          style="object-position: {{ section.settings.image.presentation.focal_point }}"
+          alt="{{ section.settings.heading | escape }}"
+          loading="lazy"
+          height="100%"
+          width="100%"
+        >
+      </picture>
+    </div>
+  {% endif %}
+  <div class="content">
+    {% if section.settings.heading != blank %}
+      <h2 class="title">{{ section.settings.heading }}</h2>
+    {% endif %}
+    <div class="timer" role="timer">
+      {% for unit in (1..4) %}
+        {% case unit %}
+          {% when 1 %}{% assign name = 'days' %}
+          {% when 2 %}{% assign name = 'hours' %}
+          {% when 3 %}{% assign name = 'minutes' %}
+          {% when 4 %}{% assign name = 'seconds' %}
+        {% endcase %}
+        {% assign key = 'general.countdown.' | append: name %}
+        <div class="unit">
+          <span class="value" data-unit="{{ name }}">00</span>
+          <span class="name">{{ key | t }}</span>
+        </div>
+      {% endfor %}
+    </div>
+    {% if section.settings.description != blank %}
+      <p class="description">{{ section.settings.description }}</p>
+    {% endif %}
+    {% if section.settings.button_text != blank %}
+      <a href="{{ section.settings.button_link | default: '#' }}" ui-button data-variant="outline" data-size="md">
+        {{- section.settings.button_text -}}
+      </a>
+    {% endif %}
+  </div>
+</ui-countdown>
+
+{% schema %}
+{
+  "label": "t:sections.countdown.label",
+  "templates": [
+    "index",
+    "product",
+    "page",
+    "cart"
+  ],
+  "limit": 2,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:common.heading",
+      "default": "t:sections.countdown.heading_default"
+    },
+    {
+      "type": "text",
+      "id": "end_date",
+      "label": "t:sections.countdown.end_date",
+      "placeholder": "2027-01-31 23:59"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:sections.countdown.end_date_note"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_when_finished",
+      "label": "t:sections.countdown.hide_when_finished",
+      "default": true
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:common.content.description"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "t:common.buttons.button_text"
+    },
+    {
+      "type": "text",
+      "id": "button_link",
+      "label": "t:common.buttons.button_link"
+    },
+    {
+      "type": "header",
+      "content": "t:common.style.style"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:common.image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "t:sections.slideshow.blocks.slide.mobile_image"
+    },
+    {
+      "type": "select",
+      "id": "theme",
+      "label": "t:common.theme.label",
+      "options": [
+        {
+          "value": "surface",
+          "label": "t:common.theme.contrast.surface"
+        },
+        {
+          "value": "primary-low",
+          "label": "t:common.theme.contrast.low"
+        },
+        {
+          "value": "primary-high",
+          "label": "t:common.theme.contrast.high"
+        },
+        {
+          "value": "neutral",
+          "label": "t:common.theme.contrast.neutral"
+        }
+      ],
+      "default": "neutral"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.countdown.label",
+      "category": "t:categories.banners"
+    }
+  ]
+}
+{% endschema %}
