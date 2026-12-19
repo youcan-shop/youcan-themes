@@ -1,0 +1,216 @@
+{{ 'highlights.css' | asset_url | stylesheet_tag }}
+
+<yc-section style="{% render 'section-vars' %}">
+  {% render 'section-head' %}
+  {% if section.blocks.size > 0 %}
+    <ul class="highlights" style="--highlight-columns: {{ section.blocks.size | at_most: 4 }};">
+      {% for block in section.blocks %}
+        <li {{ block.youcan_attributes }}>
+          {% render 'line-icon', name: block.settings.icon, size: 28 %}
+          <div>
+            {% if block.settings.title.size > 0 %}
+              <p class="highlight-title">{{ block.settings.title }}</p>
+            {% endif %}
+            {% if block.settings.text.size > 0 %}
+              <p class="highlight-text">{{ block.settings.text }}</p>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</yc-section>
+
+{%- schema -%}
+{
+  "label": "t:sections.highlights.label",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:common.blocks.content"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "title",
+      "label": "t:common.content.title"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:common.content.description"
+    },
+    {
+      "type": "select",
+      "id": "position",
+      "label": "t:common.position.header_position",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:common.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:common.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:common.alignment.right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "t:common.colors.colors"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:common.colors.text_color",
+      "default": "#121212"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:common.colors.background_color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "t:common.spacing.section_spacing"
+    },
+    {
+      "type": "range",
+      "id": "space_top",
+      "label": "t:common.spacing.space_top",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "space_bottom",
+      "label": "t:common.spacing.space_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 50
+    }
+  ],
+  "blocks": [
+    {
+      "type": "highlight",
+      "label": "t:sections.highlights.highlight",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "t:sections.highlights.icon",
+          "options": [
+            {
+              "value": "truck",
+              "label": "t:sections.highlights.icons.truck"
+            },
+            {
+              "value": "cash",
+              "label": "t:sections.highlights.icons.cash"
+            },
+            {
+              "value": "return",
+              "label": "t:sections.highlights.icons.return"
+            },
+            {
+              "value": "shield",
+              "label": "t:sections.highlights.icons.shield"
+            },
+            {
+              "value": "leaf",
+              "label": "t:sections.highlights.icons.leaf"
+            },
+            {
+              "value": "heart",
+              "label": "t:sections.highlights.icons.heart"
+            },
+            {
+              "value": "flame",
+              "label": "t:sections.highlights.icons.flame"
+            },
+            {
+              "value": "bolt",
+              "label": "t:sections.highlights.icons.bolt"
+            },
+            {
+              "value": "star",
+              "label": "t:sections.highlights.icons.star"
+            },
+            {
+              "value": "gift",
+              "label": "t:sections.highlights.icons.gift"
+            },
+            {
+              "value": "clock",
+              "label": "t:sections.highlights.icons.clock"
+            },
+            {
+              "value": "chat",
+              "label": "t:sections.highlights.icons.chat"
+            },
+            {
+              "value": "ban",
+              "label": "t:sections.highlights.icons.ban"
+            },
+            {
+              "value": "drop",
+              "label": "t:sections.highlights.icons.drop"
+            },
+            {
+              "value": "dumbbell",
+              "label": "t:sections.highlights.icons.dumbbell"
+            },
+            {
+              "value": "ruler",
+              "label": "t:sections.highlights.icons.ruler"
+            }
+          ],
+          "default": "truck"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:common.content.title",
+          "default": "t:sections.highlights.title_default"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "t:common.content.description"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.highlights.label",
+      "category": "t:categories.text",
+      "blocks": [
+        {
+          "type": "highlight"
+        },
+        {
+          "type": "highlight"
+        },
+        {
+          "type": "highlight"
+        },
+        {
+          "type": "highlight"
+        }
+      ]
+    }
+  ]
+}
+{%- endschema -%}

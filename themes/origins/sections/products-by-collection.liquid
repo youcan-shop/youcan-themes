@@ -23,12 +23,18 @@
   "
 >
   {% if section.settings.title or section.settings.description %}
-    <yc-section-head data-position="{{ section.settings.position }}">
+    <yc-section-head
+      data-position="{{ section.settings.position }}"
+      data-layout="{{ section.settings.header_layout }}"
+    >
       {% if section.settings.title %}
         <h2>{{ section.settings.title }}</h2>
       {% endif %}
       {% if section.settings.description %}
         <p>{{ section.settings.description }}</p>
+      {% endif %}
+      {% if section.settings.header_layout == 'inline' and section.settings.show_view_more %}
+        <a href="{{ collection.url | default: '/collections/all' }}" class="yc-btn underlined">{{ 'general.show_all_button' | t }}</a>
       {% endif %}
     </yc-section-head>
   {% endif %}
@@ -48,7 +54,7 @@
             </li>
           {%- endfor -%}
         {% endif %}
-        {% if section.settings.show_view_more == true %}
+        {% if section.settings.show_view_more and section.settings.header_layout != 'inline' %}
           <div class="show-more">
             <a
               href="{{ collection.url }}"
@@ -97,7 +103,7 @@
           </div>
         </div>
         <yc-slider-footer>
-          {% if section.settings.show_view_more == true %}
+          {% if section.settings.show_view_more and section.settings.header_layout != 'inline' %}
             <div class="show-more">
               <a
                 href="{{ collection.url }}"
@@ -126,7 +132,9 @@
 
 {%- schema -%}
 {
-  "templates": ["index"],
+  "templates": [
+    "index"
+  ],
   "label": "t:sections.products_by_collection.label",
   "settings": [
     {
@@ -136,7 +144,7 @@
     },
     {
       "id": "title",
-      "type": "text",
+      "type": "inline_richtext",
       "label": "t:common.content.title",
       "default": "t:sections.products_by_collection.title_default"
     },
@@ -165,6 +173,22 @@
         }
       ],
       "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "header_layout",
+      "label": "t:common.header_layout.label",
+      "options": [
+        {
+          "value": "stacked",
+          "label": "t:common.header_layout.stacked"
+        },
+        {
+          "value": "inline",
+          "label": "t:common.header_layout.inline"
+        }
+      ],
+      "default": "stacked"
     },
     {
       "id": "view_style",

@@ -1,0 +1,317 @@
+{{ 'promo-banner.css' | asset_url | stylesheet_tag }}
+
+{{ 'component-countdown-timer.css' | asset_url | stylesheet_tag }}
+{% if section.settings.show_countdown %}
+  {{ 'component-countdown-timer.js' | asset_url | script_tag_deferred }}
+{% endif %}
+
+<yc-section
+  {% if section.settings.width == 'full' %}
+    data-full
+  {% endif %}
+  style="{% render 'section-vars' %}"
+>
+  <div
+    class="promo-banner"
+    data-layout="{{ section.settings.layout }}"
+    data-heading-size="{{ section.settings.heading_size }}"
+    data-width="{{ section.settings.width }}"
+    style="--banner-bg-color: {{ section.settings.banner_color.hex }};"
+    {% if section.settings.image.src %}
+      data-has-image
+    {% endif %}
+  >
+    {% if section.settings.image.src %}
+      <div class="banner-image">
+        {% render 'media-placeholder', image: section.settings.image, alt: section.settings.title %}
+      </div>
+    {% endif %}
+    <div class="banner-content">
+      {% if section.settings.eyebrow.size > 0 %}
+        <p class="eyebrow">{{ section.settings.eyebrow }}</p>
+      {% endif %}
+      {% if section.settings.title.size > 0 %}
+        <h2 class="title">{{ section.settings.title }}</h2>
+      {% endif %}
+      {% if section.settings.description.size > 0 %}
+        <p class="description">{{ section.settings.description }}</p>
+      {% endif %}
+      {% if section.settings.button_text.size > 0 or section.settings.button_2_text.size > 0 %}
+        <div class="buttons">
+          {% if section.settings.button_text.size > 0 %}
+<a href="{{ section.settings.button_url | default: '#' }}" class="yc-btn {{ section.settings.button_style }}">{{ section.settings.button_text }}</a>
+{% endif %}{% if section.settings.button_2_text.size > 0 %}
+<a href="{{ section.settings.button_2_url | default: '#' }}" class="yc-btn {{ section.settings.button_2_style }}">{{ section.settings.button_2_text }}</a>
+{% endif %}
+        </div>
+      {% endif %}
+    </div>
+    {% if section.settings.show_countdown %}
+      <yc-countdown-timer
+        data-style="banner"
+        date="{{ section.settings.year }}-{{ section.settings.month }}-{{ section.settings.day }}"
+        time="{{ section.settings.hour }}:0:0"
+      >
+        {% assign units = 'days,hours,minutes,seconds' | split: ',' %}
+        {% for unit in units %}
+          {% assign unit_label = 'general.countdown.' | append: unit %}
+          <div class="timeslot">
+            <span class="value" data-{{ unit }}>--</span>
+            <span class="unit">{{ unit_label | t }}</span>
+          </div>
+        {% endfor %}
+      </yc-countdown-timer>
+    {% endif %}
+  </div>
+</yc-section>
+
+{%- schema -%}
+{
+  "label": "t:sections.promo_banner.label",
+  "settings": [
+    {
+      "type": "select",
+      "id": "width",
+      "label": "t:common.width",
+      "options": [
+        {
+          "value": "full",
+          "label": "t:common.full_width"
+        },
+        {
+          "value": "boxed",
+          "label": "t:common.boxed"
+        }
+      ],
+      "default": "full"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:sections.promo_banner.layout.label",
+      "options": [
+        {
+          "value": "stacked",
+          "label": "t:common.header_layout.stacked"
+        },
+        {
+          "value": "inline",
+          "label": "t:sections.promo_banner.layout.inline"
+        }
+      ],
+      "default": "stacked"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:common.blocks.image"
+    },
+    {
+      "type": "header",
+      "content": "t:common.blocks.content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:common.content.eyebrow"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "title",
+      "label": "t:common.content.title",
+      "default": "t:sections.promo_banner.title_default"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:common.heading_size",
+      "options": [
+        {
+          "value": "medium",
+          "label": "t:common.sizes.medium"
+        },
+        {
+          "value": "large",
+          "label": "t:common.sizes.large"
+        },
+        {
+          "value": "huge",
+          "label": "t:common.sizes.huge"
+        }
+      ],
+      "default": "large"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:common.content.description"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "t:common.buttons.button_text"
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "t:sections.slideshow.blocks.slide.button_link"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "t:common.buttons.button_style",
+      "options": [
+        {
+          "value": "filled",
+          "label": "t:common.buttons.filled"
+        },
+        {
+          "value": "outline",
+          "label": "t:common.buttons.outline"
+        },
+        {
+          "value": "underlined",
+          "label": "t:common.buttons.underlined"
+        }
+      ],
+      "default": "outline"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.promo_banner.second_button"
+    },
+    {
+      "type": "text",
+      "id": "button_2_text",
+      "label": "t:common.buttons.button_text"
+    },
+    {
+      "type": "url",
+      "id": "button_2_url",
+      "label": "t:sections.slideshow.blocks.slide.button_link"
+    },
+    {
+      "type": "select",
+      "id": "button_2_style",
+      "label": "t:common.buttons.button_style",
+      "options": [
+        {
+          "value": "filled",
+          "label": "t:common.buttons.filled"
+        },
+        {
+          "value": "outline",
+          "label": "t:common.buttons.outline"
+        },
+        {
+          "value": "underlined",
+          "label": "t:common.buttons.underlined"
+        }
+      ],
+      "default": "outline"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.promo_banner.countdown.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_countdown",
+      "label": "t:sections.promo_banner.countdown.show",
+      "default": false
+    },
+    {
+      "type": "number",
+      "id": "year",
+      "label": "t:sections.promo_banner.countdown.year",
+      "default": 2027,
+      "visible_if": {
+        "setting_id": "show_countdown",
+        "value": true
+      }
+    },
+    {
+      "type": "number",
+      "id": "month",
+      "label": "t:sections.promo_banner.countdown.month",
+      "default": 12,
+      "visible_if": {
+        "setting_id": "show_countdown",
+        "value": true
+      }
+    },
+    {
+      "type": "number",
+      "id": "day",
+      "label": "t:sections.promo_banner.countdown.day",
+      "default": 31,
+      "visible_if": {
+        "setting_id": "show_countdown",
+        "value": true
+      }
+    },
+    {
+      "type": "number",
+      "id": "hour",
+      "label": "t:sections.promo_banner.countdown.hour",
+      "default": 0,
+      "visible_if": {
+        "setting_id": "show_countdown",
+        "value": true
+      }
+    },
+    {
+      "type": "header",
+      "content": "t:common.colors.colors"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:common.colors.text_color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:common.colors.background_color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "banner_color",
+      "label": "t:sections.promo_banner.banner_color",
+      "default": "#121212"
+    },
+    {
+      "type": "header",
+      "content": "t:common.spacing.section_spacing"
+    },
+    {
+      "type": "range",
+      "id": "space_top",
+      "label": "t:common.spacing.space_top",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "space_bottom",
+      "label": "t:common.spacing.space_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.promo_banner.label",
+      "category": "t:categories.banners"
+    }
+  ]
+}
+{%- endschema -%}

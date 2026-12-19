@@ -1,0 +1,155 @@
+{{ 'customer-quotes.css' | asset_url | stylesheet_tag }}
+
+<yc-section style="{% render 'section-vars' %} --items-columns: {{ section.blocks.size | at_most: 3 }};">
+  {% render 'section-head' %}
+  {% if section.blocks.size > 0 %}
+    <ul class="items-grid customer-quotes">
+      {% for block in section.blocks %}
+        <li {{ block.youcan_attributes }}>
+          <div class="stars" role="img" aria-label="{{ block.settings.rating }} / 5">
+            {% for star in (1..5) %}
+              {% assign fill = 'none' %}
+              {% if star <= block.settings.rating %}
+                {% assign fill = 'currentColor' %}
+              {% endif %}
+              {% render 'yc-icon', name: 'star', fill: fill, size: 16 %}
+            {% endfor %}
+          </div>
+          <blockquote>{{ block.settings.quote }}</blockquote>
+          {% if block.settings.author.size > 0 %}
+            <p class="author">{{ block.settings.author }}</p>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</yc-section>
+
+{%- schema -%}
+{
+  "label": "t:sections.customer_quotes.label",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:common.blocks.content"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "title",
+      "label": "t:common.content.title",
+      "default": "t:sections.customer_quotes.title_default"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:common.content.description"
+    },
+    {
+      "type": "select",
+      "id": "position",
+      "label": "t:common.position.header_position",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:common.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:common.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:common.alignment.right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "t:common.colors.colors"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:common.colors.text_color",
+      "default": "#121212"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:common.colors.background_color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "t:common.spacing.section_spacing"
+    },
+    {
+      "type": "range",
+      "id": "space_top",
+      "label": "t:common.spacing.space_top",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "space_bottom",
+      "label": "t:common.spacing.space_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 50
+    }
+  ],
+  "blocks": [
+    {
+      "type": "quote",
+      "label": "t:sections.customer_quotes.quote",
+      "settings": [
+        {
+          "type": "range",
+          "id": "rating",
+          "label": "t:sections.customer_quotes.rating",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "t:sections.customer_quotes.quote",
+          "default": "t:sections.customer_quotes.quote_default"
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "t:sections.customer_quotes.author"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.customer_quotes.label",
+      "category": "t:categories.text",
+      "blocks": [
+        {
+          "type": "quote"
+        },
+        {
+          "type": "quote"
+        },
+        {
+          "type": "quote"
+        }
+      ]
+    }
+  ]
+}
+{%- endschema -%}

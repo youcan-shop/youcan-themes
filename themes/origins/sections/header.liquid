@@ -11,6 +11,7 @@
   :root {
     --header-bg-color: {{ section.settings.header_background_color.hex }};
     --header-text-color: {{ section.settings.header_text_color.red }}, {{ section.settings.header_text_color.green }}, {{ section.settings.header_text_color.blue }};
+    --header-overlay-color: {{ section.settings.transparent_text_color.hex }};
     --header-logo-width: {{ section.settings.logo_width }}px;
   }
 {% endstyle %}
@@ -21,6 +22,9 @@
   {% endif %}
   {% if section.settings.header_border %}
     data-bottom-border
+  {% endif %}
+  {% if section.settings.header_transparent and template.name == 'index' %}
+    data-overlay
   {% endif %}
   data-desktop-logo-position="{{ section.settings.desktop_logo_position }}"
   data-mobile-logo-position="{{ section.settings.mobile_logo_position }}"
@@ -160,6 +164,22 @@
       "id": "header_border",
       "label": "t:sections.header.bottom_border",
       "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "header_transparent",
+      "label": "t:sections.header.transparent",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "transparent_text_color",
+      "label": "t:sections.header.transparent_text_color",
+      "default": "#ffffff",
+      "visible_if": {
+        "setting_id": "header_transparent",
+        "value": true
+      }
     },
     {
       "type": "color",

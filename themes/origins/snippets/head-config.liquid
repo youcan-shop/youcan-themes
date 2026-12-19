@@ -4,6 +4,18 @@
   href="https://fonts.googleapis.com/css2?family={{ settings.font_family }}:wght@400;500;600;700&display=swap"
   rel="stylesheet"
 >
+{% if settings.heading_font != 'same' %}
+  <link
+    href="https://fonts.googleapis.com/css2?family={{ settings.heading_font }}{% unless settings.heading_font == 'Instrument+Serif' %}:wght@400;500;700{% endunless %}&display=swap"
+    rel="stylesheet"
+  >
+{% endif %}
+{% if settings.accent_font != 'none' %}
+  <link
+    href="https://fonts.googleapis.com/css2?family={{ settings.accent_font }}:ital@1&display=swap"
+    rel="stylesheet"
+  >
+{% endif %}
 {% assign slug_initial = store.slug | slice: 0, 1 %}
 {% assign favicon = "data:image/svg+xml, <svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'><rect width='100%' height='100%' fill='white' rx='8' ry='8'/><text x='50%' y='50%' font-size='48' fill='currentColor' text-anchor='middle' dy='10'>[SLUG]</text></svg>" %}
 {% assign favicon = favicon | replace: '[SLUG]', slug_initial %}
@@ -43,6 +55,16 @@
   :root {
     /* Typography */
     --font-family: '{{ settings.font_family | replace: '+', ' '  }}', sans-serif, yc-sans;
+    {%- if settings.heading_font != 'same' %}
+    --font-heading: '{{ settings.heading_font | replace: '+', ' ' }}', var(--font-family);
+    {%- endif %}
+    {%- if settings.accent_font != 'none' %}
+    --font-accent: '{{ settings.accent_font | replace: '+', ' ' }}', var(--font-family);
+    {%- endif %}
+    --heading-weight: {{ settings.heading_weight }};
+    --heading-case: {{ settings.heading_case }};
+    --heading-spacing: {% if settings.heading_spacing == 'tight' %}-0.04em{% else %}normal{% endif %};
+    --heading-line-height: {% if settings.heading_spacing == 'tight' %}1.1{% else %}150%{% endif %};
     --font-heading-scale: {{ settings.heading_scale | times: 1.0 | divided_by: settings.body_scale }};
     --font-body-scale: {{ settings.body_scale | divided_by: 100.0 }};
 
@@ -92,6 +114,10 @@
     --text-2xl: 2.4rem;
     --text-3xl: 3.0rem;
 
+    /* Layout */
+    --page-gutter: {% if settings.page_width == 'wide' %}max(clamp(16px, 2.5vw, 40px), (100vw - 1760px) / 2){% else %}10%{% endif %};
+    --mobile-columns: {{ settings.mobile_columns }};
+
     /* Gap */
     --gap-2xs: 2px;
     --gap-xs: 3px;
@@ -129,6 +155,13 @@
 
     /* Button */
     --button-border-radius: {{ settings.button_border_radius }}px;
+    --panel-border-radius: {% if settings.panel_corners == 'card' %}{{ settings.product_card_border_radius }}{% else %}{{ settings.button_border_radius }}{% endif %}px;
+
+    --button-case: {{ settings.button_case }};
+    {%- if settings.button_case == 'uppercase' %}
+    --button-text-size: 1.1rem;
+    --button-letter-spacing: 0.12em;
+    {%- endif %}
 
     /* Input */
     --input-border-radius: {{ settings.input_border_radius }}px;
