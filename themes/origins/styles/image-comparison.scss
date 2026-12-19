@@ -1,0 +1,114 @@
+@use "mixins/breakpoints";
+
+.image-comparison {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  align-items: center;
+  gap: var(--gap-3xl);
+
+  .comparison-content {
+    display: grid;
+    justify-items: start;
+    gap: var(--gap-lg);
+
+    p {
+      font-size: var(--text-md);
+      opacity: 0.75;
+    }
+  }
+
+  yc-image-comparison {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--collection-card-border-radius);
+
+    &[data-ratio="square"] {
+      aspect-ratio: 1;
+    }
+
+    &[data-ratio="portrait"] {
+      aspect-ratio: 3 / 4;
+    }
+
+    &:has(input:focus-visible) {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
+
+    .side {
+      position: absolute;
+      inset: 0;
+
+      img,
+      svg {
+        display: block;
+        object-fit: cover;
+      }
+    }
+
+    .after {
+      clip-path: inset(0 0 0 var(--position));
+    }
+
+    .side-label {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      padding: 4px 12px;
+      border-radius: var(--button-border-radius);
+      background-color: var(--color-base-white);
+      color: var(--color-base-black);
+      font-size: var(--text-xs);
+    }
+
+    .after .side-label {
+      right: 16px;
+      left: auto;
+    }
+
+    .handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--position);
+      width: 2px;
+      background-color: var(--color-base-white);
+      translate: -50% 0;
+
+      &::before {
+        content: "\2194";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background-color: var(--color-base-white);
+        color: var(--color-base-black);
+        font-size: 18px;
+        translate: -50% -50%;
+      }
+    }
+
+    input[type="range"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      opacity: 0;
+      cursor: ew-resize;
+      touch-action: pan-y;
+    }
+  }
+
+  @include breakpoints.breakpoint("md") {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-xl);
+  }
+}

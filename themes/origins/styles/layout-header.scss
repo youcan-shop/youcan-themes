@@ -1,7 +1,7 @@
 @use "mixins/breakpoints";
 
 yc-header {
-  padding: 1em 10%;
+  padding: 1em var(--page-gutter);
   display: grid;
   align-items: center;
   grid-template-areas: "left-icons heading icons";
@@ -270,6 +270,32 @@ yc-header {
 
 .localization-form yc-select-content button[data-checked]:not(:hover) {
   background-color: transparent;
+}
+
+yc-header[data-overlay] {
+  min-height: 78px;
+  margin-block-end: calc(var(--header-height, 78px) * -1);
+  transition: background-color var(--transition-duration-normal);
+
+  &:not([data-scrolled]) {
+    background-color: transparent;
+    border-color: transparent;
+
+    .logo a,
+    .links > ul > li > a.link,
+    .links .menu-btn,
+    .links yc-drawer > button,
+    .actions .cart-btn,
+    .actions .search-btn,
+    .actions .localization-form yc-select > button {
+      color: var(--header-overlay-color);
+    }
+  }
+}
+
+#youcan-section--header:has(yc-header[data-overlay]) {
+  position: relative;
+  z-index: 2;
 }
 
 #youcan-section--header:has(yc-header[data-sticky]) {

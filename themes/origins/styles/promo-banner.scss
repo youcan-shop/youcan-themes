@@ -1,0 +1,114 @@
+@use "mixins/breakpoints";
+
+.promo-banner {
+  position: relative;
+  display: grid;
+  gap: var(--gap-2xl);
+  justify-items: center;
+  align-content: center;
+  overflow: hidden;
+  padding: 64px var(--gap-2xl);
+  color: rgb(var(--section-text-color));
+  background-color: var(--banner-bg-color);
+  text-align: center;
+
+  --section-bg-color: var(--banner-bg-color);
+
+  &[data-width="full"] {
+    padding-inline: var(--page-gutter);
+  }
+
+  &[data-width="boxed"] {
+    border-radius: var(--collection-card-border-radius);
+  }
+
+  .banner-image {
+    position: absolute;
+    inset: 0;
+
+    img {
+      display: block;
+      object-fit: cover;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-color: rgb(0 0 0 / 35%);
+    }
+  }
+
+  &[data-has-image] {
+    min-height: 480px;
+  }
+
+  .banner-content {
+    position: relative;
+    display: grid;
+    gap: var(--gap-lg);
+    justify-items: center;
+  }
+
+  .eyebrow {
+    font-size: var(--text-xs);
+  }
+
+  .title {
+    max-width: 22ch;
+    font-size: calc(var(--font-heading-scale) * clamp(2.6rem, 3.4vw, 4.4rem));
+    text-wrap: balance;
+  }
+
+  .description {
+    max-width: 56ch;
+    font-size: var(--text-md);
+    opacity: 0.8;
+    text-wrap: balance;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--gap-md);
+    margin-block-start: var(--gap-md);
+  }
+
+  &[data-heading-size="medium"] .title {
+    max-width: 40ch;
+    font-size: calc(var(--font-heading-scale) * clamp(2rem, 2vw, 2.6rem));
+  }
+
+  &[data-heading-size="huge"] .title {
+    max-width: 18ch;
+    font-size: calc(var(--font-heading-scale) * clamp(4.4rem, 8vw, 11rem));
+    line-height: 1;
+  }
+
+  yc-countdown-timer {
+    position: relative;
+  }
+
+  @media (min-width: 769px) {
+    &[data-layout="inline"] {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      justify-items: start;
+      padding-block: var(--gap-3xl);
+      text-align: start;
+
+      .banner-content {
+        justify-items: start;
+      }
+
+      .buttons {
+        justify-content: flex-start;
+      }
+    }
+  }
+
+  @include breakpoints.breakpoint("md") {
+    padding: var(--gap-3xl) 1em;
+  }
+}

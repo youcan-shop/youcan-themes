@@ -20,6 +20,54 @@ button,
     }
   }
 
+  &:is(.primary, .secondary, .outline, .filled),
+  &:is(.primary, .secondary, .outline, .filled) * {
+    font-size: var(--button-text-size, inherit);
+    text-transform: var(--button-case, none);
+    letter-spacing: var(--button-letter-spacing, normal);
+  }
+
+  &:is(.primary, .secondary, .outline, .filled) {
+    font-size: var(--button-text-size, var(--text-md));
+  }
+
+  &.outline {
+    width: fit-content;
+    color: currentColor;
+    background-color: transparent;
+    border: 1px solid currentColor;
+
+    &:hover {
+      background-color: color-mix(in srgb, currentColor 12%, transparent);
+    }
+  }
+
+  &.filled {
+    width: fit-content;
+    color: var(--section-bg-color);
+    background-color: rgb(var(--section-text-color));
+    border: 1px solid rgb(var(--section-text-color));
+
+    &:hover {
+      opacity: 0.85;
+    }
+  }
+
+  &.underlined {
+    width: fit-content;
+    padding: 0 0 2px;
+    color: currentColor;
+    border-radius: 0;
+    border-block-end: 1px solid currentColor;
+    font-size: var(--button-text-size, var(--text-md));
+    text-transform: var(--button-case, none);
+    letter-spacing: var(--button-letter-spacing, normal);
+
+    &:hover {
+      opacity: 0.6;
+    }
+  }
+
   &.secondary {
     color: rgb(var(--color-secondary-button));
     background-color: transparent;
@@ -212,7 +260,7 @@ textarea {
 // SECTION
 yc-section {
   display: block;
-  padding-inline: 10%;
+  padding-inline: var(--page-gutter);
   color: rgb(var(--section-text-color, var(--color-base-black)));
   background-color: var(--section-bg-color, var(--color-base-white));
   padding-block-start: var(--section-space-top);
@@ -272,6 +320,21 @@ yc-section {
       text-wrap: balance;
       font-size: var(--text-md);
       color: rgba(var(--section-text-color), 0.7);
+    }
+
+    &[data-layout="inline"] {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      text-align: start;
+
+      p {
+        grid-column: 1;
+      }
+
+      .yc-btn {
+        grid-row: 1;
+        grid-column: 2;
+      }
     }
   }
 }
@@ -727,14 +790,14 @@ yc-skeleton {
 @include breakpoints.breakpoint("lg") {
   .items-grid {
     grid-template-columns: 1fr !important;
+
+    &:has(.product-card, .collection-card) {
+      grid-template-columns: repeat(var(--mobile-columns, 1), minmax(0, 1fr)) !important;
+    }
   }
 }
 
 @include breakpoints.breakpoint("md") {
-  .items-grid {
-    grid-template-columns: 1fr !important;
-  }
-
   yc-variants {
     padding-block-end: 0;
   }

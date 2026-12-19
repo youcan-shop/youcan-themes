@@ -1,0 +1,105 @@
+@charset "UTF-8";
+.image-comparison{
+  display:grid;
+  grid-template-columns:1fr 2fr;
+  align-items:center;
+  grid-gap:var(--gap-3xl);
+  gap:var(--gap-3xl);
+}
+.image-comparison .comparison-content{
+  display:grid;
+  justify-items:start;
+  grid-gap:var(--gap-lg);
+  gap:var(--gap-lg);
+}
+.image-comparison .comparison-content p{
+  font-size:var(--text-md);
+  opacity:0.75;
+}
+.image-comparison yc-image-comparison{
+  display:block;
+  position:relative;
+  overflow:hidden;
+  aspect-ratio:4/3;
+  border-radius:var(--collection-card-border-radius);
+}
+.image-comparison yc-image-comparison[data-ratio=square]{
+  aspect-ratio:1;
+}
+.image-comparison yc-image-comparison[data-ratio=portrait]{
+  aspect-ratio:3/4;
+}
+.image-comparison yc-image-comparison:has(input:focus-visible){
+  outline:2px solid currentColor;
+  outline-offset:2px;
+}
+.image-comparison yc-image-comparison .side{
+  position:absolute;
+  inset:0;
+}
+.image-comparison yc-image-comparison .side img,
+.image-comparison yc-image-comparison .side svg{
+  display:block;
+  -o-object-fit:cover;
+     object-fit:cover;
+}
+.image-comparison yc-image-comparison .after{
+  clip-path:inset(0 0 0 var(--position));
+}
+.image-comparison yc-image-comparison .side-label{
+  position:absolute;
+  top:16px;
+  left:16px;
+  padding:4px 12px;
+  border-radius:var(--button-border-radius);
+  background-color:var(--color-base-white);
+  color:var(--color-base-black);
+  font-size:var(--text-xs);
+}
+.image-comparison yc-image-comparison .after .side-label{
+  right:16px;
+  left:auto;
+}
+.image-comparison yc-image-comparison .handle{
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:var(--position);
+  width:2px;
+  background-color:var(--color-base-white);
+  translate:-50% 0;
+}
+.image-comparison yc-image-comparison .handle::before{
+  content:"↔";
+  position:absolute;
+  top:50%;
+  left:50%;
+  display:grid;
+  align-items:center;
+  justify-items:center;
+  place-items:center;
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  background-color:var(--color-base-white);
+  color:var(--color-base-black);
+  font-size:18px;
+  translate:-50% -50%;
+}
+.image-comparison yc-image-comparison input[type=range]{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  margin:0;
+  padding:0;
+  opacity:0;
+  cursor:ew-resize;
+  touch-action:pan-y;
+}
+@media (max-width: 768px){
+  .image-comparison{
+    grid-template-columns:minmax(0, 1fr);
+    gap:var(--gap-xl);
+  }
+}
