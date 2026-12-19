@@ -1,0 +1,35 @@
+{%- liquid
+  assign td_title = block.settings.title
+  if td_title contains 't:defaults.'
+    assign td_title = td_title | remove_first: 't:' | t
+  endif
+  assign td_text = block.settings.text
+  if td_text contains 't:defaults.'
+    assign td_text = td_text | remove_first: 't:' | t
+  endif
+-%}
+<div class="image-tab" ref="tabs[]" {{ block.youcan_attributes }} data-block-id="{{ block.id }}">
+  <span class="image-tab__bar" ref="bars[]" aria-hidden="true"></span>
+  <button class="image-tab__title" type="button" ref="buttons[]" aria-pressed="false">{{ td_title }}</button>
+  {% if td_text != blank %}
+    <div class="image-tab__text">
+      <div class="image-tab__text-inner rte">{{ td_text }}</div>
+    </div>
+  {% endif %}
+</div>
+
+{% render 'custom-css', css: block.settings.custom_css, block_id: block.id %}
+
+{% schema %}
+{
+  "name": "t:names.image_tab",
+  "tag": null,
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:settings.heading", "default": "t:defaults.image_tab_title" },
+    { "type": "richtext", "id": "text", "label": "t:settings.text", "default": "t:defaults.image_tab_text" },
+    { "type": "image_picker", "id": "image", "label": "t:settings.image" },
+    { "type": "header", "content": "t:content.advanced" },
+    { "type": "textarea", "id": "custom_css", "label": "t:settings.custom_css", "placeholder": "color: #e1116f;" }
+  ]
+}
+{% endschema %}

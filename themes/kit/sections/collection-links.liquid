@@ -11,23 +11,56 @@
 -%}
 
 <div
-  class="section color-scheme color-{{ s.color_scheme }}"
+  class="section color-scheme color-{{ s.color_scheme }}{% if s.layout == 'panel' %} collection-links-panel{% endif %}"
   style="--section-pt: {{ s.padding_top }}px; --section-pb: {{ s.padding_bottom }}px;"
 >
+  {% if s.layout == 'panel' %}
+    <div class="media collection-links-panel__backdrop">
+      {% if s.image != blank %}
+        {% render 'image', image: s.image, alt: '', sizes: '100vw', width: 2400 %}
+      {% else %}
+        {{ 'hero-1' | placeholder_svg_tag: 'placeholder-svg' }}
+      {% endif %}
+    </div>
+  {% endif %}
   <ui-collection-links class="page-width collection-links collection-links--{{ s.layout }}" data-align="{{ s.alignment }}">
+    {% if s.layout == 'panel' and s.heading != blank %}
+      <h2 class="collection-links__heading">{{ s.heading }}</h2>
+    {% endif %}
     <ul class="collection-links__list" role="list">
       {% if s.collections.size > 0 %}
         {% for collection in s.collections %}
-          <li>
+          <li class="collection-links__item">
             <a class="collection-links__link {{ s.text_size }}" href="/collections/{{ collection.slug }}" ref="links[]" {% if forloop.first %}data-active{% endif %}>
               {{ collection.name }}
-              {% if s.show_count %}<sup class="collection-links__count">{{ collection.products_count }}</sup>{% endif %}
+              {% if s.show_count and s.layout != 'panel' %}<sup class="collection-links__count">{{ collection.products_count }}</sup>{% endif %}
+              {% if s.layout == 'panel' %}{% render 'icon', name: 'caret-right', px: 10, class: 'collection-links__arrow icon--flip' %}{% endif %}
             </a>
+            {% if s.layout == 'panel' %}
+              <div class="collection-links__reveal">
+                <a class="media collection-links__thumb" href="/collections/{{ collection.slug }}" tabindex="-1" aria-hidden="true" ref="images[]" {% if forloop.first %}data-active{% endif %}>
+                  {% render 'image', image: collection.preview_image, alt: '', sizes: '(min-width: 750px) 560px, 100vw', placeholder: 'collection-1' %}
+                </a>
+              </div>
+            {% endif %}
           </li>
         {% endfor %}
       {% else %}
         {% for i in (1..4) %}
-          <li><a class="collection-links__link {{ s.text_size }}" href="#" ref="links[]" {% if forloop.first %}data-active{% endif %}>{{ 'collections.placeholder_title' | t }} {{ i }}</a></li>
+          <li class="collection-links__item">
+            <a class="collection-links__link {{ s.text_size }}" href="#" ref="links[]" {% if forloop.first %}data-active{% endif %}>
+              {{ 'collections.placeholder_title' | t }} {{ i }}
+              {% if s.layout == 'panel' %}{% render 'icon', name: 'caret-right', px: 10, class: 'collection-links__arrow icon--flip' %}{% endif %}
+            </a>
+            {% if s.layout == 'panel' %}
+              <div class="collection-links__reveal">
+                <span class="media collection-links__thumb" ref="images[]" {% if forloop.first %}data-active{% endif %}>
+                  {% assign placeholder = forloop.index0 | modulo: 3 | plus: 1 | prepend: 'collection-' %}
+                  {{ placeholder | placeholder_svg_tag: 'placeholder-svg' }}
+                </span>
+              </div>
+            {% endif %}
+          </li>
         {% endfor %}
       {% endif %}
     </ul>
@@ -89,6 +122,44 @@
   @media (min-width: 750px) {
     .collection-links--spotlight { grid-template-columns: 1.2fr 1fr; }
   }
+  .collection-links-panel { position: relative; isolation: isolate; display: flex; min-height: min(900px, 100svh); color: #fff; }
+  .collection-links-panel__backdrop { position: absolute; inset: 0; z-index: -1; }
+  .collection-links-panel__backdrop::after { position: absolute; inset: 0; background: rgb(0 0 0 / 0.2); content: ""; }
+  .collection-links-panel__backdrop > img, .collection-links-panel__backdrop .placeholder-svg { width: 100%; height: 100%; object-fit: cover; }
+  .collection-links--panel { width: 100%; align-content: space-between; align-items: start; gap: var(--space-2xl); }
+  .collection-links__heading { color: inherit; }
+  .collection-links--panel .collection-links__list {
+    gap: 0;
+    width: min(600px, 100%);
+    overflow: hidden;
+    border-radius: var(--radius-surface);
+    background: rgb(30 30 30 / 0.45);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+  }
+  .collection-links--panel .collection-links__item + .collection-links__item { border-block-start: 1px solid rgb(255 255 255 / 0.16); }
+  .collection-links--panel .collection-links__link {
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: var(--space-lg);
+    font-family: var(--font-body-family);
+    font-weight: 500;
+    font-size: var(--text-lg);
+    letter-spacing: 0;
+    color: #fff;
+    opacity: 1;
+  }
+  .collection-links__arrow { opacity: 0; transition: opacity var(--duration) var(--ease); }
+  .collection-links__link[data-active] .collection-links__arrow { opacity: 1; }
+  .collection-links__reveal { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 500ms var(--ease); }
+  .collection-links__reveal:has([data-active]) { grid-template-rows: 1fr; }
+  .collection-links__thumb { display: block; min-height: 0; margin-inline: var(--space-lg); overflow: hidden; border-radius: var(--radius-box); }
+  .collection-links__reveal:has([data-active]) .collection-links__thumb { margin-block-end: var(--space-lg); }
+  .collection-links__thumb > img, .collection-links__thumb .placeholder-svg { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  @media (prefers-reduced-motion: reduce) {
+    .collection-links__reveal { transition: none; }
+  }
   @media (max-width: 749px) {
     .collection-links__media { order: -1; }
     .collection-links__image { aspect-ratio: 4 / 3; }
@@ -106,10 +177,13 @@
       "label": "t:settings.layout",
       "options": [
         { "value": "spotlight", "label": "t:options.text_with_image" },
-        { "value": "text", "label": "t:options.text_only" }
+        { "value": "text", "label": "t:options.text_only" },
+        { "value": "panel", "label": "t:options.image_panel" }
       ],
       "default": "spotlight"
     },
+    { "type": "text", "id": "heading", "label": "t:settings.heading", "visible_if": { "setting_id": "layout", "value": "panel" } },
+    { "type": "image_picker", "id": "image", "label": "t:settings.background_image", "visible_if": { "setting_id": "layout", "value": "panel" } },
     {
       "type": "select",
       "id": "image_ratio",
@@ -131,7 +205,8 @@
         { "value": "h2", "label": "t:options.large" },
         { "value": "h1", "label": "t:options.extra_large" }
       ],
-      "default": "h2"
+      "default": "h2",
+      "visible_if": "{{ section.settings.layout != 'panel' }}"
     },
     {
       "type": "select",
@@ -141,9 +216,10 @@
         { "value": "start", "label": "t:options.start" },
         { "value": "center", "label": "t:options.center" }
       ],
-      "default": "start"
+      "default": "start",
+      "visible_if": "{{ section.settings.layout != 'panel' }}"
     },
-    { "type": "checkbox", "id": "show_count", "label": "t:settings.show_product_count", "default": true },
+    { "type": "checkbox", "id": "show_count", "label": "t:settings.show_product_count", "default": true, "visible_if": "{{ section.settings.layout != 'panel' }}" },
     { "type": "header", "content": "t:content.appearance" },
     { "type": "color_scheme", "id": "color_scheme", "label": "t:settings.color_scheme", "default": "scheme-1" },
     { "type": "range", "id": "padding_top", "label": "t:settings.padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 96 },
