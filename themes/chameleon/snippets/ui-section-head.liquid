@@ -1,0 +1,26 @@
+{% comment %}
+  Renders a section header (nothing is rendered when every value is blank)
+
+  Accepts:
+  - title: {String} (optional)
+  - description: {String} (optional)
+  - button_text: {String} (optional)
+  - button_link: {String} (optional)
+
+  Usage:
+  {% render 'ui-section-head', title: section.settings.title %}
+{% endcomment %}
+
+{% if title != blank or description != blank or button_text != blank %}
+  <div class="section-head" data-style="{{ settings.section_header_style | default: 'bar' }}">
+    {% if title != blank %}
+      <h2>{{ title }}</h2>
+    {% endif %}
+    {% if description != blank %}
+      <p class="description">{{ description }}</p>
+    {% endif %}
+    {% if button_text != blank %}
+      <a href="{{ button_link | default: '#' }}" ui-link="secondary" class="action">{{ button_text }}</a>
+    {% endif %}
+  </div>
+{% endif %}

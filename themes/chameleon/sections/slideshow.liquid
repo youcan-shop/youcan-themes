@@ -7,13 +7,17 @@
     --slideshow-height: {{ section.settings.height }}vh;
     --slideshow-mobile-height: {{ section.settings.mobile_height }}vh;
   "
+  {% if section.settings.autoplay and section.blocks.size > 1 %}
+    data-autoplay="{{ section.settings.autoplay_speed | default: 5 }}"
+  {% endif %}
   data-height="{{ section.settings.height }}"
+  data-content-style="{{ section.settings.content_style | default: 'card' }}"
   data-mobile-height="{{ section.settings.mobile_height }}"
 >
   <div class="slideshow-wrapper">
     <ul class="wrapper-box">
       {% for slide in section.blocks %}
-        {% render 'block-slideshow', settings: slide.settings %}
+        {% render 'block-slideshow', settings: slide.settings, content_style: section.settings.content_style %}
       {% endfor %}
     </ul>
   </div>
@@ -103,10 +107,46 @@
       "default": "65"
     },
     {
+      "type": "select",
+      "id": "content_style",
+      "label": "t:sections.slideshow.content_style.label",
+      "options": [
+        {
+          "value": "card",
+          "label": "t:sections.slideshow.content_style.options.card"
+        },
+        {
+          "value": "overlay",
+          "label": "t:sections.slideshow.content_style.options.overlay"
+        }
+      ],
+      "default": "card"
+    },
+    {
       "type": "checkbox",
       "id": "show_arrows",
       "label": "t:sections.slideshow.show_arrows",
       "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "t:sections.slideshow.autoplay",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "t:sections.slideshow.duration",
+      "min": 3,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "default": 5,
+      "visible_if": {
+        "setting_id": "autoplay",
+        "value": true
+      }
     }
   ],
   "blocks": [
@@ -123,6 +163,17 @@
           "id": "mobile_image",
           "type": "image_picker",
           "label": "t:sections.slideshow.blocks.slide.mobile_image"
+        },
+        {
+          "id": "eyebrow",
+          "type": "text",
+          "label": "t:common.eyebrow"
+        },
+        {
+          "id": "rating_text",
+          "type": "text",
+          "label": "t:sections.slideshow.blocks.slide.rating_text",
+          "placeholder": "t:sections.slideshow.blocks.slide.rating_text_placeholder"
         },
         {
           "id": "heading",
@@ -147,6 +198,16 @@
           "type": "text",
           "label": "t:sections.slideshow.blocks.slide.button_link",
           "default": ""
+        },
+        {
+          "id": "button_2_text",
+          "type": "text",
+          "label": "t:sections.slideshow.blocks.slide.button_2_text"
+        },
+        {
+          "id": "button_2_url",
+          "type": "text",
+          "label": "t:sections.slideshow.blocks.slide.button_2_link"
         }
       ]
     }

@@ -1,0 +1,91 @@
+{{ 'section.testimonials.css' | asset_url | stylesheet_tag }}
+
+<div section="testimonials" style="--columns: {{ section.settings.columns }};">
+  {% render 'ui-section-head', title: section.settings.title, description: section.settings.description %}
+  <ul class="section-core">
+    {% for block in section.blocks %}
+      <li {{ block.youcan_attributes }}>
+        {% render 'ui-stars', rating: block.settings.rating %}
+        <p class="quote">{{ block.settings.quote }}</p>
+        <div class="author">
+          <span class="name">{{ block.settings.author }}</span>
+          {% if block.settings.detail != blank %}
+            <span class="detail">{{ block.settings.detail }}</span>
+          {% endif %}
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+
+{% schema %}
+{
+  "label": "t:sections.testimonials.label",
+  "templates": ["index", "product", "page", "cart", "404"],
+  "limit": 2,
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:common.content.title",
+      "default": "t:sections.testimonials.title_default"
+    },
+    {
+      "type": "text",
+      "id": "description",
+      "label": "t:common.content.description"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "t:common.product.columns",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "label": "t:sections.testimonials.blocks.label",
+      "settings": [
+        {
+          "type": "range",
+          "id": "rating",
+          "label": "t:sections.testimonials.blocks.rating",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "t:sections.testimonials.blocks.quote",
+          "default": "t:sections.testimonials.blocks.quote_default"
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "t:sections.testimonials.blocks.author",
+          "default": "t:sections.testimonials.blocks.author_default"
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "label": "t:sections.testimonials.blocks.detail"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.testimonials.label",
+      "category": "t:categories.text",
+      "blocks": [{ "type": "testimonial" }, { "type": "testimonial" }, { "type": "testimonial" }]
+    }
+  ]
+}
+{% endschema %}
