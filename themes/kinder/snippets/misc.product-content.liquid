@@ -1,6 +1,9 @@
 {% comment %}
   Renders a product content (title, rating, price, inventory, variants, description, shop buttons, collapsible content, feature list)
 
+  Accepts:
+  - buy_on_product_page: {Boolean} (Optional) Link the buy button to the product page, for templates without checkout fields
+
   Usage:
   {% render 'misc.product-content' %}
 {% endcomment %}
@@ -10,7 +13,8 @@
     {% case block.type %}
       {% when 'block_title' %}
         <h1 ui-block="title" data-size="{{ block.settings.title_size }}" {{ block.youcan_attributes }}>
-          {{ product.name }}
+          {% assign title_placeholder = 'product.title' | t %}
+          {{ product.name | default: title_placeholder }}
         </h1>
 
       {% when 'block_rating' %}
@@ -90,19 +94,21 @@
         {% endif %}
 
       {% when 'block_shop_buttons' %}
-        {% if block.settings.buy_button_style == 'open-drawer' %}
+        {% if block.settings.buy_button_style == 'open-drawer' or buy_on_product_page %}
           <div ui-block="controller" {{ block.youcan_attributes }}>
-            <div class="quantity-wrapper">
-              {% render 'core.quantity', size: 'lg' %}
-              {% if block.settings.show_subtotal %}
-                <div class="subtotal">
-                  <span class="label">{{ 'product.subtotal' | t }}</span>
-                  <span ui-block="subtotal" data-price="{{ price | default: 0 }}">
-                    {{ price | default: 0 | money }}
-                  </span>
-                </div>
-              {% endif %}
-            </div>
+            {% unless buy_on_product_page and settings.cart_checkout_type == 'express-checkout' %}
+              <div class="quantity-wrapper">
+                {% render 'core.quantity', size: 'lg' %}
+                {% if block.settings.show_subtotal %}
+                  <div class="subtotal">
+                    <span class="label">{{ 'product.subtotal' | t }}</span>
+                    <span ui-block="subtotal" data-price="{{ price | default: 0 }}">
+                      {{ price | default: 0 | money }}
+                    </span>
+                  </div>
+                {% endif %}
+              </div>
+            {% endunless %}
             <div class="shop-buttons">
               {% if settings.cart_checkout_type == 'cart' %}
                 {% assign button_mode = 'primary' %}
@@ -113,11 +119,14 @@
 
                 {% render 'core.shop-button', mode: button_mode %}
               {% endif %}
-              {% if settings.cart_checkout_type == 'cart' and block.settings.show_buy_button %}
-                {% render 'core.express-checkout', style: 'open-drawer' %}
-              {% endif %}
-              {% if settings.cart_checkout_type == 'express-checkout' %}
-                {% render 'core.express-checkout', style: 'open-drawer' %}
+              {% if settings.cart_checkout_type == 'express-checkout' or block.settings.show_buy_button %}
+                {% if buy_on_product_page %}
+                  <a ui-slot="button" data-variant="primary" data-size="lg" href="{{ product.url }}">
+                    <span ui-slot="button-front">{{ 'general.buy_now' | t }}</span>
+                  </a>
+                {% else %}
+                  {% render 'core.express-checkout', style: 'open-drawer' %}
+                {% endif %}
               {% endif %}
             </div>
           </div>

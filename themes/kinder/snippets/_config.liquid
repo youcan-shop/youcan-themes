@@ -54,11 +54,21 @@
     /* Heading */
     --font-heading-scale: calc({{ settings.font_scale_headings }} / 100);
     --font-heading-family: '{{ settings.font_family_headings | replace: '+', ' ' }}', sans-serif, yc-sans;
+    {% if settings.heading_weight and settings.heading_weight != 'default' %}
+      --font-heading-weight: {{ settings.heading_weight }};
+    {% endif %}
+    {% if settings.heading_case == 'uppercase' %}
+      --font-heading-case: uppercase;
+    {% endif %}
 
     /* Colors */
     --brand-lightness: {{ settings.main_color.lightness | divided_by: 100.0 }};
     --brand-chroma: {{ settings.main_color.chroma }};
     --brand-hue: {{ settings.main_color.oklch_hue }};
+
+    {% if settings.highlight_color == 'text' %}
+      --highlight-color: currentcolor;
+    {% endif %}
 
     /* Corner */
     --radius-card: {{ settings.corner_cards }};
