@@ -68,7 +68,7 @@
   }
   [ui-section=collection-tabs] .content .sidebar .tab-list .tab-trigger[aria-selected=true]{
     opacity:1;
-    color:var(--brand-color);
+    color:var(--highlight-color, var(--brand-color));
   }
   [dir="rtl"] [ui-section=collection-tabs] .content .sidebar .tab-list .tab-trigger i{
     rotate:180deg;
@@ -102,6 +102,46 @@
     grid-gap:var(--spacing-24);
     gap:var(--spacing-24);
     align-content:flex-start;
+  }
+  [ui-section=collection-tabs][data-tabs-position=top]{
+    gap:var(--spacing-32);
+  }
+  [ui-section=collection-tabs][data-tabs-position=top] .content{
+    display:grid;
+    grid-template-columns:minmax(0, 432px) minmax(0, 1fr);
+    grid-gap:var(--spacing-32);
+    gap:var(--spacing-32);
+  }
+  [ui-section=collection-tabs][data-tabs-position=top] .content .sidebar{
+    display:contents;
+  }
+  [ui-section=collection-tabs][data-tabs-position=top] .content .sidebar .tab-list{
+    grid-column:1/-1;
+    grid-row:1;
+    flex-flow:row wrap;
+    justify-content:center;
+  }
+  [ui-section=collection-tabs][data-tabs-position=top] .content .sidebar .tab-list .tab-trigger{
+    height:40px;
+  }
+  [ui-section=collection-tabs][data-tabs-position=top] .content .sidebar .tab-list .tab-trigger i{
+    display:none;
+  }
+  [ui-section=collection-tabs][data-tabs-position=top] .content .sidebar .media{
+    grid-column:1;
+    align-self:start;
+    background-color:oklch(from var(--bg-color) calc(l - 0.0225 * (1 - 2 * clamp(0, (0.5 - l) * 9999, 1)) + 0.16 * clamp(0, (0.25 - l) * 4, 1)) calc(c + 0.0181 * clamp(0, c * 200, 1)) calc(h + 6.6));
+  }
+  [ui-section=collection-tabs][data-tabs-position=top] .content .collection-name{
+    font:var(--font-heading-sm);
+  }
+  [ui-section=collection-tabs][data-tabs-position=top] [ui-slot=head][data-align=start] + .content .tab-list{
+    justify-content:flex-start;
+  }
+  @media (max-width: 769px){
+    [ui-section=collection-tabs][data-tabs-position=top] .content{
+      grid-template-columns:minmax(0, 1fr);
+    }
   }
   @media (max-width: 1400px){
     [ui-section=collection-tabs] .content .products-area .items{

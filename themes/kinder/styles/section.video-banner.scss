@@ -1,0 +1,108 @@
+@use "color" as *;
+
+@layer sections {
+  [ui-section="video-banner"] {
+    display: flex;
+    position: relative;
+    align-items: flex-end;
+    min-height: max(var(--height), 320px);
+    overflow: hidden;
+    border-radius: var(--radius-media);
+
+    .media {
+      position: absolute;
+      inset: 0;
+
+      img {
+        object-fit: cover;
+      }
+
+      ui-image-fallback {
+        background-color: #8d8a86;
+        color: rgb(255 255 255 / 35%);
+      }
+    }
+
+    &:has(.content) .media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgb(0 0 0 / 65%), transparent 70%);
+    }
+
+    .play {
+      display: flex;
+      position: absolute;
+      z-index: 1;
+      align-items: center;
+      justify-content: center;
+      width: 80px;
+      height: 80px;
+      margin: auto;
+      transition: scale var(--transition-standard-default-effects);
+      border-radius: var(--radius-rounded);
+      background-color: var(--brand-color);
+      color: var(--on-brand);
+      inset: 0;
+
+      &:disabled {
+        cursor: default;
+      }
+
+      &:hover:not(:disabled) {
+        scale: 1.08;
+      }
+    }
+
+    .content {
+      display: flex;
+      position: relative;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: var(--spacing-48);
+      gap: var(--spacing-24);
+      color: var(--fg-color);
+
+      .heading {
+        max-width: 16ch;
+      }
+
+      .description {
+        max-width: 52ch;
+      }
+    }
+
+    iframe,
+    video {
+      position: absolute;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background-color: #000;
+      inset: 0;
+    }
+
+    @media (width <= 769px) {
+      .play {
+        width: 64px;
+        height: 64px;
+        margin-block-start: 22%;
+      }
+
+      .content {
+        padding: var(--spacing-24);
+      }
+    }
+  }
+
+  [ui-slot="container"][data-fullscreen]:has(> [ui-section="video-banner"]) {
+    width: auto;
+    max-width: none;
+    margin-inline: calc(var(--spacing-16) * -1);
+
+    [ui-section="video-banner"] {
+      border-radius: var(--radius-0);
+    }
+  }
+}
