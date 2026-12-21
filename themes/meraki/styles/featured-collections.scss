@@ -50,14 +50,16 @@
     width: 90%;
 
     .category-name {
-      font-weight: 800;
-      font-size: 32px;
+      font-family: var(--yc-heading-font, inherit);
+      font-weight: var(--yc-heading-weight, 800);
+      font-size: var(--yc-heading-size, 32px);
       line-height: 48px;
     }
   }
 
   .category-link {
     background-color: var(--yc-primary-color);
+    border-radius: var(--yc-btn-radius, 0);
     padding: 12px 18px;
     width: 100%;
     max-width: 120px;
@@ -106,6 +108,116 @@
   @include max-screen ('sm') {
     .category-block {
       height: 258px;
+    }
+  }
+}
+
+.yc-featured-container:has(.category-cards) {
+  padding-inline: 20px;
+
+  .yc-section-title {
+    margin: 0 0 24px;
+    padding: 0;
+  }
+}
+
+.category-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+
+  @include breakpoint('lg') {
+    gap: 20px;
+  }
+
+  .category-card {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 14px;
+    overflow: hidden;
+    border-radius: var(--yc-radius, 4px);
+    color: var(--yc-neutral-color);
+
+    &:hover .media img {
+      transform: scale(1.06);
+    }
+  }
+
+  .media {
+    overflow: hidden;
+    aspect-ratio: 1;
+    background-color: var(--yc-card-background, #F5F5F5);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+  }
+
+  .info {
+    display: grid;
+    gap: 2px;
+  }
+
+  .name {
+    overflow-wrap: anywhere;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+
+    @include breakpoint('lg') {
+      font-size: 16px;
+    }
+  }
+
+  .count {
+    font-size: 13px;
+    font-weight: 400;
+    opacity: 0.7;
+  }
+
+  &[data-card-style='card'],
+  &[data-card-style='round'] {
+    @include max-screen('lg') {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .category-card {
+      overflow: visible;
+      text-align: center;
+    }
+  }
+
+  &[data-card-style='card'] .media {
+    border-radius: var(--yc-radius, 4px);
+  }
+
+  &[data-card-style='round'] .media {
+    border-radius: 50%;
+  }
+
+  &[data-card-style='overlay'] {
+    .media {
+      aspect-ratio: 5 / 4;
+    }
+
+    .info {
+      position: absolute;
+      inset: auto 0 0;
+      padding: 48px 20px 18px;
+      color: white;
+      background: linear-gradient(0deg, rgba(0, 0, 0, 0.65), transparent);
+    }
+
+    .name {
+      font-size: 18px;
+    }
+
+    .count {
+      opacity: 0.9;
     }
   }
 }

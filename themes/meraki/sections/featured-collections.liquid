@@ -8,6 +8,12 @@
     justify-content: {{ section.settings.section_title_position }};
   }
 
+  @media (min-width: 992px) {
+    .section-featured-collections-{{ id }} .category-cards {
+      grid-template-columns: repeat({{ section.settings.columns_desktop | default: 4 }}, 1fr);
+    }
+  }
+
   .section-featured-collections-{{ id }} {
     margin-top: {{ section.settings.space_top }}px;
     margin-bottom: {{ section.settings.space_bottom }}px;
@@ -22,29 +28,39 @@
   <h1 class='yc-section-title'>
     {{ section.settings.title | default: "featured_collections.title" | t }}
   </h1>
-  <div class='yc-featured-collections'>
-    {%- for block in section.blocks -%}
-      <div class='categories-container'>
-        <div class='category-block'>
-          <div class='product-block' {{ block.youcan_attributes }}>
-            <div class="category-text">
-              <h2 class="category-name">{{ block.settings.category.name }}</h2>
-              {% if block.settings.category.slug %}
-                <div class="category-link">
-                  <a href='{{ block.settings.category.url }}'>
-                    {{ 'general.show_more_button' | t }}
-                  </a>
-                </div>
+  {% if section.settings.card_style.size > 0 and section.settings.card_style != 'default' %}
+    <div class="category-cards" data-card-style="{{ section.settings.card_style }}">
+      {% for block in section.blocks %}
+        {% render 'category-card', category: block.settings.category %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class='yc-featured-collections'>
+      {%- for block in section.blocks -%}
+        <div class='categories-container'>
+          <div class='category-block'>
+            <div class='product-block' {{ block.youcan_attributes }}>
+              <div class="category-text">
+                <h2 class="category-name">{{ block.settings.category.name }}</h2>
+                {% if block.settings.category.slug %}
+                  <div class="category-link">
+                    <a href='{{ block.settings.category.url }}'>
+                      {{ 'general.show_more_button' | t }}
+                    </a>
+                  </div>
+                {% endif %}
+              </div>
+              {% if block.settings.category.image contains '/images/product-default' %}
+                {%- render 'image-placeholder', class: 'category-img' -%}
+              {% elsif block.settings.category.image %}
+                <img src='{{ block.settings.category.image }}' class="category-img" alt='{{ block.settings.category.name }}'>
               {% endif %}
             </div>
-            {% if block.settings.category.image %}
-                <img src='{{ block.settings.category.image }}' class="category-img" alt='{{ block.settings.category.name }}'>
-            {% endif %}
           </div>
         </div>
-      </div>
-    {%- endfor -%}
-  </div>
+      {%- endfor -%}
+    </div>
+  {% endif %}
 </section>
 
 {%- schema -%}
@@ -83,6 +99,33 @@
         "id": "category_title_color",
         "label": "t:sections.featured_collections.category_title_color.label",
         "default": "#FFFFFFFF"
+      },
+      {
+        "type": "select",
+        "id": "card_style",
+        "label": "t:sections.featured_collections.card_style.label",
+        "options": [
+          { "label": "t:globals.layout_and_shapes.default", "value": "default" },
+          { "label": "t:sections.featured_collections.card_style.options.card", "value": "card" },
+          { "label": "t:sections.featured_collections.card_style.options.round", "value": "round" },
+          { "label": "t:sections.featured_collections.card_style.options.overlay", "value": "overlay" }
+        ],
+        "default": "default"
+      },
+      {
+        "type": "range",
+        "id": "columns_desktop",
+        "label": "t:sections.featured_collections.columns_desktop.label",
+        "min": 2,
+        "max": 8,
+        "step": 1,
+        "default": 4
+      },
+      {
+        "type": "checkbox",
+        "id": "show_products_count",
+        "label": "t:sections.featured_collections.show_products_count.label",
+        "default": true
       },
       {
         "type": "range",

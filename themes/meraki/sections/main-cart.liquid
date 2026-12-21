@@ -21,7 +21,11 @@
           <div class="row cart__item" id="{{ item.id }}">
             <div class="cell">
               <div class="product-image">
-                <img loading="lazy" src="{{ item.image }}" alt="{{ item.name }}">
+                {%- if item.image == null or item.image contains '/images/product-default' -%}
+                  {%- render 'image-placeholder' -%}
+                {%- else -%}
+                  <img loading="lazy" src="{{ item.image }}" alt="{{ item.name }}">
+                {%- endif -%}
               </div>
             </div>
             <div class="cell mobile-view">

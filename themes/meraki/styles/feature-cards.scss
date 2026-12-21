@@ -1,0 +1,74 @@
+@import 'helpers/mixins';
+
+.yc-feature-cards {
+  .cards {
+    display: grid;
+    gap: 12px;
+
+    @include breakpoint('md') {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    @include breakpoint('lg') {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .card {
+    display: grid;
+    grid-template-columns: 1fr 42%;
+    min-height: 190px;
+    overflow: hidden;
+    border-radius: var(--yc-radius, 4px);
+    background-color: var(--card-background);
+
+    @include breakpoint('lg') {
+      min-height: 230px;
+    }
+
+    &:first-child {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto minmax(220px, 1fr);
+
+      @include breakpoint('md') {
+        grid-row: span 2;
+      }
+
+      .title {
+        font-size: 22px;
+      }
+    }
+  }
+
+  .info {
+    display: grid;
+    gap: 8px;
+    align-content: center;
+    padding: 24px;
+  }
+
+  .title {
+    font-family: var(--yc-heading-font, inherit);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .text {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.55;
+    opacity: 0.75;
+  }
+
+  .media {
+    position: relative;
+    min-height: 100%;
+
+    .yc-section-image {
+      position: absolute;
+      inset: 0;
+    }
+  }
+}

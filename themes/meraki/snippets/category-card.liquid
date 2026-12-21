@@ -1,0 +1,15 @@
+<a class="category-card" href="{{ category.url | default: '#' }}" {{ block.youcan_attributes }}>
+  <div class="media">
+    {% if category.image == null or category.image contains '/images/product-default' %}
+      {% render 'image-placeholder' %}
+    {% else %}
+      <img src="{{ category.image }}" alt="{{ category.name }}" loading="lazy">
+    {% endif %}
+  </div>
+  <div class="info">
+    <span class="name">{{ category.name | default: 'general.category' | t }}</span>
+    {% if section.settings.show_products_count and category %}
+      <span class="count">{{ 'general.products_count' | t: count: category.products_count }}</span>
+    {% endif %}
+  </div>
+</a>
