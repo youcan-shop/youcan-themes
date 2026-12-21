@@ -241,9 +241,9 @@ function cartTemplate(item) {
           </button>
           <div class="spinner" data-spinner-id="${item.id}" style="display: none;"></div>
           <div class="quantity-control">
-            <button class="decrease-btn cart-quantity-btn" onclick="decreaseCartQuantity('${item.id}', '${item.productVariant.id}')">-</button>
+            <button class="decrease-btn cart-quantity-btn" onclick="decreaseCartQuantity('${item.id}', '${item.productVariant.id}')" aria-label="decrement"><ion-icon name="remove-outline"></ion-icon></button>
             <input type="number" id="quantity-${item.id}" value="${item.quantity}" min="1" onchange="updateCartItem('${item.id}', '${item.productVariant.id}', this.value)" oninput="restrictInputValue(event.target, ${variantInventory})">
-            <button class="increase-btn cart-quantity-btn" onclick="increaseCartQuantity('${item.id}', '${item.productVariant.id}')">+</button>
+            <button class="increase-btn cart-quantity-btn" onclick="increaseCartQuantity('${item.id}', '${item.productVariant.id}')" aria-label="increment"><ion-icon name="add-outline"></ion-icon></button>
           </div>
         </div>
       </div>
