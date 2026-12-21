@@ -77,7 +77,7 @@
     font:var(--font-label-lg);
   }
   [ui-block=product] .info .price:has(.compare-at-price) .current-price{
-    color:var(--brand-color);
+    color:var(--highlight-color, var(--brand-color));
   }
   [ui-block=product] .info .price .compare-at-price{
     opacity:0.4;
@@ -113,6 +113,29 @@
     border:none;
     border-radius:var(--radius-button);
     background-color:var(--quantity-bg);
+  }
+  [ui-block=product][data-border]::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    border:1px solid color-mix(in srgb, var(--fg-color) 10%, transparent);
+    border-radius:inherit;
+    pointer-events:none;
+  }
+  [ui-block=product][data-alignment=center] .info{
+    align-items:center;
+    text-align:center;
+  }
+  [ui-block=product][data-alignment=center] .collections{
+    justify-content:center;
+  }
+  [ui-block=product][data-button-style=dark] .actions [ui-slot=button]:not([data-as-icon]){
+    --button-bg:var(--fg-color) !important;
+    --button-fg:var(--bg-color) !important;
+  }
+  [ui-block=product][data-button-style=brand] .actions [ui-slot=button]:not([data-as-icon]){
+    --button-bg:var(--brand-color) !important;
+    --button-fg:var(--on-brand) !important;
   }
   @media (min-width: 769.02px){
     [ui-block=product] .media > ui-shop-button:last-of-type, [ui-block=product] .media > [ui-slot=button]:last-of-type{

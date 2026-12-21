@@ -32,12 +32,12 @@
     --shadow-lg:0 0 transparent, 0 0 transparent, 0 0 transparent, 0 2px 4px 0 color-mix(in srgb, var(--shadow-color) 3.92%, transparent), 0 1px 2px 0 color-mix(in srgb, var(--shadow-color) 5.88%, transparent), 0 0 1px 0 color-mix(in srgb, var(--shadow-color) 5.88%, transparent);
     --shadow-md:0 4px 48px rgba(0, 0, 0, 0.1);
     --shadow-sm:0 4px 24px rgba(0, 0, 0, 0.05);
-    --font-heading-2xl:500 calc(var(--font-heading-scale) * 56px)/calc(var(--font-heading-scale) * 64px) var(--font-heading-family);
-    --font-heading-xl:500 calc(var(--font-heading-scale) * 48px)/calc(var(--font-heading-scale) * 56px) var(--font-heading-family);
-    --font-heading-lg:500 calc(var(--font-heading-scale) * 40px)/calc(var(--font-heading-scale) * 48px) var(--font-heading-family);
-    --font-heading-md:500 calc(var(--font-heading-scale) * 32px)/calc(var(--font-heading-scale) * 40px) var(--font-heading-family);
-    --font-heading-sm:500 calc(var(--font-heading-scale) * 24px)/calc(var(--font-heading-scale) * 32px) var(--font-heading-family);
-    --font-heading-xs:500 calc(var(--font-heading-scale) * 20px)/calc(var(--font-heading-scale) * 28px) var(--font-heading-family);
+    --font-heading-2xl:var(--font-heading-weight, 500) calc(var(--font-heading-scale) * 56px)/calc(var(--font-heading-scale) * 64px) var(--font-heading-family);
+    --font-heading-xl:var(--font-heading-weight, 500) calc(var(--font-heading-scale) * 48px)/calc(var(--font-heading-scale) * 56px) var(--font-heading-family);
+    --font-heading-lg:var(--font-heading-weight, 500) calc(var(--font-heading-scale) * 40px)/calc(var(--font-heading-scale) * 48px) var(--font-heading-family);
+    --font-heading-md:var(--font-heading-weight, 500) calc(var(--font-heading-scale) * 32px)/calc(var(--font-heading-scale) * 40px) var(--font-heading-family);
+    --font-heading-sm:var(--font-heading-weight, 500) calc(var(--font-heading-scale) * 24px)/calc(var(--font-heading-scale) * 32px) var(--font-heading-family);
+    --font-heading-xs:var(--font-heading-weight, 500) calc(var(--font-heading-scale) * 20px)/calc(var(--font-heading-scale) * 28px) var(--font-heading-family);
     --font-subheading-md:500 calc(var(--font-body-scale) * 16px)/calc(var(--font-body-scale) * 24px) var(--font-family);
     --font-subheading-sm:500 calc(var(--font-body-scale) * 14px)/calc(var(--font-body-scale) * 20px) var(--font-family);
     --font-subheading-xs:500 calc(var(--font-body-scale) * 12px)/calc(var(--font-body-scale) * 16px) var(--font-family);
@@ -1049,6 +1049,9 @@
     transition:var(--transition-standard-default-spatial);
   }
   [ui-slot=sheet-content]{
+  }
+  [ui-slot=sheet-content]:not(:popover-open){
+    display:none;
   }
   [ui-slot=sheet-content]:popover-open{
     visibility:visible;
@@ -2350,6 +2353,8 @@
   }
   [ui-slot=head] .heading{
     font:var(--font-heading-xl);
+    text-transform:none;
+    text-transform:var(--font-heading-case, none);
   }
   [ui-slot=head] .description{
     max-width:800px;
@@ -2371,6 +2376,7 @@
     }
     [ui-slot=head] .heading{
       font:400 calc(32px * var(--font-heading-scale))/calc(40px * var(--font-heading-scale)) var(--font-heading-family);
+      font:var(--font-heading-weight, 400) calc(32px * var(--font-heading-scale))/calc(40px * var(--font-heading-scale)) var(--font-heading-family);
     }
   }
   [data-focal-point]{

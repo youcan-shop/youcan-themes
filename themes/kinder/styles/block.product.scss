@@ -87,7 +87,7 @@
 
         &:has(.compare-at-price) {
           .current-price {
-            color: var(--brand-color);
+            color: var(--highlight-color, var(--brand-color));
           }
         }
 
@@ -132,6 +132,38 @@
         border-radius: var(--radius-button);
         background-color: var(--quantity-bg);
       }
+    }
+
+    &[data-border] {
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 1px solid color-mix(in srgb, var(--fg-color) 10%, transparent);
+        border-radius: inherit;
+        pointer-events: none;
+      }
+    }
+
+    &[data-alignment="center"] {
+      .info {
+        align-items: center;
+        text-align: center;
+      }
+
+      .collections {
+        justify-content: center;
+      }
+    }
+
+    &[data-button-style="dark"] .actions [ui-slot="button"]:not([data-as-icon]) {
+      --button-bg: var(--fg-color) !important;
+      --button-fg: var(--bg-color) !important;
+    }
+
+    &[data-button-style="brand"] .actions [ui-slot="button"]:not([data-as-icon]) {
+      --button-bg: var(--brand-color) !important;
+      --button-fg: var(--on-brand) !important;
     }
 
     @media (width > 769px) {

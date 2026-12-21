@@ -9,6 +9,17 @@
 {% endcomment %}
 
 {% assign overlay_opacity = slide.settings.overlay_opacity | divided_by: 100.0 %}
+{% assign show_first_image = slide.settings.first_image %}
+{% assign show_second_image = slide.settings.second_image %}
+
+{% if section.settings.slide_layout == 'split' or section.settings.slide_layout == 'panels' %}
+  {% assign show_first_image = true %}
+  {% assign show_second_image = false %}
+
+  {% if section.settings.slide_layout == 'panels' %}
+    {% assign show_second_image = true %}
+  {% endif %}
+{% endif %}
 
 <li
   ui-carousel="item"
@@ -24,20 +35,24 @@
   "
 >
   <div class="slide-wrapper">
-    {% if slide.settings.first_image %}
+    {% if show_first_image %}
       <div class="first-img">
-        <img
-          src="{{ slide.settings.first_image.src }}"
-          style="object-position: {{ slide.settings.first_image.presentation.focal_point }}"
-          alt="first-img"
-          height="100%"
-          width="100%"
-          {% if forloop.first %}
-            loading="eager"
-          {% else %}
-            loading="lazy"
-          {% endif %}
-        >
+        {% if slide.settings.first_image.src %}
+          <img
+            src="{{ slide.settings.first_image.src }}"
+            style="object-position: {{ slide.settings.first_image.presentation.focal_point }}"
+            alt="first-img"
+            height="100%"
+            width="100%"
+            {% if forloop.first %}
+              loading="eager"
+            {% else %}
+              loading="lazy"
+            {% endif %}
+          >
+        {% else %}
+          {% render 'misc.image-fallback', icon_size: 60 %}
+        {% endif %}
       </div>
     {% endif %}
     <div
@@ -119,20 +134,24 @@
         </div>
       {% endif %}
     </div>
-    {% if slide.settings.second_image %}
+    {% if show_second_image %}
       <div class="first-img">
-        <img
-          src="{{ slide.settings.second_image.src }}"
-          style="object-position: {{ slide.settings.second_image.presentation.focal_point }}"
-          alt="first-img"
-          height="100%"
-          width="100%"
-          {% if forloop.first %}
-            loading="eager"
-          {% else %}
-            loading="lazy"
-          {% endif %}
-        >
+        {% if slide.settings.second_image.src %}
+          <img
+            src="{{ slide.settings.second_image.src }}"
+            style="object-position: {{ slide.settings.second_image.presentation.focal_point }}"
+            alt="first-img"
+            height="100%"
+            width="100%"
+            {% if forloop.first %}
+              loading="eager"
+            {% else %}
+              loading="lazy"
+            {% endif %}
+          >
+        {% else %}
+          {% render 'misc.image-fallback', icon_size: 60 %}
+        {% endif %}
       </div>
     {% endif %}
   </div>
