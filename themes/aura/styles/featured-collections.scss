@@ -12,7 +12,7 @@
     }
 
     .yc-section-title {
-      font-size: 26px;
+      font-size: var(--yc-heading-size, 26px);
       margin: 30px 0;
     }
   }
@@ -34,6 +34,7 @@
       display: inline-block;
       aspect-ratio: 4/5;
       overflow: hidden; 
+      border-radius: var(--yc-radius, 0);
       transition: 0.3s ease-in-out;
       aspect-ratio: 1/1;
 
@@ -84,5 +85,39 @@
         }
       }
     }
+  }
+}
+
+.yc-featured-collections[data-card-style='overlay'] .collections-list .collection-block {
+  background: var(--yc-card-background, #F5F5F5);
+
+  @include max-screen('md') {
+    &:last-child:nth-child(odd) {
+      grid-column: span 2;
+      aspect-ratio: 2 / 1;
+    }
+  }
+
+  @include breakpoint('lg') {
+    aspect-ratio: 5 / 4;
+  }
+
+  &:hover .collection-thumbnail img {
+    transform: scale(1.06);
+  }
+
+  .collection-details {
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.6), transparent);
+    padding: 48px 20px 18px;
+    transform: none;
+  }
+
+  .collection-name {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  ion-icon {
+    font-size: 20px;
   }
 }

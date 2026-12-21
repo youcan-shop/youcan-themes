@@ -34,6 +34,12 @@
       background-position: {{ block.settings.image.presentation.focal_point }};
     }
 
+    {% if block.settings.image.src == null and block.settings.slide_background %}
+      #yc_slider_{{ id }} .hero-image-{{ forloop.index }} {
+        background: {{ block.settings.slide_background.hex }};
+      }
+    {% endif %}
+
     {%- if block.settings.mobile_image.src -%}
       @media screen and (max-width: 768px) {
         #yc_slider_{{ id }} .hero-image-{{ forloop.index }} {
@@ -67,16 +73,39 @@
               class='content'
               style="--alignment: {{ block.settings.content_alignment }}"
             >
+              {% if block.settings.rating_text.size > 0 %}
+                <div class='slide-rating'>
+                  <span class='stars' aria-hidden='true'>
+                    {% for i in (1..5) %}
+                      <ion-icon name='star'></ion-icon>
+                    {% endfor %}
+                  </span>
+                  {{ block.settings.rating_text }}
+                </div>
+              {% endif %}
               <div class='caption w-full'>{{ block.settings.caption }}</div>
-              {% if block.settings.product %}
+              {% if block.settings.product or block.settings.button_link.size > 0 %}
                 <div class="btn-holder">
                   <a
-                    href='{{ block.settings.product.url }}'
+                    href='{% if block.settings.product %}{{ block.settings.product.url }}{% else %}{{ block.settings.button_link }}{% endif %}'
                     class='yc-btn slide-content-box-button btn-{{ forloop.index }}'
                   >
                     {{ block.settings.button_text | default: 'general.buy_now' | t }}
                   </a>
                 </div>
+              {% endif %}
+              {% if block.settings.highlight_1.size > 0 or block.settings.highlight_2.size > 0 or block.settings.highlight_3.size > 0 %}
+                <ul class='slide-highlights'>
+                  {% for i in (1..3) %}
+                    {% assign highlight_id = 'highlight_' | append: i %}
+                    {% if block.settings[highlight_id].size > 0 %}
+                      <li>
+                        <ion-icon name='checkmark-circle'></ion-icon>
+                        {{ block.settings[highlight_id] }}
+                      </li>
+                    {% endif %}
+                  {% endfor %}
+                </ul>
               {% endif %}
             </div>
           {%- endif %}

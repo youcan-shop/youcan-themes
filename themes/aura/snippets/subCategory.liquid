@@ -3,19 +3,15 @@
 <div class="subcategory-box">
   <a href="{{ subcategory.url }}">
     <div class='thumbnail'>
-      {% if subcategory.image %}
+      {%- if subcategory.image == null or subcategory.image contains '/images/product-default' -%}
+        {%- render 'image-placeholder' -%}
+      {%- else -%}
         <img
           loading='lazy'
           src='{{ subcategory.image }}'
           alt='{{ subcategory.name }}'
         >
-      {% else %}
-        <img
-          loading='lazy'
-          src='{{ 'default_product.jpeg' | asset_url }}'
-          alt='{{ subcategory.name }}'
-        >
-      {% endif %}
+      {%- endif -%}
     </div>
     <div class="name">
       {{ subcategory.name }}

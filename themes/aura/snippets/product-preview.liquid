@@ -6,19 +6,15 @@
   <div class='product-block' onclick="window.location.href='{{ item.url }}'">
 {% endif %}
   <div class='product-thumbnail'>
-    {% if item.thumbnail %}
+    {%- if item.thumbnail == null or item.thumbnail contains '/images/product-default' -%}
+      {%- render 'image-placeholder' -%}
+    {%- else -%}
       <img
         loading='lazy'
         src='{{ item.thumbnail }}'
         alt='{{ item.name }}'
       >
-    {% else %}
-      <img
-        loading='lazy'
-        src='{{ 'default_product.jpeg' | asset_url }}'
-        alt='{{ item.name }}'
-      >
-    {% endif %}
+    {%- endif -%}
     {% if block_settings.tag_text %}
       <div
        class="tag {{ section_settings.tag_position }}"
@@ -31,6 +27,16 @@
 
   <div class='product-details'>
     <span class='product-title'>{{ item.name }}</span>
+    {% if block_settings.benefit_1.size > 0 or block_settings.benefit_2.size > 0 %}
+      <ul class='product-benefits'>
+        {% if block_settings.benefit_1.size > 0 %}
+          <li><ion-icon name='checkmark-circle'></ion-icon>{{ block_settings.benefit_1 }}</li>
+        {% endif %}
+        {% if block_settings.benefit_2.size > 0 %}
+          <li><ion-icon name='checkmark-circle'></ion-icon>{{ block_settings.benefit_2 }}</li>
+        {% endif %}
+      </ul>
+    {% endif %}
   </div>
 
   <div class='prices'>

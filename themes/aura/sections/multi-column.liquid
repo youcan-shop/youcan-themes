@@ -9,22 +9,24 @@
     color: {{ section.settings.text_color.hex }};
   }
 
-  @media screen and (min-width: 1024px) {
-    .multi-column-{{ id }} {
-      padding: 32px 150px;
+  {% unless settings.page_width > 1124 %}
+    @media screen and (min-width: 1024px) {
+      .multi-column-{{ id }} {
+        padding: 32px 150px;
+      }
     }
-  }
 
-  @media screen and (min-width: 1440px) {
-    .multi-column-{{ id }} {
-      padding: 32px 240px;
+    @media screen and (min-width: 1440px) {
+      .multi-column-{{ id }} {
+        padding: 32px 240px;
+      }
     }
-  }
+  {% endunless %}
 
   .multi-column-{{ id }} .yc-section-title{
     text-align: {{ section.settings.section_title_position }};
-    font-weight: 700;
-    font-size: 26px;
+    font-weight: var(--yc-heading-weight, 700);
+    font-size: var(--yc-heading-size, 26px);
     margin: 0 0 20px;
   }
 
@@ -83,6 +85,16 @@
     height: 50px;
   }
 
+  .multi-column-{{ id }} .column-icon-wrapper {
+    width: 64px;
+    height: 64px;
+    border: 0;
+    padding: 0;
+    font-size: 28px;
+    color: {{ section.settings.icon_color.hex | default: 'var(--yc-primary-color)' }};
+    background-color: {{ section.settings.icon_background.hex | default: 'transparent' }};
+  }
+
   @media only screen and (max-width: 576px) {
     .multi-column-{{ id }} .multi-column-blocks {
       grid-template-columns: repeat({{ section.settings.columns_mobile }}, 1fr);
@@ -118,6 +130,10 @@
                 alt='{{ block_setting.heading }}'
               >
             </div>
+          {% elsif block_setting.icon.size > 0 %}
+            <div class="column-image-wrapper column-icon-wrapper">
+              <ion-icon name="{{ block_setting.icon }}"></ion-icon>
+            </div>
           {% else %}
             <div class="column-image-wrapper">
               {% render 'multi-column-svg', svg_index: forloop.index %}
@@ -150,6 +166,46 @@
           "type": "image_picker",
           "label": "t:sections.multi_column.blocks.columnn.image.label",
           "info": "t:sections.multi_column.blocks.columnn.image.info"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "t:sections.multi_column.blocks.columnn.icon.label",
+          "info": "t:sections.multi_column.blocks.columnn.icon.info",
+          "options": [
+            { "label": "t:icons.none", "value": "" },
+            { "label": "t:icons.heart", "value": "heart-outline" },
+            { "label": "t:icons.star", "value": "star-outline" },
+            { "label": "t:icons.leaf", "value": "leaf-outline" },
+            { "label": "t:icons.water", "value": "water-outline" },
+            { "label": "t:icons.sunny", "value": "sunny-outline" },
+            { "label": "t:icons.moon", "value": "moon-outline" },
+            { "label": "t:icons.sparkles", "value": "sparkles-outline" },
+            { "label": "t:icons.flask", "value": "flask-outline" },
+            { "label": "t:icons.flower", "value": "flower-outline" },
+            { "label": "t:icons.flash", "value": "flash-outline" },
+            { "label": "t:icons.battery_charging", "value": "battery-charging-outline" },
+            { "label": "t:icons.phone_portrait", "value": "phone-portrait-outline" },
+            { "label": "t:icons.airplane", "value": "airplane-outline" },
+            { "label": "t:icons.scale", "value": "scale-outline" },
+            { "label": "t:icons.build", "value": "build-outline" },
+            { "label": "t:icons.hammer", "value": "hammer-outline" },
+            { "label": "t:icons.construct", "value": "construct-outline" },
+            { "label": "t:icons.speedometer", "value": "speedometer-outline" },
+            { "label": "t:icons.shield_checkmark", "value": "shield-checkmark-outline" },
+            { "label": "t:icons.ribbon", "value": "ribbon-outline" },
+            { "label": "t:icons.checkmark_circle", "value": "checkmark-circle-outline" },
+            { "label": "t:icons.cube", "value": "cube-outline" },
+            { "label": "t:icons.car", "value": "car-outline" },
+            { "label": "t:icons.cash", "value": "cash-outline" },
+            { "label": "t:icons.refresh", "value": "refresh-outline" },
+            { "label": "t:icons.chatbubble_ellipses", "value": "chatbubble-ellipses-outline" },
+            { "label": "t:icons.call", "value": "call-outline" },
+            { "label": "t:icons.time", "value": "time-outline" },
+            { "label": "t:icons.gift", "value": "gift-outline" },
+            { "label": "t:icons.people", "value": "people-outline" }
+          ],
+          "default": ""
         },
         {
           "id": "heading",
@@ -190,6 +246,16 @@
       "id": "caption_color",
       "label": "t:sections.multi_column.caption_color.label",
       "default": "#000000FF"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "t:sections.multi_column.icon_color.label"
+    },
+    {
+      "type": "color",
+      "id": "icon_background",
+      "label": "t:sections.multi_column.icon_background.label"
     },
     {
       "type": "header",
