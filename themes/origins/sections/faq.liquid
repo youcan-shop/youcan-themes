@@ -1,0 +1,149 @@
+{{ 'faq.css' | asset_url | stylesheet_tag }}
+
+<yc-section style="{% render 'section-vars' %}">
+  <div class="faq">
+    {% render 'section-head' %}
+    <div class="faq-list">
+      {% for block in section.blocks %}
+        <details
+          {% if block.settings.open %}
+            open
+          {% endif %}
+          {{ block.youcan_attributes }}
+        >
+          <summary>
+            {{ block.settings.question }}
+            {% render 'yc-icon', name: 'chevron-down', size: 16 %}
+          </summary>
+          <div class="faq-answer">{{ block.settings.answer }}</div>
+        </details>
+      {% endfor %}
+    </div>
+  </div>
+</yc-section>
+
+{%- schema -%}
+{
+  "label": "t:sections.faq.label",
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:common.blocks.content"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "title",
+      "label": "t:common.content.title",
+      "default": "t:sections.faq.title_default"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:common.content.description"
+    },
+    {
+      "type": "select",
+      "id": "position",
+      "label": "t:common.position.header_position",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:common.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:common.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:common.alignment.right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "t:common.colors.colors"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:common.colors.text_color",
+      "default": "#121212"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:common.colors.background_color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "t:common.spacing.section_spacing"
+    },
+    {
+      "type": "range",
+      "id": "space_top",
+      "label": "t:common.spacing.space_top",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "space_bottom",
+      "label": "t:common.spacing.space_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 50
+    }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "label": "t:sections.faq.question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "t:sections.faq.question",
+          "default": "t:sections.faq.question_default"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "t:sections.faq.answer"
+        },
+        {
+          "type": "checkbox",
+          "id": "open",
+          "label": "t:sections.faq.open",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.faq.label",
+      "category": "t:categories.text",
+      "blocks": [
+        {
+          "type": "question"
+        },
+        {
+          "type": "question"
+        },
+        {
+          "type": "question"
+        }
+      ]
+    }
+  ]
+}
+{%- endschema -%}

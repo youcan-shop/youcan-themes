@@ -46,6 +46,7 @@ if (!customElements.get("yc-countdown-timer")) {
       this.interval = setInterval(() => {
         this.countDownFrom(endDateTime);
       }, 1000);
+      this.countDownFrom(endDateTime);
     }
 
     getPaddedDateTimeString(date, time) {

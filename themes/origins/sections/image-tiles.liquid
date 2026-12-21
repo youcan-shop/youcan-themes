@@ -1,0 +1,241 @@
+{{ 'image-tiles.css' | asset_url | stylesheet_tag }}
+
+<yc-section
+  {% if section.settings.width == 'full' %}
+    data-full
+  {% endif %}
+  style="{% render 'section-vars' %} --tile-columns: {{ section.blocks.size | at_most: 4 }};"
+>
+  {% render 'section-head' %}
+  {% if section.blocks.size > 0 %}
+    <div class="image-tiles" data-layout="{{ section.settings.layout }}" data-ratio="{{ section.settings.aspect_ratio }}">
+      {% for block in section.blocks %}
+        <div class="tile" {{ block.youcan_attributes }}>
+          <div class="tile-media">
+            {% render 'media-placeholder', image: block.settings.image, alt: block.settings.title, index: forloop.index0 %}
+          </div>
+          {% if block.settings.title.size > 0 or block.settings.text.size > 0 or block.settings.button_text.size > 0 %}
+            <div class="tile-content">
+              {% if block.settings.title.size > 0 %}
+                <h3 class="tile-title">{{ block.settings.title }}</h3>
+              {% endif %}
+              {% if block.settings.text.size > 0 %}
+                <p>{{ block.settings.text }}</p>
+              {% endif %}
+              {% if block.settings.button_text.size > 0 %}
+<a href="{{ block.settings.button_url | default: '#' }}" class="yc-btn {{ block.settings.button_style }}">{{ block.settings.button_text }}</a>
+{% endif %}
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</yc-section>
+
+{%- schema -%}
+{
+  "label": "t:sections.image_tiles.label",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "select",
+      "id": "width",
+      "label": "t:common.width",
+      "options": [
+        {
+          "value": "full",
+          "label": "t:common.full_width"
+        },
+        {
+          "value": "boxed",
+          "label": "t:common.boxed"
+        }
+      ],
+      "default": "boxed"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:sections.promo_banner.layout.label",
+      "options": [
+        {
+          "value": "overlay",
+          "label": "t:sections.image_tiles.overlay"
+        },
+        {
+          "value": "below",
+          "label": "t:sections.image_tiles.below"
+        },
+        {
+          "value": "staggered",
+          "label": "t:sections.image_tiles.staggered"
+        }
+      ],
+      "default": "below"
+    },
+    {
+      "type": "select",
+      "id": "aspect_ratio",
+      "label": "t:common.aspect_ratio.aspect_ratio",
+      "options": [
+        {
+          "value": "square",
+          "label": "t:common.aspect_ratio.square"
+        },
+        {
+          "value": "portrait",
+          "label": "t:common.aspect_ratio.portrait"
+        },
+        {
+          "value": "landscape",
+          "label": "t:common.aspect_ratio.landscape"
+        }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "header",
+      "content": "t:common.blocks.content"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "title",
+      "label": "t:common.content.title"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:common.content.description"
+    },
+    {
+      "type": "select",
+      "id": "position",
+      "label": "t:common.position.header_position",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:common.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:common.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:common.alignment.right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "t:common.colors.colors"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:common.colors.text_color",
+      "default": "#121212"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:common.colors.background_color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "t:common.spacing.section_spacing"
+    },
+    {
+      "type": "range",
+      "id": "space_top",
+      "label": "t:common.spacing.space_top",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "space_bottom",
+      "label": "t:common.spacing.space_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 50
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tile",
+      "label": "t:sections.image_tiles.tile",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:common.blocks.image"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "title",
+          "label": "t:common.content.title",
+          "default": "t:sections.image_tiles.title_default"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "t:common.content.description"
+        },
+        {
+          "type": "text",
+          "id": "button_text",
+          "label": "t:common.buttons.button_text"
+        },
+        {
+          "type": "url",
+          "id": "button_url",
+          "label": "t:sections.slideshow.blocks.slide.button_link"
+        },
+        {
+          "type": "select",
+          "id": "button_style",
+          "label": "t:common.buttons.button_style",
+          "options": [
+            {
+              "value": "filled",
+              "label": "t:common.buttons.filled"
+            },
+            {
+              "value": "outline",
+              "label": "t:common.buttons.outline"
+            },
+            {
+              "value": "underlined",
+              "label": "t:common.buttons.underlined"
+            }
+          ],
+          "default": "underlined"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.image_tiles.label",
+      "category": "t:categories.banners",
+      "blocks": [
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile"
+        }
+      ]
+    }
+  ]
+}
+{%- endschema -%}

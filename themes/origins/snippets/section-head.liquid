@@ -1,0 +1,29 @@
+{% comment %}
+  Renders a section heading
+
+  Accepts:
+  - link_label: {String} (Optional) Link label
+  - link_url: {String} (Optional) Link url
+
+  Usage:
+  {% render 'section-head', link_label: '...', link_url: '...' %}
+{% endcomment %}
+
+{% if section.settings.title.size > 0 or section.settings.description.size > 0 %}
+  <yc-section-head
+    data-position="{{ section.settings.position }}"
+    {% if link_label.size > 0 %}
+      data-layout="inline"
+    {% endif %}
+  >
+    {% if section.settings.title.size > 0 %}
+      <h2>{{ section.settings.title }}</h2>
+    {% endif %}
+    {% if section.settings.description.size > 0 %}
+      <p>{{ section.settings.description }}</p>
+    {% endif %}
+    {% if link_label.size > 0 %}
+      <a href="{{ link_url | default: '#' }}" class="yc-btn underlined">{{ link_label }}</a>
+    {% endif %}
+  </yc-section-head>
+{% endif %}

@@ -1,5 +1,5 @@
 yc-header{
-  padding:1em 10%;
+  padding:1em var(--page-gutter);
   display:grid;
   align-items:center;
   grid-template-areas:"left-icons heading icons";
@@ -222,6 +222,31 @@ yc-header[data-bottom-border]{
 
 .localization-form yc-select-content button[data-checked]:not(:hover){
   background-color:transparent;
+}
+
+yc-header[data-overlay]{
+  min-height:78px;
+  margin-block-end:calc(78px * -1);
+  margin-block-end:calc(var(--header-height, 78px) * -1);
+  transition:background-color var(--transition-duration-normal);
+}
+yc-header[data-overlay]:not([data-scrolled]){
+  background-color:transparent;
+  border-color:transparent;
+}
+yc-header[data-overlay]:not([data-scrolled]) .logo a,
+yc-header[data-overlay]:not([data-scrolled]) .links > ul > li > a.link,
+yc-header[data-overlay]:not([data-scrolled]) .links .menu-btn,
+yc-header[data-overlay]:not([data-scrolled]) .links yc-drawer > button,
+yc-header[data-overlay]:not([data-scrolled]) .actions .cart-btn,
+yc-header[data-overlay]:not([data-scrolled]) .actions .search-btn,
+yc-header[data-overlay]:not([data-scrolled]) .actions .localization-form yc-select > button{
+  color:var(--header-overlay-color);
+}
+
+#youcan-section--header:has(yc-header[data-overlay]){
+  position:relative;
+  z-index:2;
 }
 
 #youcan-section--header:has(yc-header[data-sticky]){

@@ -1,0 +1,213 @@
+{{ 'product-tabs.css' | asset_url | stylesheet_tag }}
+{{ 'product-tabs.js' | asset_url | script_tag_deferred }}
+
+<yc-section style="{% render 'section-vars' %} --items-columns: {{ section.settings.product_columns }};">
+  {% render 'section-head' %}
+  <yc-product-tabs data-position="{{ section.settings.position }}">
+    {% if section.blocks.size > 1 %}
+      <div class="tabs" role="tablist" data-style="{{ section.settings.tab_style }}">
+        {% for block in section.blocks %}
+          <button
+            type="button"
+            role="tab"
+            id="tab-{{ section.id }}-{{ forloop.index }}"
+            aria-controls="panel-{{ section.id }}-{{ forloop.index }}"
+            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+            {% unless forloop.first %}
+              tabindex="-1"
+            {% endunless %}
+            {{ block.youcan_attributes }}
+          >
+            {{ block.settings.title | default: block.settings.collection.name }}
+          </button>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% for block in section.blocks %}
+      {% assign collection = block.settings.collection %}
+      <div
+        role="tabpanel"
+        id="panel-{{ section.id }}-{{ forloop.index }}"
+        aria-labelledby="tab-{{ section.id }}-{{ forloop.index }}"
+        {% unless forloop.first %}
+          hidden
+        {% endunless %}
+      >
+        <ul class="items-grid">
+          {% if collection %}
+            {% for item in collection.products limit: section.settings.max_products %}
+              <li>{% render 'product-card', product: item %}</li>
+            {% endfor %}
+          {% else %}
+            {% for _ in (1..section.settings.max_products) %}
+              <li>{% render 'product-card', product: null %}</li>
+            {% endfor %}
+          {% endif %}
+        </ul>
+        {% if section.settings.show_view_more %}
+          <a href="{{ collection.url | default: '/collections/all' }}" class="yc-btn outline">{{ 'general.show_all_button' | t }}</a>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </yc-product-tabs>
+</yc-section>
+
+{%- schema -%}
+{
+  "label": "t:sections.product_tabs.label",
+  "max_blocks": 5,
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:common.blocks.content"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "title",
+      "label": "t:common.content.title",
+      "default": "t:sections.product_tabs.title_default"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:common.content.description"
+    },
+    {
+      "type": "select",
+      "id": "position",
+      "label": "t:common.position.header_position",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:common.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:common.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:common.alignment.right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "tab_style",
+      "label": "t:sections.product_tabs.tab_style.label",
+      "options": [
+        {
+          "value": "text",
+          "label": "t:sections.product_tabs.tab_style.text"
+        },
+        {
+          "value": "button",
+          "label": "t:sections.product_tabs.tab_style.button"
+        }
+      ],
+      "default": "text"
+    },
+    {
+      "type": "range",
+      "id": "max_products",
+      "label": "t:sections.product_tabs.max_products",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "product_columns",
+      "label": "t:common.product.columns",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_more",
+      "label": "t:sections.product_tabs.show_view_more",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:common.colors.colors"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:common.colors.text_color",
+      "default": "#121212"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:common.colors.background_color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "t:common.spacing.section_spacing"
+    },
+    {
+      "type": "range",
+      "id": "space_top",
+      "label": "t:common.spacing.space_top",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "space_bottom",
+      "label": "t:common.spacing.space_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 50
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tab",
+      "label": "t:sections.product_tabs.tab",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:common.content.title",
+          "default": "t:sections.product_tabs.tab_default"
+        },
+        {
+          "type": "category",
+          "id": "collection",
+          "label": "t:common.collection.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.product_tabs.label",
+      "category": "t:categories.products",
+      "blocks": [
+        {
+          "type": "tab"
+        },
+        {
+          "type": "tab"
+        },
+        {
+          "type": "tab"
+        }
+      ]
+    }
+  ]
+}
+{%- endschema -%}
