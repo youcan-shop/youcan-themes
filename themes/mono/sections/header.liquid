@@ -141,6 +141,19 @@
     </div>
 
     {% render 'misc.menu-drawer' %}
+    {%- if store.customer_accounts_enabled -%}
+      <a
+        class="account-trigger"
+        ui-slot="button"
+        data-mode="3d"
+        data-size="md"
+        data-as-icon
+        aria-label="{{ 'account.title' | t }}"
+        href="{{ routes.account_url | default: '/account' }}"
+      >
+        {% render 'misc.icon', name: 'hgi-user' %}
+      </a>
+    {%- endif -%}
   {% endif %}
 
   {% if template.name == 'product' and section.settings.layout != 'bar' %}
