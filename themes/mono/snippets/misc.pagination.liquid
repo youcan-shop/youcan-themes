@@ -1,9 +1,27 @@
 {% comment %}
   Renders a set of pagination controls
 
+  Accepts:
+  - current: {Number} (optional) The index of the currently viewed page
+  - last: {Number} (optional) The index of the last available page
+  - base: {String} (optional) Page URL the param is added to
+  - param: {String} (optional) Page query parameter, builds the links from base
+
   Usage:
   {% render 'misc.pagination'  %}
 {% endcomment %}
+
+{%- liquid
+  assign previous_url = previous_page
+  assign next_url = next_page
+  if param != blank
+    assign page_base = base | append: '?' | append: param | append: '='
+    assign previous_number = current | minus: 1
+    assign next_number = current | plus: 1
+    assign previous_url = page_base | append: previous_number
+    assign next_url = page_base | append: next_number
+  endif
+-%}
 
 {% if last > 1 %}
   <div class="pagination">
@@ -12,12 +30,12 @@
       data-mode="3d"
       data-size="md"
       data-flip-icon-in-rtl
-      href="{{ previous_page }}"
+      href="{{ previous_url }}"
       {% if current == 1 %}
         aria-disabled="true"
       {% endif %}
     >
-      {% render 'misc.icon', name: ' hgi-arrow-left-01' %}
+      {% render 'misc.icon', name: 'hgi-arrow-left-01' %}
       {{ 'general.previous' | t }}
     </a>
     <a
@@ -25,13 +43,13 @@
       data-mode="3d"
       data-size="md"
       data-flip-icon-in-rtl
-      href="{{ next_page }}"
+      href="{{ next_url }}"
       {% if current >= last %}
         aria-disabled="true"
       {% endif %}
     >
       {{ 'general.next' | t }}
-      {% render 'misc.icon', name: ' hgi-arrow-right-01' %}
+      {% render 'misc.icon', name: 'hgi-arrow-right-01' %}
     </a>
   </div>
 {% endif %}
