@@ -1,0 +1,11 @@
+{%- capture ends_at_date -%}
+  {{ section.settings.countdown_year }}-{{ section.settings.countdown_month }}-{{ section.settings.countdown_day }} {{ section.settings.countdown_hour }}:{{ section.settings.countdown_minute }}
+{%- endcapture -%}
+{%- assign ends_at = ends_at_date | strip | date: '%s' | plus: 0 -%}
+{%- assign now = 'now' | date: '%s' | plus: 0 -%}
+
+{% if ends_at > now %}
+  <div class="yc-countdown">
+    {% render 'countdown', section_settings: section.settings %}
+  </div>
+{% endif %}

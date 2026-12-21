@@ -1,0 +1,32 @@
+<div class="compact-card">
+  <a class="media" href="{{ product.url | default: '#' }}" tabindex="-1">
+    {% if product.thumbnail == null or product.thumbnail contains '/images/product-default' %}
+      {% render 'image-placeholder' %}
+    {% else %}
+      <img src="{{ product.thumbnail }}" alt="{{ product.name }}" loading="lazy">
+    {% endif %}
+  </a>
+  <div class="info">
+    <a class="name" href="{{ product.url | default: '#' }}">{{ product.name | default: 'general.product' | t }}</a>
+    <div class="amounts">
+      <span class="price">{{ product.price | default: 19.99 | money }}</span>
+      {% if product.compare_at_price %}
+        <del>{{ product.compare_at_price | money }}</del>
+      {% endif %}
+    </div>
+  </div>
+  {% if settings.direct_add_to_cart and product.variants.size == 1 and product.skip_to_checkout == false %}
+    <button
+      class="action"
+      type="button"
+      aria-label="{{ 'general.add_to_cart' | t }}"
+      onclick="directAddToCart(event, '{{ product.variants[0].id }}')"
+    >
+      <ion-icon name="add-outline"></ion-icon>
+    </button>
+  {% elsif product %}
+    <a class="action" href="{{ product.url }}" aria-label="{{ 'general.buy_now' | t }}">
+      <ion-icon name="cart-outline"></ion-icon>
+    </a>
+  {% endif %}
+</div>

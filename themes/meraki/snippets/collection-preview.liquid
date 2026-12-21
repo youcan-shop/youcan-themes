@@ -3,19 +3,15 @@
   {{ block.youcan_attributes }}
 >
   <div class='collection-thumbnail'>
-    {% if category.image %}
+    {%- if category.image == null or category.image contains '/images/product-default' -%}
+      {%- render 'image-placeholder' -%}
+    {%- else -%}
       <img
         loading='lazy'
         src='{{ category.image }}'
         alt='{{ category.name }}'
       >
-    {% else %}
-      <img
-        loading='lazy'
-        src='{{ 'default_product.jpeg' | asset_url }}'
-        alt='{{ category.name }}'
-      >
-    {% endif %}
+    {%- endif -%}
     <div class='collection-details'>
       <span class='collection-title'>{{ category.name }}</span>
     </div>

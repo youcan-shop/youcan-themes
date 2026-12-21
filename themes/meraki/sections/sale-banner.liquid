@@ -1,0 +1,196 @@
+{{ 'section.css' | asset_url | stylesheet_tag }}
+{{ 'sale-banner.css' | asset_url | stylesheet_tag }}
+{{ 'countdown.css' | asset_url | stylesheet_tag }}
+
+{% style %}
+  .yc-section-{{ section.id }} {
+    --section-background: {{ section.settings.background_color.hex }};
+    --section-color: {{ section.settings.text_color.hex }};
+    --section-accent: {{ section.settings.accent_color.hex }};
+    --section-space-top: {{ section.settings.space_top }}px;
+    --section-space-bottom: {{ section.settings.space_bottom }}px;
+    --card-background: {{ section.settings.card_color.hex }};
+    --button-background: {{ section.settings.button_background_color.hex }};
+    --button-color: {{ section.settings.button_text_color.hex }};
+  }
+{% endstyle %}
+
+<section class="yc-section yc-section-{{ section.id }} yc-sale-banner">
+  <div class="container">
+
+    <div class="banner">
+      <div class="info">
+        {% if section.settings.eyebrow.size > 0 %}
+          <span class="label">{{ section.settings.eyebrow }}</span>
+        {% endif %}
+        <h2 class="yc-section-title">{{ section.settings.heading }}</h2>
+        {% if section.settings.description.size > 0 %}
+          <p class="description">{{ section.settings.description }}</p>
+        {% endif %}
+        {% render 'countdown-box' %}
+        {% if section.settings.button_text.size > 0 %}
+          <a class="button" href="{{ section.settings.button_link | default: '#' }}">{{ section.settings.button_text }}</a>
+        {% endif %}
+      </div>
+      <div class="media">
+        {% render 'section-image', image: section.settings.image, alt: section.settings.heading %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "label": "t:sections.sale_banner.label",
+  "templates": [
+    "index",
+    "product",
+    "page"
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:common.headers.content"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:common.image"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:common.eyebrow"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:common.heading",
+      "default": "t:sections.sale_banner.default.heading"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:common.description"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "t:common.button_text",
+      "default": "t:sections.sale_banner.default.button"
+    },
+    {
+      "type": "text",
+      "id": "button_link",
+      "label": "t:common.button_link"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.countdown"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:sections.sale_banner.countdown_info"
+    },
+    {
+      "type": "text",
+      "id": "countdown_message",
+      "label": "t:sections.sale_banner.countdown_message"
+    },
+    {
+      "type": "number",
+      "id": "countdown_day",
+      "label": "t:sections.sale_banner.countdown_day",
+      "default": 1
+    },
+    {
+      "type": "number",
+      "id": "countdown_month",
+      "label": "t:sections.sale_banner.countdown_month",
+      "default": 1
+    },
+    {
+      "type": "number",
+      "id": "countdown_year",
+      "label": "t:sections.sale_banner.countdown_year",
+      "default": 2027
+    },
+    {
+      "type": "number",
+      "id": "countdown_hour",
+      "label": "t:sections.sale_banner.countdown_hour",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "countdown_minute",
+      "label": "t:sections.sale_banner.countdown_minute",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:common.colors.background_color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "card_color",
+      "label": "t:common.colors.card_color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:common.colors.text_color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "button_background_color",
+      "label": "t:common.colors.button_background_color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "t:common.colors.button_text_color",
+      "default": "#16191B"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.spacing"
+    },
+    {
+      "type": "range",
+      "id": "space_top",
+      "label": "t:common.space_top",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "space_bottom",
+      "label": "t:common.space_bottom",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.sale_banner.label",
+      "category": "t:categories.banners"
+    }
+  ]
+}
+{% endschema %}
