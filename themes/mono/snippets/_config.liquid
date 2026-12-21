@@ -35,6 +35,9 @@
   Global Styles (layout + components)
 {% endcomment %}
 {{ 'main.css' | asset_url | stylesheet_tag }}
+{% if settings.page_width == 'wide' %}
+  {{ 'layout.wide.css' | asset_url | stylesheet_tag }}
+{% endif %}
 
 {% comment %}
   Icons
@@ -44,11 +47,17 @@
 {% comment %}
   Font (default: DM Sans | Almarai)
 {% endcomment %}
+{% assign body_font = settings.body_font %}
+{% assign heading_font = settings.heading_font %}
+{% if settings.heading_weight == 'bold' or settings.heading_weight == 'black' %}
+  {% assign body_font = body_font | append: ':400,500,700' %}
+  {% assign heading_font = heading_font | append: ':400,500,700,800,900' %}
+{% endif %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link
   rel="stylesheet"
-  href="https://fonts.googleapis.com/css?family={{ settings.body_font }}|{{ settings.heading_font }}"
+  href="https://fonts.googleapis.com/css?family={{ body_font }}|{{ heading_font }}"
 >
 
 {% style %}
@@ -70,10 +79,56 @@
         --radius-section: var(--radius-20);
     {% endcase %}
 
+    /* Outline */
+    {% case settings.outline_style %}
+      {% when 'medium' %}
+        --outline-width: 2px;
+      {% when 'bold' %}
+        --outline-width: 3px;
+    {% endcase %}
+
+    /* Shadow */
+    {% case settings.shadow_style %}
+      {% when 'none' %}
+        --shadow-offset: 0px;
+      {% when 'deep' %}
+        --shadow-offset: 6px;
+    {% endcase %}
+
+    /* Headings */
+    {% case settings.heading_weight %}
+      {% when 'bold' %}
+        --font-weight-heading: 700;
+        --font-weight-title: 700;
+      {% when 'black' %}
+        --font-weight-heading: 900;
+        --font-weight-title: 900;
+    {% endcase %}
+    {% if settings.heading_case == 'uppercase' %}
+      --heading-case: uppercase;
+    {% endif %}
+    {% case settings.section_title_size %}
+      {% when 'medium' %}
+        --font-section-title: var(--font-weight-title) 22px/1.2 var(--font-heading-family);
+      {% when 'large' %}
+        --font-section-title: var(--font-weight-title) clamp(24px, 3vw, 40px)/1.1 var(--font-heading-family);
+    {% endcase %}
+
+    {% if settings.custom_button_color %}
+      --color-accent: {{ settings.button_color.hex }};
+      {% assign button_brightness = settings.button_color | color_brightness %}
+      {% if button_brightness > 118 %}
+        --color-on-accent: #121212;
+      {% else %}
+        --color-on-accent: #ffffff;
+      {% endif %}
+    {% endif %}
+
     /* Colors */
     --brand-lightness: {{ settings.brand_color.lightness | divided_by: 100.0 }};
     --brand-chroma: {{ settings.brand_color.chroma }};
     --brand-hue: {{ settings.brand_color.oklch_hue }};
+    {% render 'misc.solid-color', color: settings.brand_color %}
   }
 
   {% if settings.background_image %}

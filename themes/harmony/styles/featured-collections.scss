@@ -5,8 +5,9 @@
     display: flex;
 
     .yc-section-title {
-      font-size: 32px;
-      font-weight: 400;
+      font-family: var(--yc-heading-font, inherit);
+      font-size: var(--yc-heading-size, 32px);
+      font-weight: var(--yc-heading-weight, 400);
       color: #333;
       margin: 24px 0;
     }
@@ -31,7 +32,7 @@
       transition: 0.3s ease-in-out;
       aspect-ratio: 1/1;
       border: 1px solid #E6E6E6;
-      border-radius: 5px;
+      border-radius: var(--yc-radius, 5px);
 
       .collection-details, .collection-thumbnail img {
           transition: all 0.3s ease-in-out;
@@ -82,4 +83,99 @@
       }
     }
   }
+}
+
+.yc-featured-collections[data-card-style='overlay'] .collections-list .collection-block {
+  background: var(--yc-card-background, #F5F5F5);
+
+  @include max-screen('md') {
+    &:last-child:nth-child(odd) {
+      grid-column: span 2;
+      aspect-ratio: 2 / 1;
+    }
+  }
+
+  @include breakpoint('lg') {
+    aspect-ratio: 5 / 4;
+  }
+
+  &:hover .collection-thumbnail img {
+    transform: scale(1.06);
+  }
+
+  .collection-details {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: white;
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.6), transparent);
+    padding: 48px 20px 18px;
+    transform: none;
+  }
+
+  .collection-name {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  ion-icon {
+    font-size: 20px;
+  }
+}
+
+.yc-featured-collections[data-card-style='round'] .collections-list {
+  gap: 20px 12px;
+
+  @include max-screen('lg') {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @include breakpoint('lg') {
+    gap: 28px;
+  }
+
+  .collection-block {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+    aspect-ratio: auto;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+
+    &:hover .collection-thumbnail img {
+      transform: scale(1.06);
+    }
+  }
+
+  .collection-thumbnail {
+    position: static;
+    height: auto;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 50%;
+    background-color: var(--yc-card-background, #F5F5F5);
+  }
+
+  .collection-details {
+    position: static;
+    padding: 0;
+    background: none;
+    transform: none;
+  }
+
+  .collection-name {
+    color: var(--yc-neutral-color);
+    font-size: 15px;
+    font-weight: 600;
+
+    @include breakpoint('md') {
+      font-size: 17px;
+    }
+  }
+}
+
+.yc-featured-collections:not([data-card-style='default']) .yc-featured-container .yc-section-title {
+  color: var(--yc-neutral-color);
 }

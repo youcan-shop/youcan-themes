@@ -15,8 +15,23 @@
   }
 
   .section-slider-{{ id }} #yc_slider_{{ id }} .content {
-    background-color: {{ section.settings.slider_overlay_background_color.hex }};
+    {% if section.settings.content_style == 'split' %}
+      color: {{ section.settings.caption_text_color.hex }};
+    {% else %}
+      background-color: {{ section.settings.slider_overlay_background_color.hex }};
+    {% endif %}
   }
+
+  {% if section.settings.content_style == 'banner' %}
+    .section-slider-{{ id }} #yc_slider_{{ id }} .content {
+      background: linear-gradient(
+        {% if settings.theme_direction == 'rtl' %}270deg{% else %}90deg{% endif %},
+        {{ section.settings.slider_overlay_background_color.hex }},
+        transparent 75%
+      );
+      color: {{ section.settings.caption_text_color.hex }};
+    }
+  {% endif %}
 
   .section-slider-{{ id }} .yc-slider__desktop .caption > * {
     color: {{ section.settings.caption_text_color.hex }};
@@ -32,7 +47,11 @@
 {{ 'mobile-slider.css' | asset_url | stylesheet_tag }}
 {{ 'splide.min.js' | asset_url | script_tag }}
 
-<section class="section-slider-{{ id }}">
+<section
+  class="section-slider-{{ id }}"
+  data-content-style="{{ section.settings.content_style | default: 'default' }}"
+  data-arrows="{{ section.settings.slider_arrows }}"
+>
   {% render 'slider', blocks: section.blocks, id: id, view: 'desktop', slider_pagination: section.settings.slider_pagination %}
   {% render 'slider', blocks: section.blocks, id: id, view: 'mobile', slider_mobile_pagination: section.settings.slider_mobile_pagination %}
 </section>
@@ -48,7 +67,7 @@
       type: '{{ section.settings.slider_transition_type }}',
       arrows: '{% if section.settings.slider_arrows %}1{% endif %}' ? true : false,
       autoplay: '{% if section.settings.slider_autoplay %}1{% endif %}' ? true : false,
-      cover: true,
+      cover: '{{ section.settings.content_style }}' !== 'split',
       pagination: '{% if section.settings.slider_pagination %}1{% endif %}' ? true : false,
       pauseOnHover: '{% if section.settings.slider_pause_on_hover %}1{% endif %}' ? true : false,
       pauseOnFocus: '{% if section.settings.slider_pause_on_focus %}1{% endif %}' ? true : false,
@@ -65,7 +84,7 @@
       type: '{{ section.settings.slider_mobile_transition_type }}',
       autoplay: '{% if section.settings.slider_mobile_autoplay %}1{% endif %}' ? true : false,
       arrows: false,
-      cover: true,
+      cover: '{{ section.settings.content_style }}' !== 'split',
       pagination: '{% if section.settings.slider_mobile_pagination %}1{% endif %}' ? true : false,
       height: `{{ section.settings.slider_mobile_height_percentage }}vh`,
       interval: '{{ section.settings.slider_mobile_timeout | times: 1000 }}',
@@ -99,6 +118,17 @@
       "id": "caption_text_color",
       "label": "t:sections.desktop_slider.caption_text_color.label",
       "default": "#000"
+    },
+    {
+      "type": "select",
+      "id": "content_style",
+      "label": "t:sections.desktop_slider.content_style.label",
+      "options": [
+        { "label": "t:globals.layout_and_shapes.default", "value": "default" },
+        { "label": "t:sections.desktop_slider.content_style.options.banner", "value": "banner" },
+        { "label": "t:sections.desktop_slider.content_style.options.split", "value": "split" }
+      ],
+      "default": "default"
     },
     {
       "type": "color",
@@ -272,6 +302,23 @@
           "info": "t:sections.desktop_slider.blocks.image_picker.mobile_image.info"
         },
         {
+          "type": "color",
+          "id": "slide_background",
+          "label": "t:sections.desktop_slider.blocks.image_picker.slide_background.label",
+          "info": "t:sections.desktop_slider.blocks.image_picker.slide_background.info"
+        },
+        {
+          "type": "text",
+          "id": "rating_text",
+          "label": "t:sections.desktop_slider.blocks.image_picker.rating_text.label"
+        },
+        {
+          "type": "checkbox",
+          "id": "hide_stars",
+          "label": "t:sections.desktop_slider.blocks.image_picker.show_stars.label",
+          "default": false
+        },
+        {
           "type": "richtext",
           "id": "caption",
           "label": "t:sections.desktop_slider.blocks.image_picker.caption.label"
@@ -305,6 +352,27 @@
           "type": "product",
           "id": "product",
           "label": "t:sections.desktop_slider.blocks.image_picker.product.label"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "t:sections.desktop_slider.blocks.image_picker.button_link.label",
+          "info": "t:sections.desktop_slider.blocks.image_picker.button_link.info"
+        },
+        {
+          "type": "text",
+          "id": "highlight_1",
+          "label": "t:sections.desktop_slider.blocks.image_picker.highlight_1.label"
+        },
+        {
+          "type": "text",
+          "id": "highlight_2",
+          "label": "t:sections.desktop_slider.blocks.image_picker.highlight_2.label"
+        },
+        {
+          "type": "text",
+          "id": "highlight_3",
+          "label": "t:sections.desktop_slider.blocks.image_picker.highlight_3.label"
         },
         {
           "type": "color",

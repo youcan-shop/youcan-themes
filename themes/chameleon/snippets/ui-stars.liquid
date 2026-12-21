@@ -1,0 +1,15 @@
+{% comment %}
+  Renders a star rating
+
+  Accepts:
+  - rating: {Number} Filled stars, from 1 to 5
+
+  Usage:
+  {% render 'ui-stars', rating: 5 %}
+{% endcomment %}
+
+<span ui-stars role="img" aria-label="{{ rating }} / 5">
+  {% for star in (1..5) %}
+    <span {% if star > rating %}data-empty{% endif %}>{% render 'ui-icon', name: 'star', size: 18, filled: true %}</span>
+  {% endfor %}
+</span>

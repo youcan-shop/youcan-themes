@@ -1,0 +1,32 @@
+{{ 'misc.product-pill.css' | asset_url | stylesheet_tag }}
+
+{% comment %}
+  Renders a compact product link
+
+  Accepts:
+  - product: {Object} Product
+  - show_price: {Boolean} (optional) Show the price
+  - icon: {String} (optional) Icon
+
+  Usage:
+  {% render 'misc.product-pill', product: product %}
+{% endcomment %}
+
+{% assign placeholder = 'product.title' | t %}
+{% assign icon = icon | default: 'hgi-arrow-right-01' %}
+<a class="product-pill" href="{{ product.url | default: '#' }}">
+  <span class="thumb">
+    {% if product.preview_image %}
+      <img src="{{ product.preview_image.medium }}" alt="{{ product.name }}" loading="lazy">
+    {% else %}
+      {% render 'misc.image-fallback', icon_size: 16 %}
+    {% endif %}
+  </span>
+  <span class="info">
+    <span class="name">{{ product.name | default: placeholder }}</span>
+    {% if show_price %}
+      <span class="price">{{ product.price | default: 0 | money }}</span>
+    {% endif %}
+  </span>
+  <span class="icon">{% render 'misc.icon', name: icon, size: 16 %}</span>
+</a>

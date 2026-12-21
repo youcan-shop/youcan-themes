@@ -75,11 +75,15 @@
             {% endif %}
               <div class="product-slider">
                 <div class='product-thumbnail'>
-                  <img
-                    loading='lazy'
-                    src='{%- if block.settings.product.thumbnail -%} {{ block.settings.product.thumbnail }} {%- else -%} {{ 'default_product.jpeg' | asset_url }} {%- endif -%}'
-                    alt='{{ block.settings.product.name }}'
-                    >
+                  {%- if block.settings.product.thumbnail == null or block.settings.product.thumbnail contains '/images/product-default' -%}
+                    {%- render 'image-placeholder' -%}
+                  {%- else -%}
+                    <img
+                      loading='lazy'
+                      src='{{ block.settings.product.thumbnail }}'
+                      alt='{{ block.settings.product.name }}'
+                      >
+                  {%- endif -%}
                     {% if block.settings.tag_text %}
                       <div
                         class="tag {{ section_settings.tag_position }}"

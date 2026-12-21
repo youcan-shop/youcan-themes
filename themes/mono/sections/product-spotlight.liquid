@@ -1,0 +1,173 @@
+{{ 'section.product-spotlight.css' | asset_url | stylesheet_tag }}
+{{ 'misc.edges.css' | asset_url | stylesheet_tag }}
+
+{{ 'section.product-spotlight.js' | asset_url | script_tag_deferred }}
+
+{% if section.settings.custom_color %}
+  {% style %}
+    #youcan-section--{{ section.id }}:has([ui-section="product-spotlight"]) {
+      --brand-lightness: {{ section.settings.color.lightness | divided_by: 100.0 }};
+      --brand-chroma: {{ section.settings.color.chroma }};
+      --brand-hue: {{ section.settings.color.oklch_hue }};
+      {% render 'misc.solid-color', color: section.settings.color %}
+    }
+  {% endstyle %}
+{% endif %}
+
+<ui-product-spotlight
+  ui-section="product-spotlight"
+  data-edge="{{ section.settings.edge }}"
+  {% if section.settings.custom_color %}
+    data-custom-color
+    data-theme="{{ section.settings.theme }}"
+  {% endif %}
+>
+  {% if section.settings.heading != blank or section.settings.description != blank %}
+    <div class="head">
+      {% if section.settings.heading != blank %}
+        <h2 class="title">{{ section.settings.heading }}</h2>
+      {% endif %}
+      {% if section.settings.description != blank %}
+        <p>{{ section.settings.description }}</p>
+      {% endif %}
+    </div>
+  {% endif %}
+  {% if section.blocks.size %}
+    <ul class="list">
+      {% for block in section.blocks %}
+        {% assign product = block.settings.product %}
+        {% assign default_variant = product.selected_or_first_available_variant %}
+        {% assign price = default_variant.price | default: product.price | default: 0 %}
+        {% assign compare_at_price = default_variant.compare_at_price | default: product.compare_at_price %}
+        {% assign default_title = 'general.product' | t | append: ' ' | append: forloop.index %}
+        {% assign title = product.name | default: default_title %}
+        <li class="product-item" {{ block.youcan_attributes }}>
+          <a class="media" href="{{ product.url | default: '#' }}" title="{{ title | escape }}" data-aspect-ratio="{{ section.settings.aspect_ratio }}">
+            {% if product.preview_image %}
+              <img src="{{ product.preview_image.original }}" alt="{{ title | escape }}" height="100%" width="100%" loading="lazy">
+            {% elsif product == nil %}
+              {%- assign placeholder_name = forloop.index0 | modulo: 5 | plus: 1 | prepend: 'product-' | append: '-transparent' -%}
+              {{ placeholder_name | placeholder_svg_tag }}
+            {% else %}
+              {% render 'misc.image-fallback', type: 'product', icon_size: 56 %}
+            {% endif %}
+            {% render 'misc.product-badge' %}
+          </a>
+          <div class="info">
+            <a class="name" href="{{ product.url | default: '#' }}">{{ title }}</a>
+            <div class="price">
+              <span>{{ price | money }}</span>
+              {% if compare_at_price %}
+                <span class="compare-at">{{ compare_at_price | money }}</span>
+              {% endif %}
+            </div>
+            <a class="action" ui-slot="button" data-mode="filled" data-size="md" href="{{ product.url | default: '#' }}">
+              {{- 'general.view' | t -}}
+            </a>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+    {% if section.blocks.size > 1 %}
+      <div class="arrows">
+        <button class="previous" ui-slot="button" data-mode="3d" data-size="md" data-as-icon data-flip-icon-in-rtl aria-label="Previous">
+          {% render 'misc.icon', name: 'hgi-arrow-left-01' %}
+        </button>
+        <button class="next" ui-slot="button" data-mode="3d" data-size="md" data-as-icon data-flip-icon-in-rtl aria-label="Next">
+          {% render 'misc.icon', name: 'hgi-arrow-right-01' %}
+        </button>
+      </div>
+    {% endif %}
+  {% else %}
+    {% render 'misc.empty', type: 'block' %}
+  {% endif %}
+</ui-product-spotlight>
+
+{% schema %}
+{
+  "label": "t:sections.product_spotlight.label",
+  "limit": 2,
+  "max_blocks": 10,
+  "settings": [
+    { "type": "header", "content": "t:common.headers.header" },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:common.header.heading",
+      "default": "t:sections.product_spotlight.default.heading"
+    },
+    { "type": "text", "id": "description", "label": "t:common.header.description" },
+    {
+      "type": "select",
+      "id": "aspect_ratio",
+      "label": "t:common.aspect_ratio.label",
+      "options": [
+        { "label": "t:common.aspect_ratio.options.square", "value": "square" },
+        { "label": "t:common.aspect_ratio.options.portrait", "value": "portrait" },
+        { "label": "t:common.aspect_ratio.options.landscape", "value": "landscape" }
+      ],
+      "default": "square"
+    },
+    { "type": "header", "content": "t:common.headers.appearance" },
+    {
+      "type": "checkbox",
+      "id": "custom_color",
+      "label": "t:common.custom_color.label",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "color",
+      "label": "t:common.custom_color.color",
+      "default": "#121212",
+      "visible_if": { "setting_id": "custom_color", "value": true }
+    },
+    {
+      "type": "select",
+      "id": "theme",
+      "label": "t:common.custom_color.theme.label",
+      "options": [
+        { "label": "t:common.custom_color.theme.options.light", "value": "light" },
+        { "label": "t:common.custom_color.theme.options.dark", "value": "dark" },
+        { "label": "t:common.custom_color.theme.options.solid", "value": "solid" }
+      ],
+      "default": "light",
+      "visible_if": { "setting_id": "custom_color", "value": true }
+    },
+    {
+      "type": "select",
+      "id": "edge",
+      "label": "t:common.edge.label",
+      "options": [
+        { "label": "t:common.edge.options.none", "value": "none" },
+        { "label": "t:common.edge.options.wave", "value": "wave" },
+        { "label": "t:common.edge.options.zigzag", "value": "zigzag" },
+        { "label": "t:common.edge.options.scallop", "value": "scallop" }
+      ],
+      "default": "none"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "label": "t:common.headers.product",
+      "settings": [
+        { "type": "product", "id": "product", "label": "t:common.headers.item" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.product_spotlight.label",
+      "category": "t:categories.products",
+      "blocks": [
+        { "type": "product" },
+        { "type": "product" },
+        { "type": "product" },
+        { "type": "product" },
+        { "type": "product" }
+      ]
+    }
+  ]
+}
+{% endschema %}

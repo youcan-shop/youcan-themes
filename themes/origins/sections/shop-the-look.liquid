@@ -1,0 +1,178 @@
+{{ 'shop-the-look.css' | asset_url | stylesheet_tag }}
+{{ 'shop-the-look.js' | asset_url | script_tag_deferred }}
+
+<yc-section style="{% render 'section-vars' %}">
+  <yc-shop-the-look>
+    <div class="look-media" data-ratio="{{ section.settings.aspect_ratio }}">
+      {% render 'media-placeholder', image: section.settings.image, alt: section.settings.title, index: 2 %}
+      {% for block in section.blocks %}
+        {% assign default_title = 'general.shop_now' | t %}
+        <button
+          type="button"
+          class="hotspot"
+          aria-label="{{ block.settings.product.name | default: default_title | escape }}"
+          aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+          style="left: {{ block.settings.x }}%; top: {{ block.settings.y }}%;"
+          {{ block.youcan_attributes }}
+        ></button>
+      {% endfor %}
+    </div>
+    <div class="look-content">
+      {% if section.settings.title.size > 0 %}
+        <h2>{{ section.settings.title }}</h2>
+      {% endif %}
+      {% if section.settings.description.size > 0 %}
+        <p>{{ section.settings.description }}</p>
+      {% endif %}
+      {% for block in section.blocks %}
+        <div
+          class="look-product"
+          {% unless forloop.first %}
+            hidden
+          {% endunless %}
+        >
+          {% render 'product-card', product: block.settings.product %}
+        </div>
+      {% endfor %}
+      {% if section.blocks.size > 1 %}
+        <div class="look-arrows">
+          <button type="button" class="icon" data-size="sm" data-step="-1" aria-label="previous">{% render 'yc-icon', name: 'arrow-left', size: 15 %}</button>
+          <button type="button" class="icon" data-size="sm" data-step="1" aria-label="next">{% render 'yc-icon', name: 'arrow-right', size: 15 %}</button>
+        </div>
+      {% endif %}
+    </div>
+  </yc-shop-the-look>
+</yc-section>
+
+{%- schema -%}
+{
+  "label": "t:sections.shop_the_look.label",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:common.blocks.image"
+    },
+    {
+      "type": "select",
+      "id": "aspect_ratio",
+      "label": "t:common.aspect_ratio.aspect_ratio",
+      "options": [
+        {
+          "value": "square",
+          "label": "t:common.aspect_ratio.square"
+        },
+        {
+          "value": "portrait",
+          "label": "t:common.aspect_ratio.portrait"
+        },
+        {
+          "value": "landscape",
+          "label": "t:common.aspect_ratio.landscape"
+        }
+      ],
+      "default": "landscape"
+    },
+    {
+      "type": "header",
+      "content": "t:common.blocks.content"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "title",
+      "label": "t:common.content.title",
+      "default": "t:sections.shop_the_look.title_default"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:common.content.description"
+    },
+    {
+      "type": "header",
+      "content": "t:common.colors.colors"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:common.colors.text_color",
+      "default": "#121212"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:common.colors.background_color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "t:common.spacing.section_spacing"
+    },
+    {
+      "type": "range",
+      "id": "space_top",
+      "label": "t:common.spacing.space_top",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "space_bottom",
+      "label": "t:common.spacing.space_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 50
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "label": "t:common.blocks.product",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "t:common.product.label"
+        },
+        {
+          "type": "range",
+          "id": "x",
+          "label": "t:sections.shop_the_look.x",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "y",
+          "label": "t:sections.shop_the_look.y",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.shop_the_look.label",
+      "category": "t:categories.products",
+      "blocks": [
+        {
+          "type": "product"
+        }
+      ]
+    }
+  ]
+}
+{%- endschema -%}

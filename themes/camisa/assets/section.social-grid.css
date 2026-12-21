@@ -1,0 +1,87 @@
+
+  [ui-section=social-grid]:not(#\#){
+    padding:0 !important;
+  }
+  [ui-section=social-grid]{
+    display:grid;
+    position:relative;
+    margin-block:attr(data-top-spacing px) attr(data-bottom-spacing px);
+    overflow:hidden;
+    isolation:isolate;
+  }
+  [ui-section=social-grid] .background{
+    position:absolute;
+    z-index:-1;
+    inset:0;
+  }
+  [ui-section=social-grid] .background img,
+  [ui-section=social-grid] .background svg{
+    width:100%;
+    height:100%;
+    -o-object-fit:cover;
+       object-fit:cover;
+  }
+  [ui-section=social-grid] .background::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-color:rgba(0, 0, 0, var(--overlay));
+  }
+  [ui-section=social-grid] .inner{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:var(--spacing-64) var(--spacing-24);
+    gap:var(--spacing-32);
+    color:rgb(255, 255, 255);
+    text-align:center;
+  }
+  [ui-section=social-grid] .inner .heading{
+    font:var(--font-heading-style) var(--font-heading-weight) calc(28px * var(--font-heading-scale))/calc(34px * var(--font-heading-scale)) var(--font-heading-family);
+    text-transform:var(--text-heading-transform);
+  }
+  [ui-section=social-grid] .tiles{
+    display:grid;
+    grid-template-columns:repeat(var(--columns), minmax(0, 1fr));
+    width:100%;
+  }
+  [ui-section=social-grid] .tiles .tile a{
+    display:block;
+    aspect-ratio:1;
+    overflow:hidden;
+  }
+  [ui-section=social-grid] .tiles .tile a img,
+  [ui-section=social-grid] .tiles .tile a svg{
+    width:100%;
+    height:100%;
+    transition:scale 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    -o-object-fit:cover;
+       object-fit:cover;
+  }
+  [ui-section=social-grid] .tiles .tile a:hover img{
+    scale:1.04;
+  }
+  [ui-section=social-grid] .follow{
+    padding:var(--spacing-12) var(--spacing-24);
+    transition:var(--transition-standard-fast-effects);
+    border:1px solid currentcolor;
+    border-radius:var(--radius-button);
+    color:inherit;
+    font:var(--font-label-lg);
+    -webkit-text-decoration:none;
+    text-decoration:none;
+    text-transform:uppercase;
+    backdrop-filter:blur(6px);
+  }
+  [ui-section=social-grid] .follow:hover{
+    background-color:rgb(255, 255, 255);
+    color:rgb(3, 3, 3);
+  }
+  @media (max-width: 769px){
+    [ui-section=social-grid] .inner{
+      padding:var(--spacing-48) var(--spacing-16);
+    }
+    [ui-section=social-grid] .tiles{
+      grid-template-columns:repeat(2, minmax(0, 1fr));
+    }
+  }

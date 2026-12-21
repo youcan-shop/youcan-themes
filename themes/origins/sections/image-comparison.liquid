@@ -1,0 +1,185 @@
+{{ 'image-comparison.css' | asset_url | stylesheet_tag }}
+{{ 'image-comparison.js' | asset_url | script_tag_deferred }}
+
+<yc-section style="{% render 'section-vars' %}">
+  <div class="image-comparison">
+    <div class="comparison-content">
+      {% if section.settings.title.size > 0 %}
+        <h2>{{ section.settings.title }}</h2>
+      {% endif %}
+      {% if section.settings.description.size > 0 %}
+        <p>{{ section.settings.description }}</p>
+      {% endif %}
+      {% if section.settings.button_text.size > 0 %}
+<a href="{{ section.settings.button_url | default: '#' }}" class="yc-btn {{ section.settings.button_style }}">{{ section.settings.button_text }}</a>
+{% endif %}
+    </div>
+    <yc-image-comparison data-ratio="{{ section.settings.aspect_ratio }}" dir="ltr" style="--position: 50%;">
+      <div class="side before">
+        {% render 'media-placeholder', image: section.settings.before_image, alt: section.settings.before_label, index: 0 %}
+        {% if section.settings.before_label.size > 0 %}
+          <span class="side-label">{{ section.settings.before_label }}</span>
+        {% endif %}
+      </div>
+      <div class="side after">
+        {% render 'media-placeholder', image: section.settings.after_image, alt: section.settings.after_label, index: 1 %}
+        {% if section.settings.after_label.size > 0 %}
+          <span class="side-label">{{ section.settings.after_label }}</span>
+        {% endif %}
+      </div>
+      <span class="handle" aria-hidden="true"></span>
+      <input
+        type="range"
+        min="0"
+        max="100"
+        value="50"
+        aria-label="{{ section.settings.before_label }} / {{ section.settings.after_label }}"
+      >
+    </yc-image-comparison>
+  </div>
+</yc-section>
+
+{%- schema -%}
+{
+  "label": "t:sections.image_comparison.label",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:common.blocks.content"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "title",
+      "label": "t:common.content.title",
+      "default": "t:sections.image_comparison.title_default"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:common.content.description"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "t:common.buttons.button_text"
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "t:sections.slideshow.blocks.slide.button_link"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "t:common.buttons.button_style",
+      "options": [
+        {
+          "value": "filled",
+          "label": "t:common.buttons.filled"
+        },
+        {
+          "value": "outline",
+          "label": "t:common.buttons.outline"
+        },
+        {
+          "value": "underlined",
+          "label": "t:common.buttons.underlined"
+        }
+      ],
+      "default": "outline"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.image_comparison.images"
+    },
+    {
+      "type": "image_picker",
+      "id": "before_image",
+      "label": "t:sections.image_comparison.before_image"
+    },
+    {
+      "type": "text",
+      "id": "before_label",
+      "label": "t:sections.image_comparison.before_label",
+      "default": "t:sections.image_comparison.before"
+    },
+    {
+      "type": "image_picker",
+      "id": "after_image",
+      "label": "t:sections.image_comparison.after_image"
+    },
+    {
+      "type": "text",
+      "id": "after_label",
+      "label": "t:sections.image_comparison.after_label",
+      "default": "t:sections.image_comparison.after"
+    },
+    {
+      "type": "select",
+      "id": "aspect_ratio",
+      "label": "t:common.aspect_ratio.aspect_ratio",
+      "options": [
+        {
+          "value": "square",
+          "label": "t:common.aspect_ratio.square"
+        },
+        {
+          "value": "portrait",
+          "label": "t:common.aspect_ratio.portrait"
+        },
+        {
+          "value": "landscape",
+          "label": "t:common.aspect_ratio.landscape"
+        }
+      ],
+      "default": "landscape"
+    },
+    {
+      "type": "header",
+      "content": "t:common.colors.colors"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:common.colors.text_color",
+      "default": "#121212"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:common.colors.background_color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "t:common.spacing.section_spacing"
+    },
+    {
+      "type": "range",
+      "id": "space_top",
+      "label": "t:common.spacing.space_top",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "space_bottom",
+      "label": "t:common.spacing.space_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 50
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.image_comparison.label",
+      "category": "t:categories.banners"
+    }
+  ]
+}
+{%- endschema -%}

@@ -1,0 +1,98 @@
+{% comment %}
+  Renders the stories viewer of a collections section
+
+  Accepts:
+  - blocks: {Array} Collection blocks
+
+  Usage:
+  {% render 'misc.stories', blocks: section.blocks %}
+{% endcomment %}
+
+{{ 'misc.stories.css' | asset_url | stylesheet_tag }}
+
+<dialog class="stories" ui-stories="dialog" aria-label="{{ 'stories.label' | t }}">
+  <button type="button" class="stories-close" ui-stories="close" aria-label="{{ 'general.close' | t }}">
+    {% render 'misc.icon', name: 'hgi-cancel-01', size: 20 %}
+  </button>
+  <div class="stories-stage">
+    {% for block in blocks %}
+      {% assign collection = block.settings.collection %}
+      {% assign story_index = forloop.index0 %}
+      <article class="story" ui-stories="story">
+        <div class="frame">
+          {%- liquid
+            assign slide_count = 0
+            for i in (1..3)
+              assign key = 'story_image_' | append: i
+              if block.settings[key].src
+                assign slide_count = slide_count | plus: 1
+              endif
+            endfor
+            if slide_count == 0
+              assign slide_count = 1
+            endif
+          -%}
+          <div class="progress">
+            {% for i in (1..slide_count) %}
+              <span class="bar" ui-stories="bar"></span>
+            {% endfor %}
+          </div>
+          <header class="story-head">
+            <span class="avatar">
+              {% if collection.preview_image %}
+                <img src="{{ collection.preview_image.medium }}" alt="" loading="lazy">
+              {% else %}
+                {{ 'collection-1' | placeholder_svg_tag }}
+              {% endif %}
+            </span>
+            <span class="story-title">{{ block.settings.story_title | default: collection.name | default: 'collection.title' | t }}</span>
+          </header>
+          <div class="slides">
+            {% assign rendered = 0 %}
+            {% for i in (1..3) %}
+              {% assign key = 'story_image_' | append: i %}
+              {% if block.settings[key].src %}
+                <img
+                  class="slide"
+                  ui-stories="slide"
+                  src="{{ block.settings[key].src }}"
+                  style="object-position: {{ block.settings[key].presentation.focal_point }}"
+                  alt="{{ collection.name | escape }}"
+                  loading="lazy"
+                >
+                {% assign rendered = rendered | plus: 1 %}
+              {% endif %}
+            {% endfor %}
+            {% if rendered == 0 %}
+              {% if collection.preview_image %}
+                <img class="slide" ui-stories="slide" src="{{ collection.preview_image.original }}" alt="{{ collection.name | escape }}" loading="lazy">
+              {% else %}
+                {%- assign placeholder_name = story_index | modulo: 3 | plus: 1 | prepend: 'hero-' -%}
+                <div class="slide" ui-stories="slide">{{ placeholder_name | placeholder_svg_tag: 'placeholder-hero' }}</div>
+              {% endif %}
+            {% endif %}
+          </div>
+          <button type="button" class="tap" data-direction="previous" ui-stories="previous" aria-label="{{ 'general.previous' | t }}"></button>
+          <button type="button" class="tap" data-direction="next" ui-stories="next" aria-label="{{ 'general.next' | t }}"></button>
+          {% assign story_link = block.settings.story_button_link | default: collection.url %}
+          {% if block.settings.story_button_label %}
+            <a class="story-cta" href="{{ story_link | default: '#' }}">{{ block.settings.story_button_label }}</a>
+          {% endif %}
+        </div>
+        {% if collection.products.size > 0 %}
+          <details class="story-products" ui-stories="products">
+            <summary>
+              {{ block.settings.story_products_title | default: 'stories.products' | t }}
+              {% render 'misc.icon', name: 'hgi-arrow-up-01', size: 16 %}
+            </summary>
+            <ul class="items">
+              {% for product in collection.products limit: 6 %}
+                {% render 'block.product', product: product %}
+              {% endfor %}
+            </ul>
+          </details>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+</dialog>

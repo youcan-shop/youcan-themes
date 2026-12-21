@@ -1,0 +1,17 @@
+{% if section.blocks.size > 1 %}
+  <div class="yc-tab-list" role="tablist">
+    {% for block in section.blocks %}
+      <button
+        type="button"
+        role="tab"
+        id="tab-{{ section.id }}-{{ forloop.index }}"
+        aria-controls="panel-{{ section.id }}-{{ forloop.index }}"
+        aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+        tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+        {{ block.youcan_attributes }}
+      >
+        {{ block.settings.tab_name | default: block.settings.category.name | default: 'general.category' | t }}
+      </button>
+    {% endfor %}
+  </div>
+{% endif %}

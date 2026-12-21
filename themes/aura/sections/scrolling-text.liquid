@@ -1,0 +1,202 @@
+{{ 'section.css' | asset_url | stylesheet_tag }}
+{{ 'scrolling-text.css' | asset_url | stylesheet_tag }}
+
+{% style %}
+  .yc-section-{{ section.id }} {
+    --section-background: {{ section.settings.background_color.hex }};
+    --section-color: {{ section.settings.text_color.hex }};
+    --section-accent: {{ section.settings.accent_color.hex }};
+    --section-space-top: {{ section.settings.space_top }}px;
+    --section-space-bottom: {{ section.settings.space_bottom }}px;
+    --text-size: {{ section.settings.text_size }}px;
+    --duration: {{ section.settings.duration }}s;
+  }
+{% endstyle %}
+
+<section class="yc-section yc-section-{{ section.id }} yc-scrolling-text">
+  <div class="track">
+    {% for i in (1..4) %}
+      <ul
+        class="group"
+        {% if i > 1 %}
+          aria-hidden="true"
+        {% endif %}
+      >
+        {% for block in section.blocks %}
+          <li
+            class="item"
+            {% if i == 1 %}
+              {{ block.youcan_attributes }}
+            {% endif %}
+          >
+            {% if block.settings.icon.size > 0 %}
+              <ion-icon name="{{ block.settings.icon }}"></ion-icon>
+            {% endif %}
+            {{ block.settings.text }}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "label": "t:sections.scrolling_text.label",
+  "templates": [
+    "index",
+    "product",
+    "page"
+  ],
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "range",
+      "id": "text_size",
+      "label": "t:common.text_size",
+      "min": 12,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "duration",
+      "label": "t:sections.scrolling_text.duration",
+      "min": 10,
+      "max": 90,
+      "step": 5,
+      "unit": "s",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:common.colors.background_color",
+      "default": "#16191B"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:common.colors.text_color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "t:common.colors.accent_color",
+      "default": "#F33520"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.spacing"
+    },
+    {
+      "type": "range",
+      "id": "space_top",
+      "label": "t:common.space_top",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "space_bottom",
+      "label": "t:common.space_bottom",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    }
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "label": "t:sections.scrolling_text.blocks.text",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "t:common.icon",
+          "options": [
+            { "label": "t:icons.none", "value": "" },
+            { "label": "t:icons.heart", "value": "heart-outline" },
+            { "label": "t:icons.star", "value": "star-outline" },
+            { "label": "t:icons.leaf", "value": "leaf-outline" },
+            { "label": "t:icons.water", "value": "water-outline" },
+            { "label": "t:icons.sunny", "value": "sunny-outline" },
+            { "label": "t:icons.moon", "value": "moon-outline" },
+            { "label": "t:icons.sparkles", "value": "sparkles-outline" },
+            { "label": "t:icons.flask", "value": "flask-outline" },
+            { "label": "t:icons.flower", "value": "flower-outline" },
+            { "label": "t:icons.flash", "value": "flash-outline" },
+            { "label": "t:icons.battery_charging", "value": "battery-charging-outline" },
+            { "label": "t:icons.phone_portrait", "value": "phone-portrait-outline" },
+            { "label": "t:icons.airplane", "value": "airplane-outline" },
+            { "label": "t:icons.scale", "value": "scale-outline" },
+            { "label": "t:icons.build", "value": "build-outline" },
+            { "label": "t:icons.hammer", "value": "hammer-outline" },
+            { "label": "t:icons.construct", "value": "construct-outline" },
+            { "label": "t:icons.speedometer", "value": "speedometer-outline" },
+            { "label": "t:icons.shield_checkmark", "value": "shield-checkmark-outline" },
+            { "label": "t:icons.ribbon", "value": "ribbon-outline" },
+            { "label": "t:icons.checkmark_circle", "value": "checkmark-circle-outline" },
+            { "label": "t:icons.cube", "value": "cube-outline" },
+            { "label": "t:icons.car", "value": "car-outline" },
+            { "label": "t:icons.cash", "value": "cash-outline" },
+            { "label": "t:icons.refresh", "value": "refresh-outline" },
+            { "label": "t:icons.chatbubble_ellipses", "value": "chatbubble-ellipses-outline" },
+            { "label": "t:icons.call", "value": "call-outline" },
+            { "label": "t:icons.time", "value": "time-outline" },
+            { "label": "t:icons.gift", "value": "gift-outline" },
+            { "label": "t:icons.people", "value": "people-outline" }
+          ],
+          "default": ""
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "t:common.text"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.scrolling_text.label",
+      "category": "t:categories.banners",
+      "blocks": [
+        {
+          "type": "text",
+          "settings": {
+            "icon": "cash-outline",
+            "text": "t:sections.comparison_table.default.one"
+          }
+        },
+        {
+          "type": "text",
+          "settings": {
+            "icon": "car-outline",
+            "text": "t:sections.comparison_table.default.two"
+          }
+        },
+        {
+          "type": "text",
+          "settings": {
+            "icon": "refresh-outline",
+            "text": "t:sections.comparison_table.default.three"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

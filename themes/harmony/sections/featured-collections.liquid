@@ -6,13 +6,19 @@
     justify-content: {{ section.settings.section_title_position }};
   }
 
+  @media (min-width: 992px) {
+    .section-featured-collections-{{ id }} .collections-list {
+      grid-template-columns: repeat({{ section.settings.columns_desktop | default: 4 }}, 1fr);
+    }
+  }
+
   .section-featured-collections-{{ id }} {
     margin-top: {{ section.settings.space_top }}px;
     margin-bottom: {{ section.settings.space_bottom }}px;
   }
 {% endstyle %}
 
-<section class='section-featured-collections-{{ id }} yc-featured-collections container'>
+<section class='section-featured-collections-{{ id }} yc-featured-collections container' data-card-style='{{ section.settings.card_style | default: 'default' }}'>
   <div class="yc-featured-container">
     <h1 class='yc-section-title'>
       {{ section.settings.title | default: "featured_collections.title" | t }}
@@ -55,6 +61,26 @@
           "value": "right"
         }
       ]
+    },
+    {
+      "type": "select",
+      "id": "card_style",
+      "label": "t:sections.featured_collections.card_style.label",
+      "options": [
+        { "label": "t:globals.layout_and_shapes.default", "value": "default" },
+        { "label": "t:sections.featured_collections.card_style.options.overlay", "value": "overlay" },
+        { "label": "t:sections.featured_collections.card_style.options.round", "value": "round" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "t:sections.featured_collections.columns_desktop.label",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4
     },
     {
       "type": "range",

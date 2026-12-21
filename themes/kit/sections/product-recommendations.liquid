@@ -10,7 +10,7 @@
   assign card_vw = 100 | divided_by: s.columns
   assign sizes = '(min-width: 990px) ' | append: card_vw | append: 'vw, 50vw'
   assign arrows = false
-  if s.layout == 'carousel'
+  if s.layout == 'carousel' and s.show_arrows
     assign arrows = true
   endif
 -%}
@@ -25,7 +25,15 @@
       style="--per-page: {{ s.columns }}; --per-page-mobile: {{ s.columns_mobile | plus: 0.15 }};"
       {% if s.layout == 'grid' %}data-static{% endif %}
     >
-      {% render 'section-header', heading: td_heading, arrows: arrows, alignment: s.header_alignment %}
+      {% render 'section-header',
+        heading: td_heading,
+        description: s.description,
+        link: s.link,
+        link_label: s.link_label,
+        link_style: s.link_style,
+        arrows: arrows,
+        alignment: s.header_alignment
+      %}
       <ul
         class="{% if s.layout == 'grid' %}grid{% else %}slider__track{% endif %}"
         style="--columns: {{ s.columns }}; --columns-mobile: {{ s.columns_mobile }};"
@@ -51,6 +59,7 @@
   "settings": [
     { "type": "paragraph", "content": "t:info.product_recommendations" },
     { "type": "text", "id": "heading", "label": "t:settings.heading", "default": "t:defaults.recommendations_heading" },
+    { "type": "textarea", "id": "description", "label": "t:settings.description" },
     {
       "type": "select",
       "id": "header_alignment",
@@ -63,6 +72,19 @@
       "default": "split"
     },
     { "type": "range", "id": "limit", "label": "t:settings.products_limit", "min": 2, "max": 12, "step": 1, "default": 8 },
+    { "type": "url", "id": "link", "label": "t:settings.link" },
+    { "type": "text", "id": "link_label", "label": "t:settings.button_label", "visible_if": "{{ section.settings.link != blank }}" },
+    {
+      "type": "select",
+      "id": "link_style",
+      "label": "t:settings.button_style",
+      "options": [
+        { "value": "link", "label": "t:options.link" },
+        { "value": "button", "label": "t:options.button" }
+      ],
+      "default": "link",
+      "visible_if": "{{ section.settings.link != blank }}"
+    },
     {
       "type": "select",
       "id": "layout",
@@ -73,6 +95,7 @@
       ],
       "default": "carousel"
     },
+    { "type": "checkbox", "id": "show_arrows", "label": "t:settings.show_arrows", "default": true, "visible_if": { "setting_id": "layout", "value": "carousel" } },
     { "type": "range", "id": "columns", "label": "t:settings.columns_desktop", "min": 2, "max": 6, "step": 1, "default": 4 },
     { "type": "range", "id": "columns_mobile", "label": "t:settings.columns_mobile", "min": 1, "max": 2, "step": 1, "default": 2 },
     { "type": "header", "content": "t:content.appearance" },

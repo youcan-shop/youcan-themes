@@ -1,0 +1,130 @@
+{{ 'section.product-set.css' | asset_url | stylesheet_tag }}
+{{ 'section.product-set.js' | asset_url | script_tag_deferred }}
+
+{% assign total = 0 %}
+{% assign linked = 0 %}
+{% assign has_choices = false %}
+{% for block in section.blocks %}
+  {% assign product = block.settings.product %}
+  {% if product.id %}
+    {% assign default_variant = product.selected_or_first_available_variant %}
+    {% assign price = default_variant.price | default: product.price | default: 0 %}
+    {% assign total = total | plus: price %}
+    {% assign linked = linked | plus: 1 %}
+    {% if product.variants.size > 1 %}
+      {% assign has_choices = true %}
+    {% endif %}
+  {% endif %}
+{% endfor %}
+
+<ui-product-set section="product-set" style="--columns: {{ section.blocks.size }};">
+  {% render 'ui-section-head', title: section.settings.title, description: section.settings.description %}
+  <ul class="section-core">
+    {% for block in section.blocks %}
+      {% assign product = block.settings.product %}
+      {% assign default_variant = product.selected_or_first_available_variant %}
+      <li {{ block.youcan_attributes }}>
+        <div class="card">
+          <a href="{{ product.url | default: '#' }}" class="media" tabindex="-1" aria-hidden="true">
+            {% if product.preview_image %}
+              <img src="{{ product.preview_image.large }}" alt="" loading="lazy" height="100%" width="100%">
+            {% elsif product.id == nil %}
+              {%- assign placeholder_name = forloop.index0 | modulo: 5 | plus: 1 | prepend: 'product-' | append: '-transparent' -%}
+              {{ placeholder_name | placeholder_svg_tag }}
+            {% else %}
+              {% render 'ui-icon', name: 'image', size: 60, filled: true %}
+            {% endif %}
+          </a>
+          <div class="info">
+            <a href="{{ product.url | default: '#' }}" class="title">{{ product.name | default: 'My product' }}</a>
+            <span class="price">{{ default_variant.price | default: product.price | default: 0 | money }}</span>
+            {% if product.variants.size > 1 %}
+              <select data-set-variant aria-label="{{ product.name | escape }}">
+                {% for variant in product.variants %}
+                  <option
+                    value="{{ variant.id }}"
+                    {% if variant.id == default_variant.id %}selected{% endif %}
+                    {% unless variant.available %}disabled{% endunless %}
+                  >
+                    {{ variant.title | default: variant.name }} - {{ variant.price | money }}
+                  </option>
+                {% endfor %}
+              </select>
+            {% elsif product.id and product.available %}
+              <input type="hidden" data-set-variant value="{{ default_variant.id }}">
+            {% endif %}
+          </div>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+  {% unless settings.checkout_type == 'express' %}
+    <button ui-button data-variant="primary" data-size="lg" class="add-set" {% if linked == 0 %}disabled{% endif %}>
+      {{ section.settings.button_text }}
+      {% if linked > 0 and has_choices == false %}
+        <span>{{ total | money }}</span>
+      {% endif %}
+    </button>
+  {% endunless %}
+</ui-product-set>
+
+{% schema %}
+{
+  "label": "t:sections.product_set.label",
+  "templates": [
+    "index",
+    "product"
+  ],
+  "limit": 2,
+  "max_blocks": 4,
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:common.content.title",
+      "default": "t:sections.product_set.title_default"
+    },
+    {
+      "type": "text",
+      "id": "description",
+      "label": "t:common.content.description"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "t:common.buttons.button_text",
+      "default": "t:sections.product_set.button_default"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "label": "t:common.blocks.product",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "t:common.product.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.product_set.label",
+      "category": "t:categories.products",
+      "blocks": [
+        {
+          "type": "product"
+        },
+        {
+          "type": "product"
+        },
+        {
+          "type": "product"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

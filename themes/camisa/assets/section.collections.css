@@ -13,6 +13,53 @@
     gap:var(--spacing-12);
     grid-template-columns:repeat(attr(data-nbr-columns-desktop number), 1fr);
   }
+  [ui-section=collections] .items-area[data-layout=circles]{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:var(--spacing-24);
+  }
+  [ui-section=collections] .items-area[data-layout=circles] [ui-block=collection]{
+    width:112px;
+  }
+  [ui-section=collections] .items-area[data-layout=circles] [ui-block=collection] a,
+  [ui-section=collections] .items-area[data-layout=circles] [ui-block=collection] .story-trigger{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:var(--spacing-8);
+  }
+  [ui-section=collections] .items-area[data-layout=circles] [ui-block=collection] .media{
+    width:100%;
+    aspect-ratio:1;
+    border-radius:var(--radius-rounded);
+    box-shadow:0 0 0 2px var(--color-on-primary), 0 0 0 3px var(--color-primary);
+  }
+  [ui-section=collections] .items-area[data-layout=circles] [ui-block=collection] .name{
+    position:static;
+    padding:0;
+    border-radius:0;
+    background:none;
+    color:var(--color-primary);
+    font:var(--font-body-sm);
+    text-align:center;
+    backdrop-filter:none;
+  }
+  [ui-section=collections]:has([data-layout=circles]):not(#\#) [ui-slot=head]{
+    align-items:center !important;
+    text-align:center !important;
+  }
+  [ui-section=collections] .story-trigger{
+    width:100%;
+    padding:0;
+    border:none;
+    background:none;
+    color:inherit;
+    cursor:pointer;
+  }
+  [ui-section=collections] .story-trigger:hover .media > img{
+    scale:1.06;
+  }
   @media (max-width: 1028px){
     [ui-section=collections] .items-area{
       grid-template-columns:repeat(2, 1fr);
@@ -21,6 +68,18 @@
   @media (max-width: 769px){
     [ui-section=collections] .items-area{
       grid-template-columns:repeat(attr(data-nbr-columns-mobile number), 1fr);
+    }
+    [ui-section=collections] .items-area[data-layout=circles]{
+      flex-wrap:nowrap;
+      justify-content:safe center;
+      margin-inline:calc(var(--spacing-8) * -1);
+      padding-inline:var(--spacing-8);
+      overflow-x:auto;
+      scrollbar-width:none;
+    }
+    [ui-section=collections] .items-area[data-layout=circles] [ui-block=collection]{
+      flex-shrink:0;
+      width:84px;
     }
     [ui-section=collections] .content-area{
       padding-inline-end:var(--spacing-24);

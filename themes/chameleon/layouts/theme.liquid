@@ -25,6 +25,15 @@
   </head>
   <body
     data-primary="{{ settings.primary_color.hex }}"
+    {% if settings.exact_primary_color %}
+      data-exact-primary
+    {% endif %}
+    {% if settings.page_width != blank and settings.page_width != 'full' %}
+      data-page-width="{{ settings.page_width }}"
+      {% unless settings.full_width_banners == false %}
+        data-full-width-banners
+      {% endunless %}
+    {% endif %}
     {% if settings.theme_mode == 'auto' %}
       data-theme-mode="light"
     {% else %}

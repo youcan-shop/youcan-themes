@@ -1,0 +1,213 @@
+{{ 'section.css' | asset_url | stylesheet_tag }}
+{{ 'hot-deals.css' | asset_url | stylesheet_tag }}
+
+{{ 'tabs.css' | asset_url | stylesheet_tag }}
+{{ 'countdown.css' | asset_url | stylesheet_tag }}
+{{ 'tabs.js' | asset_url | script_tag_deferred }}
+
+{% style %}
+  .yc-section-{{ section.id }} {
+    --section-background: {{ section.settings.background_color.hex }};
+    --section-color: {{ section.settings.text_color.hex }};
+    --section-accent: {{ section.settings.accent_color.hex }};
+    --section-space-top: {{ section.settings.space_top }}px;
+    --section-space-bottom: {{ section.settings.space_bottom }}px;
+    --card-background: {{ section.settings.card_color.hex }};
+  }
+{% endstyle %}
+
+<section class="yc-section yc-section-{{ section.id }} yc-hot-deals">
+  <div class="container">
+
+    <div class="deals" data-tabs>
+      <div class="head">
+        <h2 class="yc-section-title">{{ section.settings.heading }}</h2>
+        {% render 'tab-list' %}
+        {% render 'countdown-box' %}
+      </div>
+      {% for block in section.blocks %}
+        <div
+          class="panel"
+          id="panel-{{ section.id }}-{{ forloop.index }}"
+          {% if section.blocks.size > 1 %}
+            role="tabpanel"
+            aria-labelledby="tab-{{ section.id }}-{{ forloop.index }}"
+          {% endif %}
+          {% unless forloop.first %}hidden{% endunless %}
+        >
+          {% for product in block.settings.category.products limit: section.settings.products_count %}
+            {% render 'compact-product-card', product: product %}
+          {% else %}
+            {% for i in (1..section.settings.products_count) %}
+              {% render 'compact-product-card', product: nil %}
+            {% endfor %}
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "label": "t:sections.hot_deals.label",
+  "templates": [
+    "index",
+    "product",
+    "page",
+    "cart"
+  ],
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:common.headers.content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:common.heading",
+      "default": "t:sections.hot_deals.default.heading"
+    },
+    {
+      "type": "range",
+      "id": "products_count",
+      "label": "t:sections.hot_deals.products_count",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 6
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.countdown"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:sections.sale_banner.countdown_info"
+    },
+    {
+      "type": "text",
+      "id": "countdown_message",
+      "label": "t:sections.sale_banner.countdown_message"
+    },
+    {
+      "type": "number",
+      "id": "countdown_day",
+      "label": "t:sections.sale_banner.countdown_day",
+      "default": 1
+    },
+    {
+      "type": "number",
+      "id": "countdown_month",
+      "label": "t:sections.sale_banner.countdown_month",
+      "default": 1
+    },
+    {
+      "type": "number",
+      "id": "countdown_year",
+      "label": "t:sections.sale_banner.countdown_year",
+      "default": 2027
+    },
+    {
+      "type": "number",
+      "id": "countdown_hour",
+      "label": "t:sections.sale_banner.countdown_hour",
+      "default": 0
+    },
+    {
+      "type": "number",
+      "id": "countdown_minute",
+      "label": "t:sections.sale_banner.countdown_minute",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:common.colors.background_color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "card_color",
+      "label": "t:common.colors.card_color",
+      "default": "#F3F3F3"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:common.colors.text_color",
+      "default": "#16191B"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "t:common.colors.accent_color",
+      "default": "#F33520"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.spacing"
+    },
+    {
+      "type": "range",
+      "id": "space_top",
+      "label": "t:common.space_top",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "space_bottom",
+      "label": "t:common.space_bottom",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tab",
+      "label": "t:sections.hot_deals.blocks.tab",
+      "settings": [
+        {
+          "type": "text",
+          "id": "tab_name",
+          "label": "t:common.tab_name"
+        },
+        {
+          "type": "category",
+          "id": "category",
+          "label": "t:common.category"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.hot_deals.label",
+      "category": "t:categories.products",
+      "blocks": [
+        {
+          "type": "tab"
+        },
+        {
+          "type": "tab"
+        },
+        {
+          "type": "tab"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

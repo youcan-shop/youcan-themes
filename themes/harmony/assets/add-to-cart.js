@@ -190,13 +190,13 @@ function cartTemplate(item) {
     variationsCheck = variationsArray.map((variant) => `<div class="variant">${variant}</div>`).join('');
   }
 
-  const imageUrl = item.productVariant.image.url ?? item.productVariant.product.thumbnail ?? defaultImage;
+  const imageUrl = getItemImage(item.productVariant);
 
   return `
     <li class="cart-item">
       <div class="item-body">
         <div class="right-items">
-          ${imageUrl && `<img src="${imageUrl}" alt="${item.productVariant.product.name}" />`}
+          ${imageUrl && `<img class="${imageUrl === defaultImage ? 'yc-image-placeholder' : ''}" src="${imageUrl}" alt="${item.productVariant.product.name}" />`}
           <div class="item-details">
             <p class="product-name">${item.productVariant.product.name}</p>
             <div class="variants">
@@ -347,11 +347,18 @@ function createBundleGroup(bundle) {
   return group;
 }
 
+function getItemImage(variant) {
+  const url = variant?.image?.url ?? variant?.product?.thumbnail;
+
+  return !url || url.includes('/images/product-default') ? defaultImage : url;
+}
+
 function createBundleItem(itemTemplate, item) {
   const el = itemTemplate.content.cloneNode(true);
 
   const image = el.querySelector('[ui-slot="image"]');
-  image.src = item.productVariant?.image?.url ?? item.productVariant?.product?.thumbnail ?? defaultImage;
+  image.src = getItemImage(item.productVariant);
+  image.classList.toggle('yc-image-placeholder', image.src === defaultImage);
   image.alt = item.productVariant?.product?.name ?? '';
 
   const name = el.querySelector('[ui-slot="name"]');

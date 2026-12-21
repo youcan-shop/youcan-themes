@@ -1,0 +1,31 @@
+{% comment %}
+  Renders a call to action link
+
+  Accepts:
+  - label: {String} Button label
+  - link: {String} Button link
+  - style: {String} "primary" | "secondary" | "underline"
+
+  Usage:
+  {% render 'misc.cta', label: section.settings.button_label, link: section.settings.button_link, style: section.settings.button_style %}
+{% endcomment %}
+
+<a
+  class="cta"
+  {% if style == 'underline' %}
+    ui-slot="link-button"
+    data-underline="true"
+  {% else %}
+    ui-slot="button"
+    data-variant="primary"
+    data-size="lg"
+    {% if style == 'secondary' %}
+      data-mode="stroke"
+    {% else %}
+      data-mode="filled"
+    {% endif %}
+  {% endif %}
+  href="{{ link | default: '#' }}"
+>
+  {{ label }}
+</a>

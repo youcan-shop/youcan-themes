@@ -1,0 +1,145 @@
+{{ 'section.image-banner.css' | asset_url | stylesheet_tag }}
+
+<div
+  section="image-banner"
+  data-height="{{ section.settings.height }}"
+  data-content-position="{{ section.settings.content_position }}"
+>
+  <div class="media">
+    {% if section.settings.image.src %}
+      <picture>
+        {% if section.settings.mobile_image.src %}
+          <source srcset="{{ section.settings.mobile_image.src }}" media="(max-width: 769px)">
+        {% endif %}
+        <img
+          src="{{ section.settings.image.src }}"
+          style="object-position: {{ section.settings.image.presentation.focal_point }}"
+          alt="{{ section.settings.heading | escape }}"
+          loading="lazy"
+          height="100%"
+          width="100%"
+        >
+      </picture>
+    {% else %}
+      {{ 'hero-2' | placeholder_svg_tag: 'placeholder-hero' }}
+    {% endif %}
+  </div>
+  <div class="content">
+    {% if section.settings.eyebrow != blank %}
+      <span class="eyebrow">{{ section.settings.eyebrow }}</span>
+    {% endif %}
+    {% if section.settings.heading != blank %}
+      <h2 class="title">{{ section.settings.heading }}</h2>
+    {% endif %}
+    {% if section.settings.description != blank %}
+      <p class="description">{{ section.settings.description }}</p>
+    {% endif %}
+    {% if section.settings.button_text != blank %}
+      <a href="{{ section.settings.button_link | default: '#' }}" ui-button data-variant="outline" data-size="md">
+        {{- section.settings.button_text -}}
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "label": "t:sections.image_banner.label",
+  "templates": [
+    "index",
+    "product",
+    "page",
+    "cart",
+    "404"
+  ],
+  "limit": 3,
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:common.image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "t:sections.slideshow.blocks.slide.mobile_image"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:common.eyebrow"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:common.heading",
+      "default": "t:sections.image_banner.heading_default"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:common.content.description"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "t:common.buttons.button_text"
+    },
+    {
+      "type": "text",
+      "id": "button_link",
+      "label": "t:common.buttons.button_link"
+    },
+    {
+      "type": "header",
+      "content": "t:common.style.style"
+    },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "t:sections.slideshow.desktop_height",
+      "options": [
+        {
+          "value": "small",
+          "label": "t:common.sizes.small"
+        },
+        {
+          "value": "medium",
+          "label": "t:common.sizes.medium"
+        },
+        {
+          "value": "large",
+          "label": "t:common.sizes.large"
+        }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "t:sections.image_banner.content_position.label",
+      "options": [
+        {
+          "value": "start",
+          "label": "t:sections.image_banner.content_position.options.start"
+        },
+        {
+          "value": "center",
+          "label": "t:sections.image_banner.content_position.options.center"
+        },
+        {
+          "value": "end",
+          "label": "t:sections.image_banner.content_position.options.end"
+        }
+      ],
+      "default": "start"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.image_banner.label",
+      "category": "t:categories.banners"
+    }
+  ]
+}
+{% endschema %}

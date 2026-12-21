@@ -82,11 +82,15 @@
           >
             <div class="product-slider">
               <div class='product-thumbnail'>
-                <img
-                  loading='lazy'
-                  src='{%- if item.thumbnail -%} {{ item.thumbnail }} {%- else -%} {{ 'default_product.jpeg' | asset_url }} {%- endif -%}'
-                  alt="{{ item.name }}"
-                >
+                {%- if item.thumbnail == null or item.thumbnail contains '/images/product-default' -%}
+                  {%- render 'image-placeholder' -%}
+                {%- else -%}
+                  <img
+                    loading='lazy'
+                    src='{{ item.thumbnail }}'
+                    alt="{{ item.name }}"
+                  >
+                {%- endif -%}
                 {% if section_settings.tag_text %}
                   <div
                     class="tag {{ section_settings.tag_position }}"

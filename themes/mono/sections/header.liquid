@@ -6,13 +6,16 @@
       --brand-lightness: {{ section.settings.color.lightness | divided_by: 100.0 }};
       --brand-chroma: {{ section.settings.color.chroma }};
       --brand-hue: {{ section.settings.color.oklch_hue }};
+      {% render 'misc.solid-color', color: section.settings.color %}
     }
   {% endstyle %}
 {% endif %}
 
 <div
   ui-section="header"
-  {% if template.name == 'product' %}
+  {% if section.settings.layout == 'bar' %}
+    data-layout="bar"
+  {% elsif template.name == 'product' %}
     data-floating="true"
   {% endif %}
   {% if section.settings.custom_color %}
@@ -20,7 +23,14 @@
     data-theme="{{ section.settings.theme }}"
   {% endif %}
 >
-  {% unless template.name == 'product' %}
+  {% if section.settings.layout == 'bar' and main-link-list.links.size %}
+    <nav class="bar-links">
+      {% for link in main-link-list.links limit: 5 %}
+        <a href="{{ link.url }}">{{ link.title }}</a>
+      {% endfor %}
+    </nav>
+  {% endif %}
+  {% if template.name != 'product' or section.settings.layout == 'bar' %}
     <a class="logo" href="{{ routes.root_url }}">
       {% if section.settings.logo %}
         <img
@@ -131,9 +141,9 @@
     </div>
 
     {% render 'misc.menu-drawer' %}
-  {% endunless %}
+  {% endif %}
 
-  {% if template.name == 'product' %}
+  {% if template.name == 'product' and section.settings.layout != 'bar' %}
     <a
       class="back-trigger"
       ui-slot="button"
@@ -180,6 +190,16 @@
       "placeholder": "t:common.media.alt.placeholder"
     },
     { "type": "header", "content": "t:common.headers.appearance" },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:sections.header.layout.label",
+      "options": [
+        { "label": "t:sections.header.layout.options.stacked", "value": "stacked" },
+        { "label": "t:sections.header.layout.options.bar", "value": "bar" }
+      ],
+      "default": "stacked"
+    },
     { "type": "checkbox", "id": "custom_color", "label": "t:common.custom_color.label", "default": false },
     {
       "type": "color",
@@ -194,7 +214,8 @@
       "label": "t:common.custom_color.theme.label",
       "options": [
         { "label": "t:common.custom_color.theme.options.light", "value": "light" },
-        { "label": "t:common.custom_color.theme.options.dark", "value": "dark" }
+        { "label": "t:common.custom_color.theme.options.dark", "value": "dark" },
+        { "label": "t:common.custom_color.theme.options.solid", "value": "solid" }
       ],
       "default": "light",
       "visible_if": { "setting_id": "custom_color", "value": true }

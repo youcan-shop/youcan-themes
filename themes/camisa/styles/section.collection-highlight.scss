@@ -1,3 +1,5 @@
+@use "heading" as *;
+
 @layer sections {
   [ui-section="collection-highlight"] {
     display: flex;
@@ -67,8 +69,7 @@
           }
 
           .heading {
-            font: var(--font-title-lg);
-            text-transform: uppercase;
+            @include heading(22px, 28px);
           }
 
           .description {
@@ -84,6 +85,74 @@
               min-width: 180px;
             }
           }
+        }
+      }
+    }
+
+    .items-area[data-panel="primary"],
+    .items-area[data-panel="highlight"] {
+      & > li:first-child {
+        grid-column: auto;
+        aspect-ratio: auto;
+        padding: var(--spacing-24);
+        background-color: var(--color-primary);
+        color: var(--color-on-primary);
+
+        [ui-block="content"] {
+          justify-content: space-between;
+        }
+
+        .cta[ui-slot="link-button"] {
+          color: inherit;
+        }
+      }
+    }
+
+    .items-area[data-panel="highlight"] > li:first-child {
+      background-color: var(--color-highlight);
+      color: var(--color-on-highlight);
+    }
+
+    .items-area[data-scroll] {
+      --columns: attr(data-nbr-columns-desktop number, 4);
+
+      grid-template-columns: none;
+      grid-auto-columns: calc((100% - (var(--columns) - 1) * var(--spacing-24)) / var(--columns));
+      grid-auto-flow: column;
+      padding-block-end: var(--spacing-16);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-color: var(--color-primary) color-mix(in oklch, var(--color-primary) 15%, transparent);
+      scrollbar-width: thin;
+
+      & > li {
+        scroll-snap-align: start;
+      }
+
+      & > li:first-child {
+        grid-column: span 1;
+      }
+
+      &[data-panel="image"] > li:first-child {
+        grid-column: span 2;
+      }
+    }
+
+    @media (width <= 1028px) {
+      .items-area[data-scroll] {
+        --columns: 2.3;
+      }
+    }
+
+    @media (width <= 769px) {
+      .items-area[data-scroll] {
+        --columns: calc(attr(data-nbr-columns-mobile number, 2) + 0.3);
+
+        gap: var(--spacing-8);
+        grid-auto-columns: calc((100% - (var(--columns) - 1) * var(--spacing-8)) / var(--columns));
+
+        &[data-panel="image"] > li:first-child {
+          grid-column: span 1;
         }
       }
     }

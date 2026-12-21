@@ -14,6 +14,10 @@
       {{ section.settings.navbar_font_family }}, sans-serif{%- else -%}
       var(--yc-font-family){%- endif -%};
     --yc-nav-font-size: {{ section.settings.navbar_font_size }}px;
+    {% if section.settings.badge_color %}
+      --yc-nav-badge-background: {{ section.settings.badge_color.hex }};
+      --yc-nav-badge-color: {{ section.settings.badge_text_color.hex }};
+    {% endif %}
   }
 
   .toggle-navbar {
@@ -42,7 +46,10 @@
 {% endstyle %}
 
 {% if section.settings.toggle_navbar != true %}
-  <header class="yc-header {%if section.settings.navbar_always_on_top%} nav-fixed {%endif%}">
+  <header
+    class="yc-header {%if section.settings.navbar_always_on_top%} nav-fixed {%endif%}"
+    data-layout="{{ section.settings.header_layout | default: 'default' }}"
+  >
     {%- if section.settings.navbar_font_family -%}
       <link
         href="https://fonts.googleapis.com/css2?family={{ section.settings.navbar_font_family }}:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap"
@@ -55,13 +62,17 @@
           {%- when 'logo' %}
             <div class="logo">
               <a href="{{ routes.root_url }}" aria-label="home">
-                <img
-                  src="{%- if section.settings.navbar_logo.src -%} {{ section.settings.navbar_logo.src }} {%- else -%} {{ 'default-black-logo.webp' | asset_url }} {%- endif -%}"
-                  style="object-position: {{ section.settings.navbar_logo.presentation.focal_point }}"
-                  alt="{{ store.name }}"
-                  width="110"
-                  height="70"
-                >
+                {%- if section.settings.navbar_logo.src -%}
+                  <img
+                    src="{{ section.settings.navbar_logo.src }}"
+                    style="object-position: {{ section.settings.navbar_logo.presentation.focal_point }}"
+                    alt="{{ store.name }}"
+                    width="110"
+                    height="70"
+                  >
+                {%- else -%}
+                  <span class="store-name">{{ store.name }}</span>
+                {%- endif -%}
               </a>
             </div>
           {%- when 'menu' %}
@@ -146,21 +157,41 @@
             </div>
         {%- endcase %}
       {%- endfor -%}
+      {%- if section.settings.header_layout == 'search' -%}
+        <form action="{{ routes.search_url }}" method="GET" class="header-search">
+          <input
+            placeholder="{{ 'navbar.search.placeholder' | t }}"
+            type="search"
+            name="q"
+            aria-label="{{ 'navbar.search.placeholder' | t }}"
+          >
+          <button type="submit" aria-label="search">
+            <ion-icon name="search-outline"></ion-icon>
+          </button>
+        </form>
+      {%- endif -%}
     </nav>
   </header>
-  <section class="navigation-drawer navbar-drawer flex flex-col md:hidden">
+  <section
+    class="navigation-drawer navbar-drawer flex flex-col md:hidden"
+    data-layout="{{ section.settings.header_layout | default: 'default' }}"
+  >
     <div class="close-drawer-btn">
       <ion-icon name="close-outline" class="close-svg"></ion-icon>
     </div>
     <div class="logo flex items-center justify-center">
       <a href="{{ routes.root_url }}" aria-label="home">
-        <img
-          src="{%- if section.settings.navbar_logo.src -%} {{ section.settings.navbar_logo.src }} {%- else -%} {{ 'default-black-logo.webp' | asset_url }} {%- endif -%}"
-          style="object-position: {{ section.settings.navbar_logo.presentation.focal_point }}"
-          alt="{{ store.name }}"
-          width="110"
-          height="70"
-        >
+        {%- if section.settings.navbar_logo.src -%}
+          <img
+            src="{{ section.settings.navbar_logo.src }}"
+            style="object-position: {{ section.settings.navbar_logo.presentation.focal_point }}"
+            alt="{{ store.name }}"
+            width="110"
+            height="70"
+          >
+        {%- else -%}
+          <span class="store-name">{{ store.name }}</span>
+        {%- endif -%}
       </a>
     </div>
     <form
@@ -257,6 +288,27 @@
       "id": "toggle_navbar",
       "label": "t:sections.main_navbar.toggle_navbar.label",
       "default": false
+    },
+    {
+      "type": "select",
+      "id": "header_layout",
+      "label": "t:sections.main_navbar.header_layout.label",
+      "options": [
+        { "label": "t:globals.layout_and_shapes.default", "value": "default" },
+        { "label": "t:sections.main_navbar.header_layout.options.search", "value": "search" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "color",
+      "id": "badge_color",
+      "label": "t:sections.main_navbar.badge_color.label"
+    },
+    {
+      "type": "color",
+      "id": "badge_text_color",
+      "label": "t:sections.main_navbar.badge_text_color.label",
+      "default": "#FFFFFF"
     },
     {
       "type": "image_picker",

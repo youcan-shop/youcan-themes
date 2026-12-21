@@ -1,0 +1,25 @@
+{% comment %}
+  Renders an image with its focal point, or a placeholder when it is missing
+
+  Accepts:
+  - image: {Image} (Optional) Image
+  - alt: {String} (Optional) Alternative text
+  - index: {Number} (Optional) Placeholder index
+
+  Usage:
+  {% render 'media-placeholder', image: block.settings.image, alt: '...', index: forloop.index0 %}
+{% endcomment %}
+
+{% if image.src %}
+  <img
+    src="{{ image.src }}"
+    alt="{{ alt | strip_html | escape }}"
+    style="object-position: {{ image.presentation.focal_point }}"
+    height="100%"
+    width="100%"
+    loading="lazy"
+  >
+{% else %}
+  {%- assign placeholder_name = index | default: 0 | modulo: 3 | plus: 1 | prepend: 'hero-' -%}
+  {{ placeholder_name | placeholder_svg_tag: 'placeholder-hero' }}
+{% endif %}

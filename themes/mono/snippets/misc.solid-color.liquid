@@ -1,0 +1,15 @@
+{% comment %}
+  Renders the exact color and its readable text color, used by the "solid" theme
+
+  Accepts:
+  - color: {Object} Color setting
+
+  Usage:
+  {% render 'misc.solid-color', color: section.settings.color %}
+{% endcomment %}
+
+{% if color %}
+  {% assign brightness = color | color_brightness %}
+  --brand-solid: {{ color.hex }};
+  --brand-ink: {% if brightness > 118 %}#121212{% else %}#ffffff{% endif %};
+{% endif %}

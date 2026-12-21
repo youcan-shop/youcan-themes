@@ -4,21 +4,20 @@
   {{ block.youcan_attributes }}
 >
   <div class='collection-thumbnail'>
-    {% if category.image %}
+    {%- if category.image == null or category.image contains '/images/product-default' -%}
+      {%- render 'image-placeholder' -%}
+    {%- else -%}
       <img
         loading='lazy'
         src='{{ category.image }}'
         alt='{{ category.name }}'
       >
-    {% else %}
-      <img
-        loading='lazy'
-        src='{{ 'default_product.jpeg' | asset_url }}'
-        alt='{{ category.name }}'
-      >
-    {% endif %}
+    {%- endif -%}
   </div>
   <div class='collection-details'>
     <span class='collection-name'>{{ category.name }}</span>
+    {% if section.settings.card_style == 'overlay' %}
+      <ion-icon name='arrow-forward-outline' class='yc-btn-responsive-icon'></ion-icon>
+    {% endif %}
   </div>
 </a>

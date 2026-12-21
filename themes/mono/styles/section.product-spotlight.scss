@@ -1,0 +1,109 @@
+[ui-section="product-spotlight"] {
+  --item-size: 62%;
+
+  display: grid;
+  gap: var(--spacing-16);
+
+  .head {
+    display: grid;
+    gap: var(--spacing-8);
+    text-align: center;
+
+    .title {
+      font: var(--font-section-title);
+    }
+  }
+
+  .list {
+    display: flex;
+    align-items: flex-start;
+    overflow: auto hidden;
+    padding-block: var(--spacing-8);
+    padding-inline: calc((100% - var(--item-size)) / 2);
+    margin-inline: calc(var(--section-inline, var(--spacing-16)) * -1);
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+
+    .product-item {
+      flex: 0 0 100%;
+      scroll-snap-align: center;
+
+      .media {
+        display: flex;
+        position: relative;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        transform: scale(0.78);
+        transition: transform var(--transition-standard-default-spatial);
+        border: var(--outline-width) solid var(--color-primary);
+        background-color: var(--color-surface-container-lowest);
+        box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--color-primary);
+
+        &[data-aspect-ratio="square"] {
+          aspect-ratio: 1 / 1;
+        }
+
+        &[data-aspect-ratio="portrait"] {
+          aspect-ratio: 3 / 4;
+        }
+
+        &[data-aspect-ratio="landscape"] {
+          aspect-ratio: 16 / 9;
+        }
+
+        & > img {
+          object-fit: cover;
+        }
+      }
+
+      .info {
+        display: flex;
+        visibility: hidden;
+        flex-direction: column;
+        align-items: center;
+        padding-block-start: var(--spacing-16);
+        transition: opacity var(--transition-standard-default-effects);
+        opacity: 0;
+        gap: var(--spacing-4);
+        text-align: center;
+
+        .name {
+          font: var(--font-title-lg);
+          text-transform: var(--heading-case, none);
+        }
+
+        .price {
+          display: flex;
+          gap: var(--spacing-4);
+
+          .compare-at {
+            opacity: 0.5;
+            text-decoration: line-through;
+          }
+        }
+
+        .action {
+          margin-block-start: var(--spacing-8);
+        }
+      }
+
+      &[data-active] {
+        .media {
+          transform: scale(1);
+        }
+
+        .info {
+          visibility: visible;
+          opacity: 1;
+        }
+      }
+    }
+  }
+
+  .arrows {
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-12);
+  }
+}

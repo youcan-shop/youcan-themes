@@ -27,14 +27,18 @@
     {% endif %}
     interval="{{ slideshow.duration | times: 1000 }}"
     data-type="full"
+    data-heading-size="{{ slideshow.heading_size }}"
+    data-content-position="{{ slideshow.content_position }}"
+    data-overlay="{{ slideshow.overlay }}"
+    data-button-style="{{ slideshow.button_style }}"
     data-height="{{ slideshow.desktop_height }}"
     data-mobile-height="{{ slideshow.mobile_height }}"
     style="
       --slider-gap: 0;
       --slider-speed: 600;
       --slider-per-page: 1;
-      --slider-height: {{ slideshow.desktop_height }}px;
-      --slider-mobile-height: {{ slideshow.mobile_height }}px;
+      --slider-height: {% if slideshow.desktop_height == 'screen' %}calc(100svh - var(--slideshow-offset, 0px)){% else %}{{ slideshow.desktop_height }}px{% endif %};
+      --slider-mobile-height: {% if slideshow.mobile_height == 'screen' %}calc(100svh - var(--slideshow-offset, 0px)){% else %}{{ slideshow.mobile_height }}px{% endif %};
 
       --section-content-color: {{ slideshow.content_color.hex }};
       --section-button-background: {{ slideshow.button_background.hex }};
@@ -76,7 +80,10 @@
 {%- schema -%}
 {
   "label": "t:sections.slideshow.label",
-  "templates": ["index", "page"],
+  "templates": [
+    "index",
+    "page"
+  ],
   "max_blocks": 4,
   "settings": [
     {
@@ -147,6 +154,10 @@
         {
           "value": "720",
           "label": "t:common.sizes.large"
+        },
+        {
+          "value": "screen",
+          "label": "t:sections.slideshow.full_screen"
         }
       ],
       "default": "560"
@@ -171,6 +182,10 @@
         {
           "value": "720",
           "label": "t:common.sizes.large"
+        },
+        {
+          "value": "screen",
+          "label": "t:sections.slideshow.full_screen"
         }
       ],
       "default": "560"
@@ -200,6 +215,54 @@
       "default": "center"
     },
     {
+      "type": "select",
+      "id": "content_position",
+      "label": "t:sections.slideshow.content_position",
+      "options": [
+        {
+          "value": "center",
+          "label": "t:common.alignment.center"
+        },
+        {
+          "value": "bottom",
+          "label": "t:common.alignment.bottom"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:common.heading_size",
+      "options": [
+        {
+          "value": "default",
+          "label": "t:common.options.default"
+        },
+        {
+          "value": "large",
+          "label": "t:common.sizes.large"
+        }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "overlay",
+      "label": "t:sections.slideshow.overlay",
+      "options": [
+        {
+          "value": "flat",
+          "label": "t:common.options.default"
+        },
+        {
+          "value": "gradient",
+          "label": "t:sections.slideshow.gradient"
+        }
+      ],
+      "default": "flat"
+    },
+    {
       "type": "color",
       "id": "content_color",
       "label": "t:sections.slideshow.content_color",
@@ -216,6 +279,22 @@
       "id": "button_foreground",
       "label": "t:common.buttons.button_text",
       "default": "#ffffff"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "t:common.buttons.button_style",
+      "options": [
+        {
+          "value": "filled",
+          "label": "t:common.buttons.filled"
+        },
+        {
+          "value": "outline",
+          "label": "t:common.buttons.outline"
+        }
+      ],
+      "default": "filled"
     },
     {
       "type": "header",
@@ -331,7 +410,7 @@
         },
         {
           "id": "heading",
-          "type": "text",
+          "type": "inline_richtext",
           "label": "t:sections.slideshow.blocks.slide.heading",
           "default": "t:sections.slideshow.blocks.slide.heading_default"
         },
@@ -360,7 +439,17 @@
     {
       "name": "t:sections.slideshow.label",
       "category": "t:categories.banners",
-      "blocks": [{ "type": "slide" }, { "type": "slide" }, { "type": "slide" }]
+      "blocks": [
+        {
+          "type": "slide"
+        },
+        {
+          "type": "slide"
+        },
+        {
+          "type": "slide"
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,248 @@
+{{ 'section.promo-grid.css' | asset_url | stylesheet_tag }}
+
+<div
+  section="promo-grid"
+  data-layout="{{ section.settings.layout }}"
+  data-content-style="{{ section.settings.content_style }}"
+  data-content-position="{{ section.settings.content_position | default: 'top' }}"
+  data-image-ratio="{{ section.settings.image_ratio }}"
+  style="--columns: {{ section.settings.columns }};"
+>
+  {% render 'ui-section-head',
+    title: section.settings.title,
+    description: section.settings.description,
+    button_text: section.settings.button_text,
+    button_link: section.settings.button_link
+  %}
+  <ul class="section-core">
+    {% for block in section.blocks %}
+      <li
+        block="promo"
+        {% if settings.enable_global_theme_style %}
+          theme="{{ settings.theme_style }}"
+        {% else %}
+          theme="{{ block.settings.theme }}"
+        {% endif %}
+        {{ block.youcan_attributes }}
+      >
+        <div class="media">
+        {% if block.settings.image.src %}
+          <img
+            src="{{ block.settings.image.src }}"
+            style="object-position: {{ block.settings.image.presentation.focal_point }}"
+            alt="{{ block.settings.heading | escape }}"
+            loading="lazy"
+            height="100%"
+            width="100%"
+          >
+        {% else %}
+          {%- assign placeholder_index = forloop.index0 | modulo: 4 -%}
+          {%- assign placeholder_names = 'collection-1,product-2,collection-2,collection-3' | split: ',' -%}
+          {%- assign placeholder_name = placeholder_names[placeholder_index] -%}
+          {{ placeholder_name | placeholder_svg_tag: 'placeholder-hero' }}
+        {% endif %}
+        </div>
+        <div class="content">
+          {% if block.settings.eyebrow != blank %}
+            <span class="eyebrow">{{ block.settings.eyebrow }}</span>
+          {% endif %}
+          {% if block.settings.heading != blank %}
+            <h3 class="title">{{ block.settings.heading }}</h3>
+          {% endif %}
+          {% if block.settings.button_text != blank %}
+            <a href="{{ block.settings.button_link | default: '#' }}" ui-button data-variant="outline" data-size="md" class="action">
+              {{- block.settings.button_text -}}
+            </a>
+          {% endif %}
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+
+{% schema %}
+{
+  "label": "t:sections.promo_grid.label",
+  "templates": ["index", "product", "page", "cart", "404"],
+  "limit": 4,
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:common.content.title"
+    },
+    {
+      "type": "text",
+      "id": "description",
+      "label": "t:common.content.description"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "t:common.buttons.button_text"
+    },
+    {
+      "type": "text",
+      "id": "button_link",
+      "label": "t:common.buttons.button_link"
+    },
+    {
+      "type": "header",
+      "content": "t:common.style.style"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:sections.promo_grid.layout.label",
+      "options": [
+        {
+          "value": "mosaic",
+          "label": "t:sections.promo_grid.layout.options.mosaic"
+        },
+        {
+          "value": "columns",
+          "label": "t:sections.promo_grid.layout.options.columns"
+        }
+      ],
+      "default": "mosaic"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "t:common.product.columns",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 2,
+      "visible_if": {
+        "setting_id": "layout",
+        "value": "columns"
+      }
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "t:common.image_ratio.label",
+      "options": [
+        {
+          "value": "square",
+          "label": "t:common.image_ratio.options.square"
+        },
+        {
+          "value": "portrait",
+          "label": "t:common.image_ratio.options.portrait"
+        },
+        {
+          "value": "landscape",
+          "label": "t:common.image_ratio.options.landscape"
+        }
+      ],
+      "default": "landscape",
+      "visible_if": {
+        "setting_id": "layout",
+        "value": "columns"
+      }
+    },
+    {
+      "type": "select",
+      "id": "content_style",
+      "label": "t:sections.promo_grid.content_style.label",
+      "options": [
+        {
+          "value": "panel",
+          "label": "t:sections.promo_grid.content_style.options.panel"
+        },
+        {
+          "value": "overlay",
+          "label": "t:sections.promo_grid.content_style.options.overlay"
+        }
+      ],
+      "default": "panel"
+    },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "t:sections.promo_grid.content_position.label",
+      "options": [
+        {
+          "value": "top",
+          "label": "t:sections.promo_grid.content_position.options.top"
+        },
+        {
+          "value": "bottom",
+          "label": "t:sections.promo_grid.content_position.options.bottom"
+        }
+      ],
+      "default": "top",
+      "visible_if": {
+        "setting_id": "content_style",
+        "value": "overlay"
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "type": "promo",
+      "label": "t:sections.promo_grid.blocks.promo.label",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:common.image"
+        },
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "t:common.eyebrow",
+          "default": "t:sections.promo_grid.blocks.promo.eyebrow_default"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:common.heading",
+          "default": "t:sections.promo_grid.blocks.promo.heading_default"
+        },
+        {
+          "type": "text",
+          "id": "button_text",
+          "label": "t:common.buttons.button_text",
+          "default": "t:sections.promo_grid.blocks.promo.button_default"
+        },
+        {
+          "type": "text",
+          "id": "button_link",
+          "label": "t:common.buttons.button_link"
+        },
+        {
+          "type": "select",
+          "id": "theme",
+          "label": "t:common.theme.label",
+          "options": [
+            {
+              "value": "primary-low",
+              "label": "t:common.theme.contrast.low"
+            },
+            {
+              "value": "primary-high",
+              "label": "t:common.theme.contrast.high"
+            },
+            {
+              "value": "neutral",
+              "label": "t:common.theme.contrast.neutral"
+            }
+          ],
+          "default": "primary-high"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.promo_grid.label",
+      "category": "t:categories.banners",
+      "blocks": [{ "type": "promo" }, { "type": "promo" }, { "type": "promo" }, { "type": "promo" }]
+    }
+  ]
+}
+{% endschema %}

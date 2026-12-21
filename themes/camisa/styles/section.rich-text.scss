@@ -1,0 +1,52 @@
+@use "heading" as *;
+
+@layer sections {
+  [ui-section="rich-text"] {
+    display: flex;
+    flex-direction: column;
+    align-items: var(--text-heading-alignment-desktop);
+    padding: var(--top-spacing) 8% var(--bottom-spacing) !important;
+    text-align: var(--text-heading-alignment-desktop);
+    gap: var(--spacing-16);
+
+    &[data-text-alignment="start"] {
+      --text-heading-alignment-desktop: start;
+    }
+
+    &[data-text-alignment="center"] {
+      --text-heading-alignment-desktop: center;
+    }
+
+    &[data-text-alignment="end"] {
+      --text-heading-alignment-desktop: end;
+    }
+
+    &[data-heading-size="medium"] .heading {
+      @include heading(32px, 40px);
+    }
+
+    &[data-heading-size="large"] .heading {
+      @include heading(45px, 52px);
+    }
+
+    .description {
+      width: 50%;
+    }
+
+    .cta {
+      width: fit-content;
+      margin-block-start: var(--spacing-8);
+    }
+
+    @media (width <= 769px) {
+      &[data-heading-size="medium"] .heading,
+      &[data-heading-size="large"] .heading {
+        @include heading(28px, 36px);
+      }
+
+      .description {
+        width: 100%;
+      }
+    }
+  }
+}

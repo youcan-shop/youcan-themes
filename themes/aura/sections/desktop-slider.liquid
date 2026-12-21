@@ -9,15 +9,15 @@
     background: {{ section.settings.slider_desktop_arrows_background_color.hex }} !important;
     width: 54px;
     height: 54px;
-    margin: 0 100px;
+    margin: 0 {% if section.settings.content_style == 'banner' %}8px{% else %}100px{% endif %};
   }
 
   .section-slider-{{ id }} #yc_slider_{{ id }} .splide__arrow--next {
-    border-radius: 8px;
+    border-radius: var(--yc-btn-radius, 8px);
   }
 
   .section-slider-{{ id }} #yc_slider_{{ id }} .splide__arrow--prev {
-    border-radius: 8px;
+    border-radius: var(--yc-btn-radius, 8px);
   }
 
   .section-slider-{{ id }} #yc_slider_{{ id }} .splide__arrow svg {
@@ -28,6 +28,17 @@
   .section-slider-{{ id }} #yc_slider_{{ id }} .content {
     background-color: {{ section.settings.slider_overlay_background_color.hex }};
   }
+
+  {% if section.settings.content_style == 'banner' %}
+    .section-slider-{{ id }} #yc_slider_{{ id }} .content {
+      background: linear-gradient(
+        {% if settings.theme_direction == 'rtl' %}270deg{% else %}90deg{% endif %},
+        {{ section.settings.slider_overlay_background_color.hex }},
+        transparent 75%
+      );
+      color: {{ section.settings.caption_text_color.hex }};
+    }
+  {% endif %}
 
   .section-slider-{{ id }} .yc-slider__desktop .caption > * {
     color: {{ section.settings.caption_text_color.hex }};
@@ -43,7 +54,7 @@
 {{ 'mobile-slider.css' | asset_url | stylesheet_tag }}
 {{ 'splide.min.js' | asset_url | script_tag }}
 
-<section class="section-slider-{{ id }}">
+<section class="section-slider-{{ id }}" data-content-style="{{ section.settings.content_style | default: 'default' }}" data-arrows="{{ section.settings.slider_arrows }}">
   {% render 'slider', blocks: section.blocks, id: id , view: 'desktop' slider_pagination: section.settings.slider_pagination %}
   {% render 'slider', blocks: section.blocks, id: id , view: 'mobile' slider_mobile_pagination: section.settings.slider_mobile_pagination %}
 </section>
@@ -108,6 +119,16 @@
       "id": "caption_text_color",
       "label": "t:sections.desktop_slider.caption_text_color.label",
       "default": "#000"
+    },
+    {
+      "type": "select",
+      "id": "content_style",
+      "label": "t:sections.desktop_slider.content_style.label",
+      "options": [
+        { "label": "t:globals.layout_and_shapes.default", "value": "default" },
+        { "label": "t:sections.desktop_slider.content_style.options.banner", "value": "banner" }
+      ],
+      "default": "default"
     },
     {
       "type": "color",
@@ -281,6 +302,17 @@
           "info": "t:sections.desktop_slider.blocks.image_picker.mobile_image.info"
         },
         {
+          "type": "color",
+          "id": "slide_background",
+          "label": "t:sections.desktop_slider.blocks.image_picker.slide_background.label",
+          "info": "t:sections.desktop_slider.blocks.image_picker.slide_background.info"
+        },
+        {
+          "type": "text",
+          "id": "rating_text",
+          "label": "t:sections.desktop_slider.blocks.image_picker.rating_text.label"
+        },
+        {
           "type": "richtext",
           "id": "caption",
           "label": "t:sections.desktop_slider.blocks.image_picker.caption.label"
@@ -314,6 +346,27 @@
           "type": "product",
           "id": "product",
           "label": "t:sections.desktop_slider.blocks.image_picker.product.label"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "t:sections.desktop_slider.blocks.image_picker.button_link.label",
+          "info": "t:sections.desktop_slider.blocks.image_picker.button_link.info"
+        },
+        {
+          "type": "text",
+          "id": "highlight_1",
+          "label": "t:sections.desktop_slider.blocks.image_picker.highlight_1.label"
+        },
+        {
+          "type": "text",
+          "id": "highlight_2",
+          "label": "t:sections.desktop_slider.blocks.image_picker.highlight_2.label"
+        },
+        {
+          "type": "text",
+          "id": "highlight_3",
+          "label": "t:sections.desktop_slider.blocks.image_picker.highlight_3.label"
         },
         {
           "type": "color",

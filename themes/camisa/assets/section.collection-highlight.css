@@ -60,8 +60,8 @@
     justify-content:flex-end;
   }
   [ui-section=collection-highlight] .items-area > li:first-child [ui-block=content] .heading{
-    font:var(--font-title-lg);
-    text-transform:uppercase;
+    font:var(--font-heading-style) var(--font-heading-weight) calc(22px * var(--font-heading-scale))/calc(28px * var(--font-heading-scale)) var(--font-heading-family);
+    text-transform:var(--text-heading-transform);
   }
   [ui-section=collection-highlight] .items-area > li:first-child [ui-block=content] .description{
     opacity:0.8;
@@ -74,6 +74,64 @@
   }
   [ui-section=collection-highlight] .items-area > li:first-child [ui-block=content] .cta[ui-slot=button]{
     min-width:180px;
+  }
+  [ui-section=collection-highlight] .items-area[data-panel=primary] > li:first-child,
+  [ui-section=collection-highlight] .items-area[data-panel=highlight] > li:first-child{
+    grid-column:auto;
+    aspect-ratio:auto;
+    padding:var(--spacing-24);
+    background-color:var(--color-primary);
+    color:var(--color-on-primary);
+  }
+  [ui-section=collection-highlight] .items-area[data-panel=primary] > li:first-child [ui-block=content],
+  [ui-section=collection-highlight] .items-area[data-panel=highlight] > li:first-child [ui-block=content]{
+    justify-content:space-between;
+  }
+  [ui-section=collection-highlight] .items-area[data-panel=primary] > li:first-child .cta[ui-slot=link-button],
+  [ui-section=collection-highlight] .items-area[data-panel=highlight] > li:first-child .cta[ui-slot=link-button]{
+    color:inherit;
+  }
+  [ui-section=collection-highlight] .items-area[data-panel=highlight] > li:first-child{
+    background-color:var(--color-highlight);
+    color:var(--color-on-highlight);
+  }
+  [ui-section=collection-highlight] .items-area[data-scroll]{
+    --columns:attr(data-nbr-columns-desktop number, 4);
+    grid-template-columns:none;
+    grid-auto-columns:calc((100% - (attr(data-nbr-columns-desktop number, 4) - 1) * var(--spacing-24)) / attr(data-nbr-columns-desktop number, 4));
+    grid-auto-columns:calc((100% - (var(--columns) - 1) * var(--spacing-24)) / var(--columns));
+    grid-auto-flow:column;
+    padding-block-end:var(--spacing-16);
+    overflow-x:auto;
+    scroll-snap-type:x mandatory;
+    scrollbar-color:var(--color-primary) color-mix(in oklch, var(--color-primary) 15%, transparent);
+    scrollbar-width:thin;
+  }
+  [ui-section=collection-highlight] .items-area[data-scroll] > li{
+    scroll-snap-align:start;
+  }
+  [ui-section=collection-highlight] .items-area[data-scroll] > li:first-child{
+    grid-column:span 1;
+  }
+  [ui-section=collection-highlight] .items-area[data-scroll][data-panel=image] > li:first-child{
+    grid-column:span 2;
+  }
+  @media (max-width: 1028px){
+    [ui-section=collection-highlight] .items-area[data-scroll]{
+      --columns:2.3;
+    }
+  }
+  @media (max-width: 769px){
+    [ui-section=collection-highlight] .items-area[data-scroll]{
+      --columns:calc(attr(data-nbr-columns-mobile number, 2) + 0.3);
+      gap:var(--spacing-8);
+      grid-auto-columns:calc((100% - (calc(attr(data-nbr-columns-mobile number, 2) + 0.3) - 1) * var(--spacing-8)) / (attr(data-nbr-columns-mobile number, 2) + 0.3));
+      grid-auto-columns:calc((100% - (calc(attr(data-nbr-columns-mobile number, 2) + 0.3) - 1) * var(--spacing-8)) / calc(attr(data-nbr-columns-mobile number, 2) + 0.3));
+      grid-auto-columns:calc((100% - (var(--columns) - 1) * var(--spacing-8)) / var(--columns));
+    }
+    [ui-section=collection-highlight] .items-area[data-scroll][data-panel=image] > li:first-child{
+      grid-column:span 1;
+    }
   }
   @media (max-width: 1028px){
     [ui-section=collection-highlight] .items-area{

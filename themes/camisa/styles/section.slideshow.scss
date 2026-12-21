@@ -1,3 +1,5 @@
+@use "heading" as *;
+
 @layer sections {
   [ui-section="slideshow"] {
     --per-page: 1;
@@ -70,8 +72,7 @@
               -webkit-box-orient: vertical;
               overflow: hidden;
               text-overflow: ellipsis;
-              text-transform: uppercase;
-              font: 400 calc(22px * var(--font-heading-scale))/calc(28px * var(--font-heading-scale)) var(--font-heading-family);
+              @include heading(22px, 28px);
             }
 
             .description {
@@ -108,6 +109,128 @@
               min-width: 180px;
             }
           }
+        }
+      }
+    }
+
+    &[data-full-width] [ui-slot="carousel"] {
+      padding-inline: var(--spacing-0);
+    }
+
+    .media[data-split] {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+
+      img {
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+
+    .arrow {
+      display: flex;
+      position: absolute;
+      z-index: 2;
+      top: 50%;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      transform: translateY(-50%);
+      border-radius: var(--radius-button);
+      background-color: var(--color-on-primary);
+      color: var(--color-primary);
+
+      &[data-side="start"] {
+        inset-inline-start: var(--spacing-16);
+      }
+
+      &[data-side="end"] {
+        inset-inline-end: var(--spacing-16);
+      }
+
+      &:disabled {
+        opacity: 0.4;
+      }
+
+      &[data-flip-icon-in-rtl]:dir(rtl) i {
+        transform: scaleX(-1);
+      }
+    }
+
+    &:has(.arrow) {
+      position: relative;
+    }
+
+    &[data-content-position] [ui-slot="carousel-item"] .content .subheading {
+      opacity: 0.9;
+    }
+
+    &[data-heading-size="medium"] [ui-slot="carousel-item"] .content .head .heading {
+      @include heading(32px, 40px);
+    }
+
+    &[data-heading-size="large"] [ui-slot="carousel-item"] .content .head .heading {
+      @include heading(56px, 60px);
+
+      @media (width <= 769px) {
+        @include heading(36px, 40px);
+      }
+    }
+
+    @media (width > 769px) {
+      &:has([ui-carousel="arrow-next"]) [ui-slot="carousel-item"] .content {
+        padding-inline: 80px;
+      }
+
+      &[data-content-position$="-center"] [ui-slot="carousel-item"] .content {
+        align-items: center;
+        text-align: center;
+      }
+
+      &[data-content-position$="-end"] [ui-slot="carousel-item"] .content {
+        align-items: flex-end;
+        text-align: end;
+      }
+
+      &[data-content-position^="bottom-"] [ui-slot="carousel-item"] .content {
+        justify-content: flex-end;
+        padding-block-end: var(--spacing-48);
+      }
+
+      &[data-content-position$="-center"] [ui-slot="carousel-item"] .content .head .description {
+        width: auto;
+        max-width: 640px;
+      }
+    }
+
+    @media (width <= 769px) {
+      .media[data-split] {
+        grid-template-columns: 1fr;
+
+        .secondary {
+          display: none;
+        }
+      }
+    }
+
+    .pagination[data-style="lines"] {
+      gap: var(--spacing-8);
+
+      [ui-carousel="marker"] {
+        width: 32px;
+
+        &::before {
+          width: 100%;
+          height: 2px;
+          border: none;
+          border-radius: 0;
+          background-color: currentcolor;
+          opacity: 0.3;
+        }
+
+        &[aria-current="true"]::before {
+          opacity: 1;
         }
       }
     }
@@ -192,5 +315,40 @@
         }
       }
     }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [ui-section="slideshow"] [ui-slot="carousel-item"] {
+    .media img {
+      transition: scale 6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    &[data-active] .media img {
+      scale: 1.05;
+    }
+
+    &[data-active] .content :is(.subheading, .heading, .description, .cta) {
+      animation: slide-content-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    &[data-active] .content .heading {
+      animation-delay: 0.1s;
+    }
+
+    &[data-active] .content .description {
+      animation-delay: 0.2s;
+    }
+
+    &[data-active] .content .cta {
+      animation-delay: 0.3s;
+    }
+  }
+}
+
+@keyframes slide-content-in {
+  from {
+    translate: 0 24px;
+    opacity: 0;
   }
 }

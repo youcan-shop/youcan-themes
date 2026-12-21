@@ -1,0 +1,55 @@
+@layer sections {
+  [ui-section="spotlight-products"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-32);
+
+    .spotlight-area {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: var(--spacing-24);
+    }
+
+    .spotlight {
+      position: sticky;
+      inset-block-start: var(--spacing-16);
+
+      .info {
+        .price {
+          font: var(--font-label-xl);
+        }
+
+        .name {
+          font: var(--font-heading-sm);
+        }
+      }
+    }
+
+    &[data-placement="second"] .spotlight {
+      order: 1;
+    }
+
+    .items-area {
+      display: grid;
+      grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+      gap: var(--spacing-24);
+    }
+
+    @media (width <= 1024px) {
+      .spotlight-area {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .spotlight {
+        position: relative;
+        inset-block-start: auto;
+        order: 0 !important;
+      }
+
+      .items-area {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 288px), 1fr));
+      }
+    }
+  }
+}

@@ -1,0 +1,64 @@
+@use "mixins/breakpoints";
+
+yc-product-tabs {
+  display: block;
+
+  .tabs {
+    display: flex;
+    gap: var(--gap-xl);
+    overflow: auto hidden;
+    margin-block-end: var(--gap-2xl);
+    scrollbar-width: none;
+
+    button {
+      flex-shrink: 0;
+      padding: 0;
+      border-radius: 0;
+      background-color: transparent;
+      color: currentColor;
+    }
+
+    &[data-style="text"] button {
+      font-family: var(--font-heading, var(--font-family));
+      font-size: calc(var(--font-heading-scale) * 2.2rem);
+      font-weight: var(--heading-weight, 400);
+      letter-spacing: var(--heading-spacing, normal);
+      text-transform: var(--heading-case, none);
+      opacity: 0.35;
+
+      &[aria-selected="true"],
+      &:hover {
+        opacity: 1;
+      }
+    }
+
+    &[data-style="button"] {
+      gap: var(--gap-md);
+
+      button {
+        padding: 12px 22px;
+        border-radius: var(--button-border-radius);
+        font-size: var(--button-text-size, var(--text-md));
+        letter-spacing: var(--button-letter-spacing, normal);
+        text-transform: var(--button-case, none);
+
+        &[aria-selected="true"] {
+          background-color: rgb(var(--section-text-color));
+          color: var(--section-bg-color);
+        }
+      }
+    }
+  }
+
+  &[data-position="center"] .tabs {
+    justify-content: safe center;
+  }
+
+  &[data-position="right"] .tabs {
+    justify-content: safe flex-end;
+  }
+
+  [role="tabpanel"] > .yc-btn {
+    margin: var(--gap-2xl) auto 0;
+  }
+}

@@ -6,7 +6,7 @@
 -%}
 {% if td_text != blank %}
   <div
-    class="text-block rte text-{{ block.settings.size }}{% if block.settings.muted %} text-muted{% endif %}"
+    class="text-block rte text-{{ block.settings.size }}{% if block.settings.muted %} text-muted{% endif %}{% if block.settings.style == 'subheading' %} text-block--subheading{% endif %}"
     data-align="{{ block.settings.alignment }}"
     {% if block.settings.max_width != 'none' %}data-max-width="{{ block.settings.max_width }}"{% endif %}
     {{ block.youcan_attributes }} data-block-id="{{ block.id }}"
@@ -24,6 +24,7 @@
   .text-block[data-max-width="narrow"] { max-width: 42ch; }
   .text-block[data-max-width="normal"] { max-width: 64ch; }
   .layout-panel[data-direction="column"] > .text-block[data-max-width] { margin-inline: inherit; }
+  .text-block--subheading { font-family: var(--font-accent-family); font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; }
 {% endstylesheet %}
 
 {% schema %}
@@ -48,6 +49,16 @@
         { "value": "xl", "label": "t:options.extra_large" }
       ],
       "default": "md"
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "t:settings.style",
+      "options": [
+        { "value": "default", "label": "t:options.default" },
+        { "value": "subheading", "label": "t:options.subheading" }
+      ],
+      "default": "default"
     },
     {
       "type": "checkbox",

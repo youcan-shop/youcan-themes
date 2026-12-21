@@ -19,9 +19,16 @@
   }
 </style>
 
-<div ui-slot="container">
+<div
+  ui-slot="container"
+  {% if section.settings.fullscreen %}
+    data-fullscreen
+  {% endif %}
+>
   <ui-carousel
     ui-section="slideshow"
+    data-slide-layout="{{ section.settings.slide_layout }}"
+    data-heading-size="{{ section.settings.heading_size }}"
     {% if section.settings.auto_play %}
       autoplay
       interval="{{ section.settings.change_every | times: 1000 }}"
@@ -139,6 +146,33 @@
         { "label": "t:common.layout.size.large", "value": "80" }
       ],
       "default": "64"
+    },
+    {
+      "type": "select",
+      "id": "slide_layout",
+      "label": "t:sections.slideshow.layout.label",
+      "options": [
+        { "label": "t:sections.slideshow.layout.auto", "value": "auto" },
+        { "label": "t:sections.slideshow.layout.split", "value": "split" },
+        { "label": "t:sections.slideshow.layout.panels", "value": "panels" }
+      ],
+      "default": "auto"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:sections.slideshow.heading_size",
+      "options": [
+        { "label": "t:common.layout.size.medium", "value": "md" },
+        { "label": "t:common.layout.size.large", "value": "lg" }
+      ],
+      "default": "md"
+    },
+    {
+      "type": "checkbox",
+      "id": "fullscreen",
+      "label": "t:common.marquee.fullscreen",
+      "default": false
     },
     {
       "type": "checkbox",

@@ -17,10 +17,30 @@
   {% endif %}
 >
   <div class="content-area">
-    <div ui-slot="head">
-      <p class="subheading">{{ section.settings.subheading }}</p>
-      <h1 class="heading">{{ section.settings.heading }}</h1>
-    </div>
+    {% if section.settings.subheading or section.settings.heading or section.settings.highlights %}
+      <div ui-slot="head">
+        {% if section.settings.subheading %}
+          <p class="subheading">{{ section.settings.subheading }}</p>
+        {% endif %}
+        {% if section.settings.heading %}
+          <h1 class="heading">{{ section.settings.heading }}</h1>
+        {% endif %}
+        {% if section.settings.highlights %}
+          {% assign highlights = section.settings.highlights | newline_to_br | split: '<br />' %}
+          <ul class="highlights">
+            {% for highlight in highlights %}
+              {% assign text = highlight | strip %}
+              {% if text %}
+                <li class="pill">
+                  {% render 'misc.icon', name: 'hgi-tick-02', size: 14 %}
+                  <span>{{ text }}</span>
+                </li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    {% endif %}
   </div>
   <ul
     class="items-area"
@@ -51,7 +71,11 @@
 {% schema %}
 {
   "label": "t:sections.multicolumn.label",
-  "templates": ["index", "product", "page"],
+  "templates": [
+    "index",
+    "product",
+    "page"
+  ],
   "limit": 3,
   "max_blocks": 20,
   "settings": [
@@ -76,9 +100,18 @@
       "id": "color_intensity",
       "label": "t:common.colors.color_intensity",
       "options": [
-        { "label": "t:common.colors.options.as_solid_bg", "value": "as-solid-bg" },
-        { "label": "t:common.colors.options.as_light_bg", "value": "as-light-bg" },
-        { "label": "t:common.colors.options.as_foreground", "value": "as-foreground" }
+        {
+          "label": "t:common.colors.options.as_solid_bg",
+          "value": "as-solid-bg"
+        },
+        {
+          "label": "t:common.colors.options.as_light_bg",
+          "value": "as-light-bg"
+        },
+        {
+          "label": "t:common.colors.options.as_foreground",
+          "value": "as-foreground"
+        }
       ],
       "default": "as-foreground"
     },
@@ -93,10 +126,16 @@
       "default": "t:sections.multicolumn.default.subheading"
     },
     {
-      "type": "text",
+      "type": "inline_richtext",
       "id": "heading",
       "label": "t:common.header.heading",
       "default": "t:sections.multicolumn.default.heading"
+    },
+    {
+      "type": "textarea",
+      "id": "highlights",
+      "label": "t:sections.multicolumn.highlights",
+      "info": "t:sections.multicolumn.highlights_info"
     },
     {
       "type": "header",
@@ -107,8 +146,14 @@
       "id": "alignment",
       "label": "t:common.globals.alignment",
       "options": [
-        { "label": "t:common.layout.alignment.start", "value": "start" },
-        { "label": "t:common.layout.alignment.center", "value": "center" }
+        {
+          "label": "t:common.layout.alignment.start",
+          "value": "start"
+        },
+        {
+          "label": "t:common.layout.alignment.center",
+          "value": "center"
+        }
       ],
       "default": "center"
     },
@@ -126,10 +171,22 @@
       "id": "image_ratio",
       "label": "t:common.globals.image_ratio",
       "options": [
-        { "label": "t:common.layout.ratio.adapt_to_image", "value": "adapt" },
-        { "label": "t:common.layout.ratio.square", "value": "square" },
-        { "label": "t:common.layout.ratio.portrait", "value": "portrait" },
-        { "label": "t:common.layout.ratio.landscape", "value": "landscape" }
+        {
+          "label": "t:common.layout.ratio.adapt_to_image",
+          "value": "adapt"
+        },
+        {
+          "label": "t:common.layout.ratio.square",
+          "value": "square"
+        },
+        {
+          "label": "t:common.layout.ratio.portrait",
+          "value": "portrait"
+        },
+        {
+          "label": "t:common.layout.ratio.landscape",
+          "value": "landscape"
+        }
       ],
       "default": "square"
     },
@@ -177,9 +234,18 @@
           "id": "column_image_size",
           "label": "t:sections.multicolumn.blocks.column.image_size",
           "options": [
-            { "label": "t:common.layout.size.small", "value": "80" },
-            { "label": "t:common.layout.size.medium", "value": "120" },
-            { "label": "t:common.layout.size.large", "value": "180" }
+            {
+              "label": "t:common.layout.size.small",
+              "value": "80"
+            },
+            {
+              "label": "t:common.layout.size.medium",
+              "value": "120"
+            },
+            {
+              "label": "t:common.layout.size.large",
+              "value": "180"
+            }
           ],
           "default": "120"
         },
@@ -206,7 +272,20 @@
     {
       "name": "t:sections.multicolumn.label",
       "category": "t:categories.layout",
-      "blocks": [{ "type": "column" }, { "type": "column" }, { "type": "column" }, { "type": "column" }]
+      "blocks": [
+        {
+          "type": "column"
+        },
+        {
+          "type": "column"
+        },
+        {
+          "type": "column"
+        },
+        {
+          "type": "column"
+        }
+      ]
     }
   ]
 }

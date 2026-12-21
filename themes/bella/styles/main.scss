@@ -104,7 +104,7 @@
         }
 
         @media (width <= 769px) {
-          [ui-section] {
+          [ui-section]:not([data-full-width]) {
             padding-inline: var(--spacing-24) !important;
           }
         }
@@ -162,7 +162,8 @@
     }
 
     .heading {
-      font: 400 calc(45px * var(--font-heading-scale))/calc(52px * var(--font-heading-scale)) var(--font-heading-family);
+      font: var(--font-heading-style) var(--font-heading-weight) calc(45px * var(--font-heading-scale))/calc(52px * var(--font-heading-scale)) var(--font-heading-family);
+      text-transform: var(--text-heading-transform);
     }
 
     .description {
@@ -177,40 +178,24 @@
       text-align: var(--text-heading-alignment-mobile);
 
       .heading {
-        font: 400 calc(32px * var(--font-heading-scale))/calc(40px * var(--font-heading-scale)) var(--font-heading-family);
+        font: var(--font-heading-style) var(--font-heading-weight) calc(32px * var(--font-heading-scale))/calc(40px * var(--font-heading-scale)) var(--font-heading-family);
+        text-transform: var(--text-heading-transform);
       }
     }
   }
 
-  ui-motion {
-    .youcan-section,
-    [ui-motion="custom"] {
-      transition:
-        transform 1.5s cubic-bezier(0.075, 0.82, 0.165, 1),
-        opacity 0.9s cubic-bezier(0.19, 1, 0.22, 1);
+  .heading * {
+    font-family: inherit;
+  }
 
-      &:has([ui-section="single-product"]) {
-        transform: none !important;
-        opacity: 1 !important;
-      }
+  .heading u {
+    background: linear-gradient(transparent 55%, var(--color-highlight) 55% 92%, transparent 92%);
+    text-decoration: none;
+  }
 
-      &:not([data-motion="in-view"]) {
-        transform: scale(1.2) translateY(15%);
-        opacity: 0;
-      }
-    }
-
-    &[data-status="ignore"] {
-      .youcan-section,
-      [ui-motion="custom"] {
-        transform: scale(1) translateY(0%);
-        opacity: 1;
-
-        &:has([ui-section="single-product"]) {
-          transform: none !important;
-        }
-      }
-    }
+  [data-intensity="as-solid-bg"] .heading u {
+    background: none;
+    color: var(--color-highlight);
   }
 
   [data-focal-point] {
@@ -232,4 +217,32 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+@layer overrides {
+  [data-motion-item]:not([data-motion="in-view"]) {
+    opacity: 0;
+  }
+
+  [data-motion-item="fade"][data-motion="in-view"] {
+    animation: motion-fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--motion-index, 0) * 80ms) backwards;
+  }
+
+  [data-motion-item="zoom"][data-motion="in-view"] {
+    animation: motion-zoom-out 1.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+
+@keyframes motion-fade-up {
+  from {
+    translate: 0 32px;
+    opacity: 0;
+  }
+}
+
+@keyframes motion-zoom-out {
+  from {
+    scale: 1.06;
+    opacity: 0;
+  }
 }

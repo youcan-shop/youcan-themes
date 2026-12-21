@@ -1,0 +1,199 @@
+{{ 'section.video-banner.css' | asset_url | stylesheet_tag }}
+{{ 'section.video-banner.js' | asset_url | script_tag_deferred }}
+
+<style>
+  #youcan-section--{{ section.id }} {
+    --bg-color: {{ section.settings.bg_color.hex }};
+    --fg-color: {{ section.settings.fg_color.hex }};
+    --height: {{ section.settings.height }}vh;
+    --top-spacing: {{ section.settings.top_spacing }}px;
+    --bottom-spacing: {{ section.settings.bottom_spacing }}px;
+
+    padding-inline: var(--spacing-16);
+    background-color: var(--bg-color);
+    color: var(--fg-color);
+  }
+</style>
+
+<div
+  ui-slot="container"
+  {% if section.settings.fullscreen %}
+    data-fullscreen
+  {% endif %}
+>
+  <ui-video-banner ui-section="video-banner" video-url="{{ section.settings.video_url | escape }}">
+    <div class="media">
+      {% if section.settings.image.src %}
+        <img
+          src="{{ section.settings.image.src }}"
+          style="object-position: {{ section.settings.image.presentation.focal_point }}"
+          alt="{{ section.settings.heading | escape }}"
+          height="100%"
+          width="100%"
+          loading="lazy"
+        >
+      {% else %}
+        {% render 'misc.image-fallback', icon_size: 100 %}
+      {% endif %}
+    </div>
+    {% if section.settings.video_url.size > 0 or section.settings.image.src == null %}
+      <button
+        class="play"
+        type="button"
+        aria-label="{{ 'general.play_video' | t }}"
+        {% unless section.settings.video_url.size > 0 %}
+          disabled
+        {% endunless %}
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M7 4.5v15a1 1 0 0 0 1.52.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5Z" />
+        </svg>
+      </button>
+    {% endif %}
+    {% if section.settings.heading.size > 0 or section.settings.description.size > 0 or section.settings.button_label.size > 0 %}
+      <div class="content">
+        <div ui-slot="head">
+          {% if section.settings.heading.size > 0 %}
+            <h1 class="heading">{{ section.settings.heading }}</h1>
+          {% endif %}
+          {% if section.settings.description.size > 0 %}
+            <p class="description">{{ section.settings.description }}</p>
+          {% endif %}
+        </div>
+        {% if section.settings.button_label.size > 0 %}
+          <a
+            ui-slot="button"
+            data-variant="primary"
+            data-size="lg"
+            {% if section.settings.button_link %}
+              href="{{ section.settings.button_link }}"
+            {% endif %}
+          >
+            <span ui-slot="button-front">{{ section.settings.button_label }}</span>
+          </a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </ui-video-banner>
+</div>
+
+{% schema %}
+{
+  "label": "t:sections.video_banner.label",
+  "templates": [
+    "index",
+    "product",
+    "page"
+  ],
+  "limit": 2,
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:common.headers.colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "t:common.colors.bg_color",
+      "default": "#fef7ee"
+    },
+    {
+      "type": "color",
+      "id": "fg_color",
+      "label": "t:common.colors.fg_color",
+      "default": "#FEFEFE"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.media"
+    },
+    {
+      "type": "text",
+      "id": "video_url",
+      "label": "t:sections.video_banner.video_url"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.video_banner.cover"
+    },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "t:common.globals.height",
+      "options": [
+        { "label": "t:common.layout.size.small", "value": "40" },
+        { "label": "t:common.layout.size.medium", "value": "64" },
+        { "label": "t:common.layout.size.large", "value": "80" }
+      ],
+      "default": "64"
+    },
+    {
+      "type": "checkbox",
+      "id": "fullscreen",
+      "label": "t:common.marquee.fullscreen",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.header"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:common.header.heading",
+      "default": "t:sections.video_banner.default.heading"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:common.header.description",
+      "default": ""
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.button"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:common.button.label"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:common.button.link"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.spacing"
+    },
+    {
+      "type": "range",
+      "id": "top_spacing",
+      "label": "t:common.spacing.top_spacing",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "bottom_spacing",
+      "label": "t:common.spacing.bottom_spacing",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.video_banner.label",
+      "category": "t:categories.media"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,92 @@
+@use "mixins/breakpoints";
+
+yc-shop-the-look {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  align-items: center;
+  gap: var(--gap-3xl);
+
+  .look-media {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--collection-card-border-radius);
+
+    &[data-ratio="square"] {
+      aspect-ratio: 1;
+    }
+
+    &[data-ratio="portrait"] {
+      aspect-ratio: 3 / 4;
+    }
+
+    & > img,
+    & > svg {
+      display: block;
+      object-fit: cover;
+    }
+  }
+
+  .hotspot {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 50%;
+    background-color: rgb(0 0 0 / 35%);
+    translate: -50% -50%;
+
+    &::before {
+      content: "";
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background-color: var(--color-base-white);
+      transition: scale var(--transition-duration-normal);
+    }
+
+    &:hover::before,
+    &[aria-pressed="true"]::before {
+      scale: 1.5;
+    }
+  }
+
+  .look-content {
+    display: grid;
+    justify-items: center;
+    gap: var(--gap-lg);
+    min-width: 0;
+    text-align: center;
+
+    & > p {
+      max-width: 44ch;
+      font-size: var(--text-md);
+      opacity: 0.75;
+    }
+  }
+
+  .look-product {
+    width: min(280px, 100%);
+    text-align: start;
+  }
+
+  .look-arrows {
+    display: flex;
+    gap: var(--gap-md);
+
+    button:dir(rtl) svg {
+      rotate: 180deg;
+    }
+  }
+
+  @include breakpoints.breakpoint("md") {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-xl);
+
+    .look-media {
+      aspect-ratio: 1;
+    }
+  }
+}

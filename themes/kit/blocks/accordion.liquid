@@ -1,4 +1,4 @@
-<div class="accordion-block" {{ block.youcan_attributes }} data-block-id="{{ block.id }}">
+<div class="accordion-block" data-style="{{ block.settings.style }}" {{ block.youcan_attributes }} data-block-id="{{ block.id }}">
   {% content_for 'blocks' %}
 </div>
 
@@ -6,6 +6,14 @@
 
 {% stylesheet %}
   .accordion-block { width: 100%; text-align: start; }
+  .accordion__plus { display: none; }
+  .accordion-block[data-style="cards"] { display: grid; gap: var(--space-md); }
+  .accordion-block[data-style="cards"] .accordion { padding-inline: var(--space-xl); border: 0; border-radius: var(--radius-card); background-color: var(--color-subtle); }
+  .accordion-block[data-style="cards"] .accordion__summary { align-items: center; padding-block: var(--space-xl); font-size: var(--text-lg); }
+  .accordion-block[data-style="cards"] .accordion__summary > .icon:not(.accordion__plus) { display: none; }
+  .accordion-block[data-style="cards"] .accordion__plus { display: block; flex-shrink: 0; transition: rotate var(--duration) var(--ease); }
+  .accordion-block[data-style="cards"] .accordion[open]:not([data-state="closed"]) .accordion__plus { rotate: 45deg; }
+  .accordion-block[data-style="cards"] .accordion__content { padding-block-end: var(--space-xl); }
 {% endstylesheet %}
 
 {% schema %}
@@ -14,6 +22,16 @@
   "tag": null,
   "blocks": [{ "type": "_accordion-row" }],
   "settings": [
+    {
+      "type": "select",
+      "id": "style",
+      "label": "t:settings.style",
+      "options": [
+        { "value": "list", "label": "t:options.list" },
+        { "value": "cards", "label": "t:options.cards" }
+      ],
+      "default": "list"
+    },
     { "type": "header", "content": "t:content.advanced" },
     { "type": "textarea", "id": "custom_css", "label": "t:settings.custom_css", "placeholder": "color: #e1116f;" }
   ],

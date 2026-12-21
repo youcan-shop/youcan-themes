@@ -1,0 +1,152 @@
+{{ 'section.comparison.css' | asset_url | stylesheet_tag }}
+{{ 'misc.edges.css' | asset_url | stylesheet_tag }}
+
+{% if section.settings.custom_color %}
+  {% style %}
+    #youcan-section--{{ section.id }}:has([ui-section="comparison"]) {
+      --brand-lightness: {{ section.settings.color.lightness | divided_by: 100.0 }};
+      --brand-chroma: {{ section.settings.color.chroma }};
+      --brand-hue: {{ section.settings.color.oklch_hue }};
+      {% render 'misc.solid-color', color: section.settings.color %}
+    }
+  {% endstyle %}
+{% endif %}
+
+<div
+  ui-section="comparison"
+  data-edge="{{ section.settings.edge }}"
+  {% if section.settings.custom_color %}
+    data-custom-color
+    data-theme="{{ section.settings.theme }}"
+  {% endif %}
+>
+  {% if section.settings.heading != blank %}
+    <div class="head">
+      <h2 class="title">{{ section.settings.heading }}</h2>
+    </div>
+  {% endif %}
+  {% if section.blocks.size %}
+    <div class="table">
+      <table>
+        <thead>
+          <tr>
+            <td></td>
+            <th class="us" scope="col">{{ section.settings.us_label | default: store.name }}</th>
+            <th scope="col">{{ section.settings.them_label }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for block in section.blocks %}
+            <tr {{ block.youcan_attributes }}>
+              <th scope="row">{{ block.settings.title }}</th>
+              <td class="us">{% render 'misc.check', checked: block.settings.us %}</td>
+              <td>{% render 'misc.check', checked: block.settings.them %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% render 'misc.empty', type: 'block' %}
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "label": "t:sections.comparison.label",
+  "limit": 2,
+  "max_blocks": 10,
+  "settings": [
+    { "type": "header", "content": "t:common.headers.header" },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:common.header.heading",
+      "default": "t:sections.comparison.default.heading"
+    },
+    { "type": "text", "id": "us_label", "label": "t:sections.comparison.us_label" },
+    {
+      "type": "text",
+      "id": "them_label",
+      "label": "t:sections.comparison.them_label",
+      "default": "t:sections.comparison.default.them"
+    },
+    { "type": "header", "content": "t:common.headers.appearance" },
+    {
+      "type": "checkbox",
+      "id": "custom_color",
+      "label": "t:common.custom_color.label",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "color",
+      "label": "t:common.custom_color.color",
+      "default": "#121212",
+      "visible_if": { "setting_id": "custom_color", "value": true }
+    },
+    {
+      "type": "select",
+      "id": "theme",
+      "label": "t:common.custom_color.theme.label",
+      "options": [
+        { "label": "t:common.custom_color.theme.options.light", "value": "light" },
+        { "label": "t:common.custom_color.theme.options.dark", "value": "dark" },
+        { "label": "t:common.custom_color.theme.options.solid", "value": "solid" }
+      ],
+      "default": "light",
+      "visible_if": { "setting_id": "custom_color", "value": true }
+    },
+    {
+      "type": "select",
+      "id": "edge",
+      "label": "t:common.edge.label",
+      "options": [
+        { "label": "t:common.edge.options.none", "value": "none" },
+        { "label": "t:common.edge.options.wave", "value": "wave" },
+        { "label": "t:common.edge.options.zigzag", "value": "zigzag" },
+        { "label": "t:common.edge.options.scallop", "value": "scallop" }
+      ],
+      "default": "none"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "row",
+      "label": "t:sections.comparison.row",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:common.content.title",
+          "default": "t:sections.comparison.default.row"
+        },
+        {
+          "type": "checkbox",
+          "id": "us",
+          "label": "t:sections.comparison.us_checked",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "them",
+          "label": "t:sections.comparison.them_checked",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.comparison.label",
+      "category": "t:categories.text",
+      "blocks": [
+        { "type": "row" },
+        { "type": "row" },
+        { "type": "row" },
+        { "type": "row" }
+      ]
+    }
+  ]
+}
+{% endschema %}

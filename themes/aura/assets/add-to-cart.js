@@ -215,13 +215,13 @@ function cartTemplate(item) {
   const variationsCheck = variationsString === 'default: default' ? '' : variationsString;
   const variantInventory = item.productVariant.product.track_inventory ? item.productVariant.inventory : null;
 
-  const imageUrl = item.productVariant.image.url ?? item.productVariant.product.thumbnail ?? defaultImage;
+  const imageUrl = getItemImage(item.productVariant);
 
   return `
     <li class="cart-item">
       <div class="item-body">
       <div class="right-items">
-        ${imageUrl && `<img src="${imageUrl}" alt="${item.productVariant.product.name}" />`}
+        ${imageUrl && `<img class="${imageUrl === defaultImage ? 'yc-image-placeholder' : ''}" src="${imageUrl}" alt="${item.productVariant.product.name}" />`}
         <div class="item-details">
           <p class="product-name">${item.productVariant.product.name}</p>
           <div class="variants">
@@ -241,9 +241,9 @@ function cartTemplate(item) {
           </button>
           <div class="spinner" data-spinner-id="${item.id}" style="display: none;"></div>
           <div class="quantity-control">
-            <button class="decrease-btn cart-quantity-btn" onclick="decreaseCartQuantity('${item.id}', '${item.productVariant.id}')">-</button>
+            <button class="decrease-btn cart-quantity-btn" onclick="decreaseCartQuantity('${item.id}', '${item.productVariant.id}')" aria-label="decrement"><ion-icon name="remove-outline"></ion-icon></button>
             <input type="number" id="quantity-${item.id}" value="${item.quantity}" min="1" onchange="updateCartItem('${item.id}', '${item.productVariant.id}', this.value)" oninput="restrictInputValue(event.target, ${variantInventory})">
-            <button class="increase-btn cart-quantity-btn" onclick="increaseCartQuantity('${item.id}', '${item.productVariant.id}')">+</button>
+            <button class="increase-btn cart-quantity-btn" onclick="increaseCartQuantity('${item.id}', '${item.productVariant.id}')" aria-label="increment"><ion-icon name="add-outline"></ion-icon></button>
           </div>
         </div>
       </div>
@@ -373,11 +373,18 @@ function createBundleGroup(bundle) {
   return group;
 }
 
+function getItemImage(variant) {
+  const url = variant?.image?.url ?? variant?.product?.thumbnail;
+
+  return !url || url.includes('/images/product-default') ? defaultImage : url;
+}
+
 function createBundleItem(itemTemplate, item) {
   const el = itemTemplate.content.cloneNode(true);
 
   const image = el.querySelector('[ui-slot="image"]');
-  image.src = item.productVariant?.image?.url ?? item.productVariant?.product?.thumbnail ?? defaultImage;
+  image.src = getItemImage(item.productVariant);
+  image.classList.toggle('yc-image-placeholder', image.src === defaultImage);
   image.alt = item.productVariant?.product?.name ?? '';
 
   const name = el.querySelector('[ui-slot="name"]');

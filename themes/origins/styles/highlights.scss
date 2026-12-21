@@ -1,0 +1,36 @@
+@use "mixins/breakpoints";
+
+.highlights {
+  display: grid;
+  grid-template-columns: repeat(var(--highlight-columns), minmax(0, 1fr));
+  gap: var(--gap-2xl);
+
+  li {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: var(--gap-lg);
+    text-align: center;
+  }
+
+  .highlight-title {
+    font-size: var(--text-md);
+    font-weight: 600;
+  }
+
+  .highlight-text {
+    max-width: 32ch;
+    margin-inline: auto;
+    font-size: var(--text-sm);
+    opacity: 0.7;
+    text-wrap: balance;
+  }
+
+  @include breakpoints.breakpoint("lg") {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include breakpoints.breakpoint("md") {
+    gap: var(--gap-xl) var(--gap-lg);
+  }
+}

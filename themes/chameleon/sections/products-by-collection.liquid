@@ -1,18 +1,22 @@
 {{ 'section.products.css' | asset_url | stylesheet_tag }}
 
 {% assign collection = section.settings.collection %}
+{% assign button_link = section.settings.button_link | default: collection.url %}
 
-<div section="products">
-  <div class="section-head">
-    <h2>{{ section.settings.title }}</h2>
-  </div>
+<div section="products" style="--columns: {{ section.settings.columns | default: 4 }};">
+  {% render 'ui-section-head',
+    title: section.settings.title,
+    description: section.settings.description,
+    button_text: section.settings.button_text,
+    button_link: button_link
+  %}
   <ul class="section-core">
     {% if collection %}
-      {% for item in collection.products limit: 4 %}
+      {% for item in collection.products limit: section.settings.limit %}
         {% render 'block-product', product: item %}
       {% endfor %}
     {% else %}
-      {% for item in (1..4) %}
+      {% for item in (1..section.settings.limit) %}
         {% render 'block-product' %}
       {% endfor %}
     {% endif %}
@@ -22,7 +26,7 @@
 {% schema %}
 {
   "label": "t:sections.products_by_collection.label",
-  "templates": ["index", "product"],
+  "templates": ["index", "product", "cart", "404"],
   "limit": 3,
   "max_blocks": 24,
   "settings": [
@@ -36,6 +40,39 @@
       "type": "text",
       "label": "t:common.content.title",
       "default": "Best Offers"
+    },
+    {
+      "id": "description",
+      "type": "text",
+      "label": "t:common.content.description"
+    },
+    {
+      "id": "button_text",
+      "type": "text",
+      "label": "t:common.buttons.button_text"
+    },
+    {
+      "id": "button_link",
+      "type": "text",
+      "label": "t:common.buttons.button_link"
+    },
+    {
+      "id": "limit",
+      "type": "range",
+      "label": "t:sections.products_by_collection.max_products",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "id": "columns",
+      "type": "range",
+      "label": "t:common.product.columns",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4
     }
   ],
   "presets": [
