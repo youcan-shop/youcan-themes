@@ -11,30 +11,36 @@
     padding: 0;
   }
 
-  @media screen and (min-width: 768px) {
+  {% if settings.page_width > 1124 %}
     .section-featured-products-{{ id }} {
-      padding: 0 70px;
+      padding: 0 20px;
     }
-  }
+  {% else %}
+    @media screen and (min-width: 768px) {
+      .section-featured-products-{{ id }} {
+        padding: 0 70px;
+      }
+    }
 
-  @media screen and (min-width: 1024px) {
-    .section-featured-products-{{ id }} {
-      padding: 0 100px;
+    @media screen and (min-width: 1024px) {
+      .section-featured-products-{{ id }} {
+        padding: 0 100px;
+      }
     }
-  }
 
-  @media screen and (min-width: 1440px) {
-    .section-featured-products-{{ id }} {
-      padding: 0 150px;
+    @media screen and (min-width: 1440px) {
+      .section-featured-products-{{ id }} {
+        padding: 0 150px;
+      }
     }
-  }
+  {% endif %}
 
   .bg-color-{{ id }} {
     padding: 45px;
     {% if section.settings.background_color %}
       background-color: {{ section.settings.background_color.hex }};
     {% endif %}
-    border-radius: 6px;
+    border-radius: var(--yc-radius, 6px);
   }
 
   @media screen and (max-width: 768px) {
