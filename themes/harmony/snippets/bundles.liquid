@@ -15,7 +15,9 @@
 
     <div class="bundle-card-product">
       <div class="media">
-        {% if product.preview_image %}
+        {% if product.preview_image.original contains '/images/product-default' %}
+          {%- render 'image-placeholder' -%}
+        {% elsif product.preview_image %}
           <img
             src="{{ product.preview_image.original }}"
             alt="{{ product.name }}"
@@ -112,6 +114,8 @@
                 height="65"
                 loading="lazy"
               >
+            {% elsif item.thumbnail contains '/images/product-default' %}
+              {%- render 'image-placeholder' -%}
             {% elsif item.thumbnail %}
               <img src="{{ item.thumbnail }}" alt="{{ item.product.name }}" width="65" height="65" loading="lazy">
             {% endif %}
@@ -171,6 +175,8 @@
                   height="65"
                   loading="lazy"
                 >
+              {% elsif item.thumbnail contains '/images/product-default' %}
+                {%- render 'image-placeholder' -%}
               {% elsif item.thumbnail %}
                 <img src="{{ item.thumbnail }}" alt="{{ item.product.name }}" width="65" height="65" loading="lazy">
               {% endif %}
@@ -206,6 +212,8 @@
                   height="65"
                   loading="lazy"
                 >
+              {% elsif item.thumbnail contains '/images/product-default' %}
+                {%- render 'image-placeholder' -%}
               {% elsif item.thumbnail %}
                 <img src="{{ item.thumbnail }}" alt="{{ item.product.name }}" width="65" height="65" loading="lazy">
               {% endif %}

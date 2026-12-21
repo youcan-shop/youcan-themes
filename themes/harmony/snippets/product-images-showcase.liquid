@@ -1,7 +1,7 @@
 {{ 'splide.min.css' | asset_url | stylesheet_tag }}
 {{ 'splide.min.js' | asset_url | script_tag }}
 
-<section class='product-images {% if hidden %} hidden{% endif %}'>
+<section class='product-images {% if hidden %} hidden{% endif %}' data-image-shape='{{ banner_settings.image_shape | default: 'default' }}'>
   <div class='product-images-container'>
     {% if images.size > 1 %}
     <div class='thumbnail-images splide yc-slider__{{ view }}' id='yc_slider_{{id}}'>
@@ -36,11 +36,15 @@
           {{ banner_settings.tag_text }}
         </div>
       {% endif %}
-      <img
-        class='main-image main-thumbnail'
-        src='{%- if images[0] %}{{images[0]}}{%- else %}{{ 'default_product.jpeg' | asset_url }}{% endif %}'
-        alt='{{ product_name }}'
-        {% if first_is_video %}hidden{% endif %}>
+      {%- if images[0] == null or images[0] contains '/images/product-default' -%}
+        {%- render 'image-placeholder', class: 'main-image main-thumbnail' -%}
+      {%- else -%}
+        <img
+          class='main-image main-thumbnail'
+          src='{{ images[0] }}'
+          alt='{{ product_name }}'
+          {% if first_is_video %}hidden{% endif %}>
+      {%- endif -%}
       <iframe
         class='main-video'
         title='{{ product_name }}'

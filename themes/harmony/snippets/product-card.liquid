@@ -2,11 +2,15 @@
 
 <section class="yc-product-card">
   <div class="product-container">
-    <img
-      class="main-image"
-      src="{% if product.images.size > 0 %}{{ product.images.first }}{% else %}{{ 'default_product.jpeg' | asset_url }}{% endif %}"
-      alt="{{ product.name }}"
-    >
+    {%- if product.images.first == null or product.images.first contains '/images/product-default' -%}
+      {%- render 'image-placeholder', class: 'main-image' -%}
+    {%- else -%}
+      <img
+        class="main-image"
+        src="{{ product.images.first }}"
+        alt="{{ product.name }}"
+      >
+    {%- endif -%}
     <div class="details">
       <span class="product-name" id="product-name"></span>
       <div class="price">

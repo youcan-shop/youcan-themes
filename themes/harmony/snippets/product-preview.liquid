@@ -18,11 +18,11 @@
           </div>
       {% endif %}
     </div>
-    {% if item.thumbnail %}
+    {%- if item.thumbnail == null or item.thumbnail contains '/images/product-default' -%}
+      {%- render 'image-placeholder' -%}
+    {%- else -%}
       <img loading='lazy' src='{{ item.thumbnail }}' alt="{{ item.name }}">
-    {% else %}
-      <img loading='lazy' src='{{ 'default_product.jpeg' | asset_url }}' alt="{{ item.name }}">
-    {% endif %}
+    {%- endif -%}
   </div>
   <div class='product-details'>
     <span class='product-title'>{{ item.name }}</span>
@@ -39,6 +39,16 @@
         <span class='compare-at-price'>{{ item.compare_at_price | money }}</span>
       {% endif %}
     </div>
+    {% if block_settings.benefit_1.size > 0 or block_settings.benefit_2.size > 0 %}
+      <ul class='product-benefits'>
+        {% if block_settings.benefit_1.size > 0 %}
+          <li><ion-icon name='checkmark-circle'></ion-icon>{{ block_settings.benefit_1 }}</li>
+        {% endif %}
+        {% if block_settings.benefit_2.size > 0 %}
+          <li><ion-icon name='checkmark-circle'></ion-icon>{{ block_settings.benefit_2 }}</li>
+        {% endif %}
+      </ul>
+    {% endif %}
     <div class='product-btn'>
       {% if settings.direct_add_to_cart and item.variants.size <= 1 and item.skip_to_checkout == false %}
         <button class="yc-btn-secondary" onclick="directAddToCart(event, '{{ item.variants[0].id }}')">
