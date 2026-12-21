@@ -6,6 +6,7 @@
   - description: {String} (Optional)
   - link: {String} (Optional) "View all" URL
   - link_label: {String} (Optional)
+  - link_style: {String} (Optional) link | button
   - arrows: {Boolean} (Optional) Show slider arrows (inside ui-carousel)
   - alignment: {String} (Optional) start | center | split (heading on one side, text and link on the other)
 
@@ -34,7 +35,11 @@
           {% if link != blank or arrows %}
             <div class="slider__controls">
               {% if link != blank %}
+                {% if link_style == 'button' %}
+                <a class="button button--secondary button--arrow" href="{{ link }}">{{ link_label }}{% render 'icon', name: 'caret-right', px: 10, class: 'button__arrow' %}</a>
+              {% else %}
                 <a class="button button--link" href="{{ link }}">{{ link_label }}</a>
+              {% endif %}
               {% endif %}
               {% if arrows %}
                 <span class="section-header__arrows">
@@ -63,7 +68,11 @@
       {% endif %}
       <div class="slider__controls">
         {% if link != blank %}
-          <a class="button button--link" href="{{ link }}">{{ link_label }}</a>
+          {% if link_style == 'button' %}
+                <a class="button button--secondary button--arrow" href="{{ link }}">{{ link_label }}{% render 'icon', name: 'caret-right', px: 10, class: 'button__arrow' %}</a>
+              {% else %}
+                <a class="button button--link" href="{{ link }}">{{ link_label }}</a>
+              {% endif %}
         {% endif %}
         {% if arrows %}
           <span class="section-header__arrows">

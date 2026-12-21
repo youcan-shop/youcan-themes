@@ -14,13 +14,23 @@
     </div>
   {% endif %}
   <div class="section-container__inner{% if s.width == 'page' %} page-width{% else %} section-container__inner--full{% endif %}">
-    <div class="layout-panel" {% render 'layout-style', settings: s %}>
+    <div class="layout-panel" {% if s.content_direction == 'row' and s.expand_on_hover %}data-expand{% endif %} {% render 'layout-style', settings: s %}>
       {% content_for 'blocks' %}
     </div>
   </div>
 </div>
 
 {% render 'custom-css', css: section.settings.custom_css, section_id: section.id %}
+
+{% stylesheet %}
+  @media (min-width: 750px) and (hover: hover) {
+    .layout-panel[data-expand] > * { transition: flex-grow 700ms var(--ease); }
+    .layout-panel[data-expand] > :hover { flex-grow: 1.85; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .layout-panel[data-expand] > * { transition: none; }
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
@@ -60,6 +70,16 @@
       "id": "vertical_on_mobile",
       "label": "t:settings.stack_on_mobile",
       "default": true,
+      "visible_if": {
+        "setting_id": "content_direction",
+        "value": "row"
+      }
+    },
+    {
+      "type": "checkbox",
+      "id": "expand_on_hover",
+      "label": "t:settings.expand_on_hover",
+      "default": false,
       "visible_if": {
         "setting_id": "content_direction",
         "value": "row"
