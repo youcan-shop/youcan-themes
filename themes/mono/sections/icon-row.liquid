@@ -1,0 +1,149 @@
+{{ 'section.icon-row.css' | asset_url | stylesheet_tag }}
+{{ 'misc.edges.css' | asset_url | stylesheet_tag }}
+
+{% if section.settings.custom_color %}
+  {% style %}
+    #youcan-section--{{ section.id }}:has([ui-section="icon-row"]) {
+      --brand-lightness: {{ section.settings.color.lightness | divided_by: 100.0 }};
+      --brand-chroma: {{ section.settings.color.chroma }};
+      --brand-hue: {{ section.settings.color.oklch_hue }};
+      {% render 'misc.solid-color', color: section.settings.color %}
+    }
+  {% endstyle %}
+{% endif %}
+
+<div
+  ui-section="icon-row"
+  data-edge="{{ section.settings.edge }}"
+  {% if section.settings.custom_color %}
+    data-custom-color
+    data-theme="{{ section.settings.theme }}"
+  {% endif %}
+>
+  {% if section.settings.heading != blank %}
+    <div class="head">
+      <h2 class="title">{{ section.settings.heading }}</h2>
+    </div>
+  {% endif %}
+  {% if section.blocks.size %}
+    <ul class="list">
+      {% for block in section.blocks %}
+        <li class="icon-item" {{ block.youcan_attributes }}>
+          <span class="icon">
+            {% if block.settings.image.src %}
+              <img src="{{ block.settings.image.src }}" alt="" height="32" width="32" loading="lazy">
+            {% else %}
+              {% render 'misc.line-icon', name: block.settings.icon, size: 30 %}
+            {% endif %}
+          </span>
+          {% if block.settings.title != blank %}
+            <span class="name">{{ block.settings.title }}</span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    {% render 'misc.empty', type: 'block' %}
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "label": "t:sections.icon_row.label",
+  "limit": 3,
+  "max_blocks": 8,
+  "settings": [
+    { "type": "header", "content": "t:common.headers.header" },
+    { "type": "text", "id": "heading", "label": "t:common.header.heading" },
+    { "type": "header", "content": "t:common.headers.appearance" },
+    {
+      "type": "checkbox",
+      "id": "custom_color",
+      "label": "t:common.custom_color.label",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "color",
+      "label": "t:common.custom_color.color",
+      "default": "#121212",
+      "visible_if": { "setting_id": "custom_color", "value": true }
+    },
+    {
+      "type": "select",
+      "id": "theme",
+      "label": "t:common.custom_color.theme.label",
+      "options": [
+        { "label": "t:common.custom_color.theme.options.light", "value": "light" },
+        { "label": "t:common.custom_color.theme.options.dark", "value": "dark" },
+        { "label": "t:common.custom_color.theme.options.solid", "value": "solid" }
+      ],
+      "default": "light",
+      "visible_if": { "setting_id": "custom_color", "value": true }
+    },
+    {
+      "type": "select",
+      "id": "edge",
+      "label": "t:common.edge.label",
+      "options": [
+        { "label": "t:common.edge.options.none", "value": "none" },
+        { "label": "t:common.edge.options.wave", "value": "wave" },
+        { "label": "t:common.edge.options.zigzag", "value": "zigzag" },
+        { "label": "t:common.edge.options.scallop", "value": "scallop" }
+      ],
+      "default": "none"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "icon",
+      "label": "t:sections.icon_row.icon.label",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:common.content.title",
+          "default": "t:sections.icon_row.default.title"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "t:sections.icon_row.icon.label",
+          "options": [
+            { "label": "t:sections.icon_row.icon.options.truck", "value": "truck" },
+            { "label": "t:sections.icon_row.icon.options.cash", "value": "cash" },
+            { "label": "t:sections.icon_row.icon.options.return", "value": "return" },
+            { "label": "t:sections.icon_row.icon.options.shield", "value": "shield" },
+            { "label": "t:sections.icon_row.icon.options.leaf", "value": "leaf" },
+            { "label": "t:sections.icon_row.icon.options.heart", "value": "heart" },
+            { "label": "t:sections.icon_row.icon.options.flame", "value": "flame" },
+            { "label": "t:sections.icon_row.icon.options.bolt", "value": "bolt" },
+            { "label": "t:sections.icon_row.icon.options.star", "value": "star" },
+            { "label": "t:sections.icon_row.icon.options.gift", "value": "gift" },
+            { "label": "t:sections.icon_row.icon.options.clock", "value": "clock" },
+            { "label": "t:sections.icon_row.icon.options.chat", "value": "chat" },
+            { "label": "t:sections.icon_row.icon.options.ban", "value": "ban" },
+            { "label": "t:sections.icon_row.icon.options.drop", "value": "drop" },
+            { "label": "t:sections.icon_row.icon.options.dumbbell", "value": "dumbbell" },
+            { "label": "t:sections.icon_row.icon.options.ruler", "value": "ruler" }
+          ],
+          "default": "truck"
+        },
+        { "type": "image_picker", "id": "image", "label": "t:sections.icon_row.custom_icon" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.icon_row.label",
+      "category": "t:categories.text",
+      "blocks": [
+        { "type": "icon" },
+        { "type": "icon" },
+        { "type": "icon" },
+        { "type": "icon" }
+      ]
+    }
+  ]
+}
+{% endschema %}
