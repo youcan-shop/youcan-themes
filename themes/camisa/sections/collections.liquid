@@ -1,5 +1,11 @@
 {{ 'section.collections.css' | asset_url | stylesheet_tag }}
 
+{% assign stories = false %}
+{% if section.settings.layout == 'circles' and section.settings.stories %}
+  {% assign stories = true %}
+  {{ 'misc.stories.js' | asset_url | script_tag_deferred }}
+{% endif %}
+
 <div
   ui-section="collections"
   {% if section.settings.override_global_colors %}
@@ -26,21 +32,33 @@
       </div>
     </div>
   {% endif %}
+  {% if stories %}<ui-stories>{% endif %}
   <ul
     class="items-area"
+    data-layout="{{ section.settings.layout | default: 'grid' }}"
     data-nbr-columns-desktop="{{ section.settings.nbr_columns_desktop }}"
     data-nbr-columns-mobile="{{ section.settings.nbr_columns_mobile }}"
   >
     {% for collection in section.blocks %}
-      {% render 'block.collection', variant: 'stroke' %}
+      {% if stories %}
+        {% render 'block.collection', collection: collection, variant: 'stroke', story_index: forloop.index0 %}
+      {% else %}
+        {% render 'block.collection', variant: 'stroke' %}
+      {% endif %}
     {% endfor %}
   </ul>
+  {% if stories %}
+    {% render 'misc.stories', blocks: section.blocks %}
+    </ui-stories>
+  {% endif %}
 </div>
 
 {% schema %}
 {
   "label": "t:sections.collections.label",
-  "templates": ["index"],
+  "templates": [
+    "index"
+  ],
   "limit": 3,
   "max_blocks": 10,
   "settings": [
@@ -65,9 +83,18 @@
       "id": "color_intensity",
       "label": "t:common.colors.color_intensity",
       "options": [
-        { "label": "t:common.colors.options.as_solid_bg", "value": "as-solid-bg" },
-        { "label": "t:common.colors.options.as_light_bg", "value": "as-light-bg" },
-        { "label": "t:common.colors.options.as_foreground", "value": "as-foreground" }
+        {
+          "label": "t:common.colors.options.as_solid_bg",
+          "value": "as-solid-bg"
+        },
+        {
+          "label": "t:common.colors.options.as_light_bg",
+          "value": "as-light-bg"
+        },
+        {
+          "label": "t:common.colors.options.as_foreground",
+          "value": "as-foreground"
+        }
       ],
       "default": "as-foreground"
     },
@@ -76,7 +103,7 @@
       "content": "t:common.headers.header"
     },
     {
-      "type": "text",
+      "type": "inline_richtext",
       "id": "heading",
       "label": "t:common.header.heading",
       "default": "t:sections.collections.default.heading"
@@ -90,6 +117,33 @@
     {
       "type": "header",
       "content": "t:common.headers.layout"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:sections.collections.layout.label",
+      "options": [
+        {
+          "label": "t:sections.collections.layout.options.grid",
+          "value": "grid"
+        },
+        {
+          "label": "t:sections.collections.layout.options.circles",
+          "value": "circles"
+        }
+      ],
+      "default": "grid"
+    },
+    {
+      "type": "checkbox",
+      "id": "stories",
+      "label": "t:sections.collections.stories",
+      "info": "t:sections.collections.stories_info",
+      "default": false,
+      "visible_if": {
+        "setting_id": "layout",
+        "value": "circles"
+      }
     },
     {
       "type": "range",
@@ -109,8 +163,14 @@
       "id": "nbr_columns_mobile",
       "label": "t:common.globals.number_per_column_mobile",
       "options": [
-        { "label": "t:common.layout.column.one", "value": "1" },
-        { "label": "t:common.layout.column.two", "value": "2" }
+        {
+          "label": "t:common.layout.column.one",
+          "value": "1"
+        },
+        {
+          "label": "t:common.layout.column.two",
+          "value": "2"
+        }
       ],
       "default": "2"
     },
@@ -148,6 +208,48 @@
           "type": "category",
           "id": "collection",
           "label": "t:common.globals.collection"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.collections.blocks.story.header"
+        },
+        {
+          "type": "text",
+          "id": "story_title",
+          "label": "t:sections.collections.blocks.story.title",
+          "info": "t:sections.collections.blocks.story.title_info"
+        },
+        {
+          "type": "image_picker",
+          "id": "story_image_1",
+          "label": "t:sections.collections.blocks.story.image_1"
+        },
+        {
+          "type": "image_picker",
+          "id": "story_image_2",
+          "label": "t:sections.collections.blocks.story.image_2"
+        },
+        {
+          "type": "image_picker",
+          "id": "story_image_3",
+          "label": "t:sections.collections.blocks.story.image_3"
+        },
+        {
+          "type": "text",
+          "id": "story_button_label",
+          "label": "t:common.button.label"
+        },
+        {
+          "type": "url",
+          "id": "story_button_link",
+          "label": "t:common.button.link",
+          "info": "t:sections.collections.blocks.story.link_info"
+        },
+        {
+          "type": "text",
+          "id": "story_products_title",
+          "label": "t:sections.collections.blocks.story.products_title",
+          "info": "t:sections.collections.blocks.story.products_title_info"
         }
       ]
     }
@@ -157,10 +259,18 @@
       "name": "t:sections.collections.label",
       "category": "t:categories.collections",
       "blocks": [
-        { "type": "collection_item" },
-        { "type": "collection_item" },
-        { "type": "collection_item" },
-        { "type": "collection_item" }
+        {
+          "type": "collection_item"
+        },
+        {
+          "type": "collection_item"
+        },
+        {
+          "type": "collection_item"
+        },
+        {
+          "type": "collection_item"
+        }
       ]
     }
   ]

@@ -1,0 +1,127 @@
+@use "heading" as *;
+
+@layer sections {
+  [ui-section="image-hotspots"] {
+    display: grid;
+    align-items: center;
+    gap: var(--spacing-48);
+    grid-template-columns: 1fr 1.4fr;
+    padding: attr(data-top-spacing px) var(--spacing-24) attr(data-bottom-spacing px) !important;
+
+    .content {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--spacing-16);
+
+      .heading {
+        @include heading(32px, 40px);
+      }
+
+      .description {
+        max-width: 480px;
+        opacity: 0.8;
+      }
+    }
+
+    .media {
+      position: relative;
+      aspect-ratio: 3 / 4;
+
+      &[data-image-ratio="square"] {
+        aspect-ratio: 1;
+      }
+
+      &[data-image-ratio="landscape"] {
+        aspect-ratio: 4 / 3;
+      }
+
+      & > img {
+        width: 100%;
+        height: 100%;
+        border-radius: var(--radius-media);
+        object-fit: cover;
+      }
+    }
+
+    .hotspot {
+      position: absolute;
+      top: var(--y);
+      left: var(--x);
+      transform: translate(-50%, -50%);
+
+      .dot {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        transition: var(--transition-standard-fast-effects);
+        border-radius: var(--radius-rounded);
+        background-color: oklch(100% 0 0deg);
+        box-shadow: 0 0 0 6px oklch(100% 0 0deg / 35%);
+        color: oklch(20% 0 0deg);
+      }
+
+      .card {
+        position: absolute;
+        z-index: 2;
+        top: calc(100% + var(--spacing-8));
+        left: 0;
+        width: 260px;
+        transition: var(--transition-standard-fast-effects);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      &[data-flip-x] .card {
+        right: 0;
+        left: auto;
+      }
+
+      &[data-flip-y] .card {
+        top: auto;
+        bottom: calc(100% + var(--spacing-8));
+      }
+
+      &:hover,
+      &:focus-within {
+        z-index: 3;
+
+        .dot {
+          transform: rotate(45deg);
+        }
+
+        .card {
+          opacity: 1;
+          pointer-events: auto;
+        }
+      }
+    }
+
+    &[data-layout="full"] {
+      grid-template-columns: 1fr;
+
+      .media {
+        aspect-ratio: 16 / 7;
+      }
+    }
+
+    @media (width <= 769px) {
+      gap: var(--spacing-24);
+      grid-template-columns: 1fr;
+
+      .content .heading {
+        @include heading(26px, 32px);
+      }
+
+      &[data-layout="full"] .media {
+        aspect-ratio: 3 / 4;
+      }
+
+      .hotspot .card {
+        width: 220px;
+      }
+    }
+  }
+}

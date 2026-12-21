@@ -16,8 +16,8 @@
     {% render '_config' %}
   </head>
 
-  <body data-intensity="{{ settings.color_intensity }}">
-    <div id="app">
+  <body data-intensity="{{ settings.color_intensity }}" data-highlight="{{ settings.highlight_style | default: 'label' }}">
+    <ui-motion id="app"{% unless settings.reveal_on_scroll %} data-disabled{% endunless %}>
       {% section 'announcement-banner' %}
       {% section 'navbar' %}
 
@@ -26,7 +26,7 @@
       </main>
 
       {% section 'footer' %}
-    </div>
+    </ui-motion>
     {% render 'misc.toast' %}
 
     {{ content_for_footer }}

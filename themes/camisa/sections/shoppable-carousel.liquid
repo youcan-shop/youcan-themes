@@ -1,0 +1,318 @@
+{{ 'section.shoppable-carousel.css' | asset_url | stylesheet_tag }}
+
+<ui-carousel
+  ui-section="shoppable-carousel"
+  data-style="{{ section.settings.style | default: 'row' }}"
+  style="
+    --top-spacing: {{ section.settings.top_spacing }}px;
+    --bottom-spacing: {{ section.settings.bottom_spacing }}px;
+    --per-page-desktop: {{ section.settings.nbr_columns_desktop }};
+    --per-page-mobile: {{ section.settings.nbr_columns_mobile }};
+    {% if section.settings.override_global_colors %}
+      --brand-lightness: {{ section.settings.main_color.lightness | divided_by: 100.0 }};
+      --brand-chroma: {{ section.settings.main_color.chroma }};
+      --brand-hue: {{ section.settings.main_color.oklch_hue }};
+    {% endif %}
+  "
+  {% if section.settings.override_global_colors %}
+    data-scoped-color
+    data-intensity="{{ section.settings.color_intensity }}"
+  {% endif %}
+>
+  <div class="head-area">
+    {% if section.settings.subheading or section.settings.heading %}
+      <div ui-slot="head">
+        {% if section.settings.subheading %}
+          <p class="subheading">{{ section.settings.subheading }}</p>
+        {% endif %}
+        {% if section.settings.heading %}
+          <h1 class="heading">{{ section.settings.heading }}</h1>
+        {% endif %}
+      </div>
+    {% endif %}
+    {% if section.blocks.size > 1 %}
+      <div class="actions">
+        <button
+          ui-carousel="arrow-previous"
+          ui-slot="button"
+          data-variant="primary"
+          data-mode="stroke"
+          data-size="lg"
+          data-as-icon
+          data-flip-icon-in-rtl
+          aria-label="Previous"
+        >
+          {% render 'misc.icon', name: 'hgi-arrow-left-01' %}
+        </button>
+        <button
+          ui-carousel="arrow-next"
+          ui-slot="button"
+          data-variant="primary"
+          data-mode="stroke"
+          data-size="lg"
+          data-as-icon
+          data-flip-icon-in-rtl
+          aria-label="Next"
+        >
+          {% render 'misc.icon', name: 'hgi-arrow-right-01' %}
+        </button>
+      </div>
+    {% endif %}
+  </div>
+  <ul
+    class="items-area"
+    ui-carousel="wrapper"
+    ui-slot="carousel"
+    data-orientation="vertical"
+    {% if section.settings.style == 'centered' %}
+      data-align="center"
+    {% endif %}
+  >
+    {% for card in section.blocks %}
+      <li ui-carousel="item" ui-slot="carousel-item" ui-block="card" {{ card.youcan_attributes }}>
+        <div class="media" data-image-ratio="{{ section.settings.image_ratio }}">
+          {% if card.settings.video_url %}
+            <video
+              src="{{ card.settings.video_url }}"
+              {% if card.settings.image.src %}
+                poster="{{ card.settings.image.src }}"
+              {% endif %}
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="metadata"
+            ></video>
+          {% elsif card.settings.image.src %}
+            <img
+              src="{{ card.settings.image.src }}"
+              style="object-position: {{ card.settings.image.presentation.focal_point }}"
+              alt="{{ card.settings.product.name }}"
+              height="100%"
+              width="100%"
+              loading="lazy"
+            >
+          {% elsif card.settings.product.preview_image %}
+            <img
+              src="{{ card.settings.product.preview_image.large }}"
+              alt="{{ card.settings.product.name }}"
+              height="100%"
+              width="100%"
+              loading="lazy"
+            >
+          {% else %}
+            {% render 'misc.image-fallback', icon_size: 40 %}
+          {% endif %}
+        </div>
+        {% if card.settings.product %}
+          <div class="pill">
+            {% render 'misc.product-pill', product: card.settings.product, show_price: section.settings.show_price, icon: 'hgi-shopping-bag-02' %}
+          </div>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</ui-carousel>
+
+{% schema %}
+{
+  "name": "t:sections.shoppable_carousel.label",
+  "templates": [
+    "index",
+    "product",
+    "page"
+  ],
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:common.headers.colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "override_global_colors",
+      "label": "t:common.colors.override_global_colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "main_color",
+      "label": "t:common.colors.main_color",
+      "default": "#121212"
+    },
+    {
+      "type": "select",
+      "id": "color_intensity",
+      "label": "t:common.colors.color_intensity",
+      "options": [
+        {
+          "label": "t:common.colors.options.as_solid_bg",
+          "value": "as-solid-bg"
+        },
+        {
+          "label": "t:common.colors.options.as_light_bg",
+          "value": "as-light-bg"
+        },
+        {
+          "label": "t:common.colors.options.as_foreground",
+          "value": "as-foreground"
+        }
+      ],
+      "default": "as-foreground"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.header"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "t:common.header.subheading",
+      "default": "t:sections.shoppable_carousel.default.subheading"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:common.header.heading",
+      "default": "t:sections.shoppable_carousel.default.heading"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.layout"
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "t:sections.shoppable_carousel.style.label",
+      "options": [
+        { "label": "t:sections.shoppable_carousel.style.row", "value": "row" },
+        { "label": "t:sections.shoppable_carousel.style.centered", "value": "centered" }
+      ],
+      "default": "row"
+    },
+    {
+      "type": "range",
+      "id": "nbr_columns_desktop",
+      "label": "t:common.globals.number_per_column",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4,
+      "visible_if": { "setting_id": "style", "value": "row" }
+    },
+    {
+      "type": "select",
+      "id": "nbr_columns_mobile",
+      "label": "t:common.globals.number_per_column_mobile",
+      "options": [
+        {
+          "label": "t:common.layout.column.one",
+          "value": "1"
+        },
+        {
+          "label": "t:common.layout.column.two",
+          "value": "2"
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "t:common.globals.image_ratio",
+      "options": [
+        {
+          "label": "t:common.layout.ratio.square",
+          "value": "square"
+        },
+        {
+          "label": "t:common.layout.ratio.portrait",
+          "value": "portrait"
+        },
+        {
+          "label": "t:common.layout.ratio.landscape",
+          "value": "landscape"
+        }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price",
+      "label": "t:sections.shoppable_carousel.show_price",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.spacing"
+    },
+    {
+      "type": "range",
+      "id": "top_spacing",
+      "label": "t:common.spacing.top_spacing",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "bottom_spacing",
+      "label": "t:common.spacing.bottom_spacing",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "t:sections.shoppable_carousel.blocks.card.label",
+      "settings": [
+        {
+          "type": "url",
+          "id": "video_url",
+          "label": "t:sections.shoppable_carousel.blocks.card.video_url",
+          "info": "t:sections.shoppable_carousel.blocks.card.video_info"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:sections.shoppable_carousel.blocks.card.image"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "t:common.globals.product"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.shoppable_carousel.label",
+      "category": "t:categories.products",
+      "blocks": [
+        {
+          "type": "card"
+        },
+        {
+          "type": "card"
+        },
+        {
+          "type": "card"
+        },
+        {
+          "type": "card"
+        },
+        {
+          "type": "card"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

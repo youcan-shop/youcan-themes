@@ -28,6 +28,9 @@
 >
   <div
     class="media"
+    {% if slide.settings.slide_secondary_image.src %}
+      data-split
+    {% endif %}
     data-height="{{ section.settings.height }}"
     data-overlay="{{ 1 | minus: overlay_opacity }}"
     data-mobile-height="{{ section.settings.mobile_height }}"
@@ -55,13 +58,28 @@
           {% endif %}
         >
       </picture>
+      {% if slide.settings.slide_secondary_image.src %}
+        <img
+          class="secondary"
+          src="{{ slide.settings.slide_secondary_image.src }}"
+          style="object-position: {{ slide.settings.slide_secondary_image.presentation.focal_point }}"
+          alt="Slide {{ forloop.index }}"
+          height="100%"
+          width="100%"
+          loading="lazy"
+        >
+      {% endif %}
     {% else %}
       {%- assign placeholder_name = forloop.index0 | modulo: 3 | plus: 1 | prepend: 'hero-' -%}
       <picture>{{ placeholder_name | placeholder_svg_tag: 'placeholder-hero' }}</picture>
     {% endif %}
   </div>
   <div class="content">
+    {% if slide.settings.slide_subheading or slide.settings.slide_heading or slide.settings.slide_description %}
     <div class="head" data-height="{{ section.settings.height }}">
+      {% if slide.settings.slide_subheading %}
+        <p class="subheading">{{ slide.settings.slide_subheading }}</p>
+      {% endif %}
       {% if slide.settings.slide_heading %}
         <h1 class="heading">{{ slide.settings.slide_heading }}</h1>
       {% endif %}
@@ -69,6 +87,7 @@
         <p class="description">{{ slide.settings.slide_description }}</p>
       {% endif %}
     </div>
+    {% endif %}
     {% if slide.settings.slide_button_label %}
       <a
         class="cta"

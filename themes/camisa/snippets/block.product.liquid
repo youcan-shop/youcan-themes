@@ -18,9 +18,15 @@
 <li
   ui-block="product"
   data-alignment="{{ settings.product_alignment }}"
+  data-info="{{ settings.product_info_layout | default: 'inline' }}"
+  data-swatch="{{ settings.swatch_shape | default: 'square' }}"
+  data-sale-price="{{ settings.sale_price_style | default: 'red' }}"
+  {% if compare_at_price %}
+    data-on-sale
+  {% endif %}
   {{ youcan_attributes }}
 >
-  <div class="media" data-image-ratio="{{ settings.product_image_ratio }}">
+  <div class="media" data-image-ratio="{{ settings.product_image_ratio }}" data-hover="{{ settings.product_hover | default: 'zoom' }}">
     <a href="{{ product.url | default: "#" }}" aria-label="{{ product_title }}">
       {% if product.preview_image %}
         <img
@@ -52,6 +58,12 @@
             loading="lazy"
           {% endif %}
         >
+        {% if settings.product_hover == 'second_image' and product.images.size > 1 %}
+          {% assign hover_image = product.images[1] %}
+          {% unless hover_image contains 'youtube.com/vi' %}
+            <img class="hover" src="{{ hover_image }}" alt="" height="100%" width="100%" loading="lazy">
+          {% endunless %}
+        {% endif %}
       {% elsif product.id == nil %}
         {%- assign placeholder_name = forloop.index0 | modulo: 5 | plus: 1 | prepend: 'product-' | append: '-transparent' -%}
         {{ placeholder_name | placeholder_svg_tag }}

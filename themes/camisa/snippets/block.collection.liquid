@@ -4,6 +4,7 @@
   Accepts:
   - variant: {String} "stroke" | "underline"
   - collection: {Object} Item info
+  - story_index: {Number} (optional) Opens the story at this index instead of the collection page
 
   Usage:
   {% render 'block.collection', collection: {...} %}
@@ -12,7 +13,11 @@
 {% assign collection = collection.settings.collection | default: collection %}
 
 <li ui-block="collection" {{ collection.youcan_attributes }}>
-  <a href="{{ collection.url }}">
+  {% if story_index != nil %}
+    <button type="button" class="story-trigger" data-story="{{ story_index }}">
+  {% else %}
+    <a href="{{ collection.url }}">
+  {% endif %}
     <div class="media" data-image-ratio="{{ settings.collection_image_ratio }}">
       {% if collection.preview_image %}
         <img
@@ -48,5 +53,9 @@
     <span class="name">
       {{ collection.name | default: 'collection.title' | t }}
     </span>
-  </a>
+  {% if story_index != nil %}
+    </button>
+  {% else %}
+    </a>
+  {% endif %}
 </li>

@@ -39,7 +39,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link
   rel="stylesheet"
-  href="https://fonts.googleapis.com/css?family={{ settings.font_family }}|{{ settings.font_family_headings }}|{{ settings.font_family_subheadings }}|{{ settings.font_family_buttons }}"
+  href="https://fonts.googleapis.com/css?family={{ settings.font_family }}:400,500,700|{{ settings.font_family_headings }}:400,{{ settings.font_weight_headings | default: 400 }}{% if settings.font_style_headings == 'italic' %},400i,{{ settings.font_weight_headings | default: 400 }}i{% endif %}|{{ settings.font_family_subheadings }}:400,{{ settings.font_weight_subheadings }}|{{ settings.font_family_buttons }}:400,{{ settings.font_weight_buttons }}"
 >
 
 <style>
@@ -59,7 +59,10 @@
 
     /* Heading */
     --font-heading-scale: calc({{ settings.font_scale_headings }} / 100);
-    --font-heading-family: {{ settings.font_family_headings | replace: '+', ' ' }};
+    --font-heading-family: '{{ settings.font_family_headings | replace: '+', ' ' }}', sans-serif, yc-sans;
+    --font-heading-weight: {{ settings.font_weight_headings | default: 400 }};
+    --font-heading-style: {{ settings.font_style_headings | default: 'normal' }};
+    --text-heading-transform: {{ settings.text_transform_headings | default: 'uppercase' }};
 
     /* Subheading */
     --font-subheading-scale: calc({{ settings.font_scale_subheadings }} / 100);
@@ -75,6 +78,8 @@
     --brand-lightness: {{ settings.main_color.lightness | divided_by: 100.0 }};
     --brand-chroma: {{ settings.main_color.chroma }};
     --brand-hue: {{ settings.main_color.oklch_hue }};
+    --color-highlight: {{ settings.highlight_color | default: '#121212' }};
+    --color-on-highlight: {% if settings.highlight_color.lightness > 60 %}#121212{% else %}#ffffff{% endif %};
 
     /* Alignment */
     --text-heading-alignment-desktop: {{ settings.heading_alignment_desktop }};
@@ -140,6 +145,7 @@
 {{ 'misc.select.js' | asset_url | script_tag_deferred }}
 {{ 'misc.carousel.js' | asset_url | script_tag_deferred }}
 {{ 'misc.marque.js' | asset_url | script_tag_deferred }}
+{{ 'misc.motion.js' | asset_url | script_tag_deferred }}
 {{ 'core.quantity.css' | asset_url | stylesheet_tag }}
 {{ 'core.shop-button.css' | asset_url | stylesheet_tag }}
 {{ 'block.product.css' | asset_url | stylesheet_tag }}

@@ -16,26 +16,42 @@
 >
   <ul
     class="items-area"
+    data-panel="{{ section.settings.panel_style | default: 'image' }}"
+    {% if section.settings.scroll %}
+      data-scroll
+    {% endif %}
     data-nbr-columns-desktop="{{ section.settings.nbr_columns_desktop }}"
     data-nbr-columns-mobile="{{ section.settings.nbr_columns_mobile }}"
   >
     <li
+      class="panel"
       data-image-ratio="{{ section.settings.image_ratio }}"
-      style="
-        background-image: url({{ section.settings.image.src }});
-        background-position: {{ section.settings.image.presentation.focal_point }};
-      "
+      {% if section.settings.image.src %}
+        {% unless section.settings.panel_style == 'primary' or section.settings.panel_style == 'highlight' %}
+          style="
+            background-image: url({{ section.settings.image.src }});
+            background-position: {{ section.settings.image.presentation.focal_point }};
+          "
+        {% endunless %}
+      {% endif %}
     >
       <div
         ui-block="content"
         data-text-alignment="{{ section.settings.text_alignment }}"
         data-vertical-alignment="{{ section.settings.vertical_alignment }}"
-        {% if section.settings.image %}
-          data-has-image="true"
+        {% if section.settings.image.src %}
+          {% unless section.settings.panel_style == 'primary' or section.settings.panel_style == 'highlight' %}
+            data-has-image="true"
+          {% endunless %}
         {% endif %}
       >
-        <h1 class="heading">{{ section.settings.heading }}</h1>
-        <p class="description">{{ section.settings.description }}</p>
+        {% if section.settings.heading %}
+          <h1 class="heading">{{ section.settings.heading }}</h1>
+        {% endif %}
+        {% if section.settings.description %}
+          <p class="description">{{ section.settings.description }}</p>
+        {% endif %}
+        {% if section.settings.button_label %}
         <a
           class="cta"
           {% if section.settings.button_style == 'underline' %}
@@ -55,6 +71,7 @@
         >
           {{ section.settings.button_label }}
         </a>
+        {% endif %}
       </div>
     </li>
     {% assign max_products = section.settings.max_products_to_show %}
@@ -117,7 +134,7 @@
       "content": "t:common.headers.banner"
     },
     {
-      "type": "text",
+      "type": "inline_richtext",
       "id": "heading",
       "label": "t:common.header.heading",
       "default": "t:sections.collection_highlight.default.heading"
@@ -174,9 +191,21 @@
       "default": "center"
     },
     {
+      "type": "select",
+      "id": "panel_style",
+      "label": "t:sections.collection_highlight.panel_style.label",
+      "options": [
+        { "label": "t:sections.collection_highlight.panel_style.options.image", "value": "image" },
+        { "label": "t:sections.collection_highlight.panel_style.options.primary", "value": "primary" },
+        { "label": "t:sections.collection_highlight.panel_style.options.highlight", "value": "highlight" }
+      ],
+      "default": "image"
+    },
+    {
       "type": "image_picker",
       "id": "image",
-      "label": "t:common.globals.image"
+      "label": "t:common.globals.image",
+      "visible_if": { "setting_id": "panel_style", "value": "image" }
     },
     {
       "type": "select",
@@ -217,6 +246,12 @@
       "max": 12,
       "step": 1,
       "default": 6
+    },
+    {
+      "type": "checkbox",
+      "id": "scroll",
+      "label": "t:sections.collection_highlight.scroll",
+      "default": false
     },
     {
       "type": "header",

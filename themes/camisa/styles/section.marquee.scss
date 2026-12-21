@@ -1,0 +1,105 @@
+@layer sections {
+  [ui-section="marquee"] {
+    --marquee-size: 56px;
+    --marquee-shift: -50%;
+
+    padding: var(--top-spacing) 0 var(--bottom-spacing) !important;
+    overflow: hidden;
+
+    &:dir(rtl) {
+      --marquee-shift: 50%;
+    }
+
+    &[data-size="md"] {
+      --marquee-size: 32px;
+    }
+
+    &[data-size="xl"] {
+      --marquee-size: 80px;
+    }
+
+    .track {
+      display: flex;
+      width: max-content;
+      animation: marquee-scroll var(--duration) linear infinite;
+    }
+
+    .group {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      padding-inline-end: 0.5em;
+      gap: 0.5em;
+      font: var(--font-heading-style) var(--font-heading-weight) var(--marquee-size) / 1.15 var(--font-heading-family);
+      text-transform: var(--text-heading-transform);
+    }
+
+    .item,
+    .separator {
+      color: color-mix(in oklch, currentcolor 35%, transparent);
+      font: inherit;
+      white-space: nowrap;
+    }
+
+    &[data-outline] .item:nth-child(4n + 3) {
+      color: inherit;
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: 1.5px currentcolor;
+    }
+
+    &[data-has-image] {
+      position: relative;
+      color: var(--color-highlight);
+
+      .background {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: brightness(0.75);
+        inset: 0;
+      }
+
+      .track {
+        position: relative;
+      }
+
+      .item,
+      .separator {
+        color: inherit;
+      }
+    }
+
+    &[data-direction="reverse"] .track {
+      animation-direction: reverse;
+    }
+
+    &:hover .track {
+      animation-play-state: paused;
+    }
+
+    @media (width <= 769px) {
+      --marquee-size: 36px;
+
+      &[data-size="md"] {
+        --marquee-size: 24px;
+      }
+
+      &[data-size="xl"] {
+        --marquee-size: 48px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .track {
+        animation: none;
+      }
+    }
+  }
+}
+
+@keyframes marquee-scroll {
+  to {
+    translate: var(--marquee-shift) 0;
+  }
+}
