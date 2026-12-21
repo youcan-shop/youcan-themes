@@ -93,6 +93,19 @@
         {% endfor %}
       </ul>
     {% endif %}
+    {%- if store.customer_accounts_enabled -%}
+      <a
+        class="account-link"
+        ui-slot="button"
+        data-variant="primary"
+        data-mode="ghost"
+        data-size="md"
+        href="{{ routes.account_url | default: '/account' }}"
+      >
+        {% render 'misc.icon', name: 'hgi-user' %}
+        <span>{{ 'account.title' | t }}</span>
+      </a>
+    {%- endif -%}
     {%- if section.settings.show_language_selector -%}
       {% render 'misc.language-selector', part: 'trigger', context: 'menu' %}
     {%- endif -%}
