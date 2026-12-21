@@ -1,0 +1,232 @@
+@import 'helpers/mixins';
+
+html[data-wide] {
+  --yc-page-gutter: max(20px, calc((100vw - var(--yc-page-width)) / 2 + 20px));
+
+  .yc-product-listing-container,
+  .yc-collection-listing .breadcrumbs-container {
+    max-width: var(--yc-page-width);
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+
+  .yc-product-listing-container .breadcrumbs-container {
+    padding-inline: 0;
+  }
+
+  .yc-collection-listing .collection-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 0;
+    padding: 0 20px 40px;
+
+    @include breakpoint('lg') {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .collection-thumbnail {
+      height: auto;
+      aspect-ratio: 5 / 4;
+      border-radius: var(--yc-radius, 4px);
+      background-color: var(--yc-card-background);
+
+      .yc-image-placeholder {
+        background-color: color-mix(in srgb, currentColor 8%, transparent);
+      }
+    }
+
+    .collection-details {
+      top: auto;
+      bottom: 0;
+      justify-content: flex-start;
+      height: auto;
+      padding: 56px 20px 18px;
+      background: linear-gradient(0deg, rgba(0, 0, 0, 0.65), transparent);
+      pointer-events: none;
+    }
+
+    .collection-details .collection-title {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+  }
+
+  .search-page {
+    padding-inline: 0;
+  }
+
+  .section-related-products {
+    padding-inline: 20px;
+  }
+
+  .yc-page {
+    max-width: var(--yc-page-width);
+    padding-inline: 20px;
+  }
+
+  .sticky-elements-container {
+    padding-inline: var(--yc-page-gutter);
+  }
+
+  .product-home-container {
+    padding-inline: 20px;
+  }
+
+  .yc-single-product {
+    @include breakpoint('lg') {
+      gap: 48px;
+    }
+  }
+
+  .section-related-products .splide__slide {
+    max-width: none;
+  }
+
+  .yc-cart .summary-box {
+    float: inline-end;
+  }
+
+  .yc-single-product .accordion {
+    padding-bottom: 0;
+
+    .accordion-header {
+      padding: 18px 20px;
+    }
+
+    .accordion-content > *:last-child {
+      padding-bottom: 18px;
+    }
+  }
+
+  .yc-single-product .product-details {
+    gap: 16px;
+  }
+}
+
+html[data-card-style='panel'] {
+  .product-list {
+    gap: 12px;
+
+    @include breakpoint('md') {
+      gap: 20px;
+    }
+  }
+
+  .product-list .product-block,
+  .search-page ~ .product-list a.product-block,
+  .section-related-products .product-slider,
+  .product-slider .product-block .product-slider {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--yc-radius, 4px);
+    background-color: var(--yc-card-background);
+
+    & > a:first-child {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    .product-thumbnail {
+      flex-shrink: 0;
+      width: 100%;
+      height: auto;
+      padding: 0;
+      aspect-ratio: 1;
+      border-radius: 0;
+    }
+
+    .product-details {
+      flex: 1;
+      margin: 0;
+      padding: 14px 14px 6px;
+      text-align: start;
+    }
+
+    .product-details .product-title {
+      display: block;
+      text-align: start;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.45;
+
+      @include breakpoint('md') {
+        font-size: 16px;
+      }
+    }
+
+    .prices {
+      flex: none;
+      flex-flow: row wrap;
+      align-items: baseline;
+      justify-content: flex-start;
+      gap: 2px 8px;
+      margin: 0;
+      padding: 0 14px 14px;
+      text-align: start;
+    }
+
+    .product-price {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .compare-at-price {
+      order: 1;
+      font-size: 14px;
+      font-weight: 400;
+    }
+
+    .product-link-mobile {
+      width: auto;
+      margin: 0 14px 14px;
+
+      .yc-btn {
+        width: 100%;
+        min-height: 44px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+    }
+  }
+
+  .product-slider .product-slider > .product-link {
+    width: auto;
+    margin: 0 14px 14px;
+  }
+
+  .section-related-products .product-block {
+    display: block;
+    height: 100%;
+  }
+}
+
+html[data-card-style='panel'] .tag {
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+
+  &:not(:has(.tag-text, .tag-price)) {
+    padding: 5px 12px;
+  }
+
+  .tag-text,
+  .tag-price {
+    max-width: none;
+    padding: 5px 12px;
+    aspect-ratio: auto;
+    border-radius: var(--yc-radius-sm, 4px);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+}

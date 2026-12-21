@@ -1,0 +1,109 @@
+@import 'helpers/mixins';
+
+.yc-customer-videos {
+  .videos {
+    display: grid;
+    grid-auto-columns: 72%;
+    grid-auto-flow: column;
+    gap: 12px;
+    margin: 0 -20px;
+    padding: 0 20px;
+    overflow-x: auto;
+    list-style: none;
+    scroll-padding-inline: 20px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    @include breakpoint('md') {
+      grid-template-columns: repeat(var(--columns), 1fr);
+      grid-auto-flow: row;
+      gap: 16px;
+      margin: 0;
+      padding: 0;
+    }
+
+    > li {
+      scroll-snap-align: start;
+    }
+  }
+
+  .video {
+    display: block;
+    position: relative;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    border-radius: var(--yc-radius, 4px);
+    isolation: isolate;
+
+    iframe,
+    video {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background-color: #000000;
+      object-fit: cover;
+    }
+  }
+
+  .yc-image-placeholder {
+    background-color: color-mix(in srgb, var(--section-color) 16%, var(--section-background));
+    object-position: 0 -9999px;
+  }
+
+  .play {
+    display: flex;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background-color: #FFFFFF;
+    color: #16191B;
+    font-size: 24px;
+    transform: translate(-50%, -50%);
+    transition: transform 0.2s ease;
+
+    &:not(:disabled):hover {
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+
+    &:disabled {
+      cursor: default;
+    }
+  }
+
+  .customer {
+    display: grid;
+    position: absolute;
+    inset: auto 0 0;
+    gap: 2px;
+    padding: 64px 18px 18px;
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.72), transparent);
+    color: #FFFFFF;
+  }
+
+  .quote {
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  .name {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .about {
+    font-size: 13px;
+    font-weight: 400;
+    opacity: 0.8;
+  }
+}
