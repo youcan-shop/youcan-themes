@@ -1,9 +1,12 @@
 {{ 'section.products.css' | asset_url | stylesheet_tag }}
 
-<div section="products">
-  <div class="section-head">
-    <h2>{{ section.settings.title }}</h2>
-  </div>
+<div section="products" style="--columns: {{ section.settings.columns | default: 4 }};">
+  {% render 'ui-section-head',
+    title: section.settings.title,
+    description: section.settings.description,
+    button_text: section.settings.button_text,
+    button_link: section.settings.button_link
+  %}
   <ul class="section-core">
     {% for block in section.blocks %}
       {% render 'block-product', product: block.settings.product, badge: block.settings.badge, youcan_attributes: block.youcan_attributes %}
@@ -23,6 +26,30 @@
       "type": "text",
       "label": "t:common.content.title",
       "default": "Our Favorites"
+    },
+    {
+      "id": "description",
+      "type": "text",
+      "label": "t:common.content.description"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "t:common.buttons.button_text"
+    },
+    {
+      "type": "text",
+      "id": "button_link",
+      "label": "t:common.buttons.button_link"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "t:common.product.columns",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4
     }
   ],
   "blocks": [

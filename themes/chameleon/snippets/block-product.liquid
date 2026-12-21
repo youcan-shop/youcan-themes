@@ -14,7 +14,7 @@
 {% assign price = default_variant.price | default: product.price %}
 {% assign compare_at_price = default_variant.compare_at_price | default: product.compare_at_price %}
 
-<li block="product" {{ youcan_attributes }}>
+<li block="product" data-card-style="{{ settings.product_card_style | default: 'overlay' }}" {{ youcan_attributes }}>
   <a href="{{ product.url }}">
     <div class="media">
       {% if product.preview_image %}
@@ -56,6 +56,11 @@
       {% if badge %}
         <div class="badge">
           <span>{{ badge }}</span>
+        </div>
+      {% elsif settings.product_card_style == 'below' and compare_at_price > price %}
+        {% assign discount = compare_at_price | minus: price | times: 100 | divided_by: compare_at_price | round %}
+        <div class="badge">
+          <span>-{{ discount }}%</span>
         </div>
       {% endif %}
       {% unless settings.checkout_type == 'express' or product.variants.size > 1 or product.skip_to_checkout %}

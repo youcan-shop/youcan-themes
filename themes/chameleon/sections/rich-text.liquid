@@ -1,0 +1,133 @@
+{{ 'section.rich-text.css' | asset_url | stylesheet_tag }}
+
+<div
+  section="rich-text"
+  data-alignment="{{ section.settings.alignment | default: 'center' }}"
+  data-size="{{ section.settings.size }}"
+  {% if settings.enable_global_theme_style %}
+    theme="{{ settings.theme_style }}"
+  {% else %}
+    theme="{{ section.settings.theme }}"
+  {% endif %}
+>
+  {% if section.settings.eyebrow != blank %}
+    <span class="eyebrow">{{ section.settings.eyebrow }}</span>
+  {% endif %}
+  {% if section.settings.heading != blank %}
+    <h2 class="title">{{ section.settings.heading }}</h2>
+  {% endif %}
+  {% if section.settings.description != blank %}
+    <p class="description">{{ section.settings.description }}</p>
+  {% endif %}
+  {% if section.settings.button_text != blank %}
+    <a href="{{ section.settings.button_link | default: '#' }}" ui-button data-variant="outline" data-size="md">
+      {{- section.settings.button_text -}}
+    </a>
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "label": "t:sections.rich_text.label",
+  "templates": ["index", "product", "page", "cart", "404"],
+  "limit": 4,
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:common.eyebrow"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:common.heading",
+      "default": "t:sections.rich_text.heading_default"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:common.content.description"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "t:common.buttons.button_text"
+    },
+    {
+      "type": "text",
+      "id": "button_link",
+      "label": "t:common.buttons.button_link"
+    },
+    {
+      "type": "header",
+      "content": "t:common.style.style"
+    },
+    {
+      "type": "select",
+      "id": "size",
+      "label": "t:sections.rich_text.size",
+      "options": [
+        {
+          "value": "small",
+          "label": "t:common.sizes.small"
+        },
+        {
+          "value": "medium",
+          "label": "t:common.sizes.medium"
+        },
+        {
+          "value": "large",
+          "label": "t:common.sizes.large"
+        }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "t:sections.rich_text.alignment.label",
+      "options": [
+        {
+          "value": "center",
+          "label": "t:sections.rich_text.alignment.options.center"
+        },
+        {
+          "value": "start",
+          "label": "t:sections.rich_text.alignment.options.start"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "theme",
+      "label": "t:common.theme.label",
+      "options": [
+        {
+          "value": "surface",
+          "label": "t:common.theme.contrast.surface"
+        },
+        {
+          "value": "primary-low",
+          "label": "t:common.theme.contrast.low"
+        },
+        {
+          "value": "primary-high",
+          "label": "t:common.theme.contrast.high"
+        },
+        {
+          "value": "neutral",
+          "label": "t:common.theme.contrast.neutral"
+        }
+      ],
+      "default": "surface"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.rich_text.label",
+      "category": "t:categories.text"
+    }
+  ]
+}
+{% endschema %}

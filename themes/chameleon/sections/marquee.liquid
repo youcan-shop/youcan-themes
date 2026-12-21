@@ -1,0 +1,132 @@
+{{ 'section.marquee.css' | asset_url | stylesheet_tag }}
+
+<div
+  section="marquee"
+  data-speed="{{ section.settings.speed }}"
+  data-size="{{ section.settings.size }}"
+  {% if settings.enable_global_theme_style %}
+    theme="{{ settings.theme_style }}"
+  {% else %}
+    theme="{{ section.settings.theme }}"
+  {% endif %}
+>
+  <div class="track">
+    {% for copy in (1..2) %}
+      <ul {% if copy == 2 %}aria-hidden="true"{% endif %}>
+        {% for repeat in (1..4) %}
+          {% for block in section.blocks %}
+            <li {% if copy == 1 and repeat == 1 %}{{ block.youcan_attributes }}{% else %}aria-hidden="true"{% endif %}>{{ block.settings.text }}</li>
+          {% endfor %}
+        {% endfor %}
+      </ul>
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "label": "t:sections.marquee.label",
+  "templates": [
+    "index",
+    "product",
+    "page",
+    "cart",
+    "404"
+  ],
+  "limit": 3,
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "select",
+      "id": "speed",
+      "label": "t:sections.announcement_bar.speed.label",
+      "options": [
+        {
+          "value": "normal",
+          "label": "t:sections.announcement_bar.speed.options.normal"
+        },
+        {
+          "value": "slow",
+          "label": "t:sections.announcement_bar.speed.options.slow"
+        }
+      ],
+      "default": "slow"
+    },
+    {
+      "type": "select",
+      "id": "size",
+      "label": "t:sections.rich_text.size",
+      "options": [
+        {
+          "value": "small",
+          "label": "t:common.sizes.small"
+        },
+        {
+          "value": "medium",
+          "label": "t:common.sizes.medium"
+        },
+        {
+          "value": "large",
+          "label": "t:common.sizes.large"
+        }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "select",
+      "id": "theme",
+      "label": "t:common.theme.label",
+      "options": [
+        {
+          "value": "surface",
+          "label": "t:common.theme.contrast.surface"
+        },
+        {
+          "value": "primary-low",
+          "label": "t:common.theme.contrast.low"
+        },
+        {
+          "value": "primary-high",
+          "label": "t:common.theme.contrast.high"
+        },
+        {
+          "value": "neutral",
+          "label": "t:common.theme.contrast.neutral"
+        }
+      ],
+      "default": "surface"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "label": "t:common.content.text",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "t:common.content.text",
+          "default": "t:sections.marquee.text_default"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.marquee.label",
+      "category": "t:categories.text",
+      "blocks": [
+        {
+          "type": "text"
+        },
+        {
+          "type": "text"
+        },
+        {
+          "type": "text"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

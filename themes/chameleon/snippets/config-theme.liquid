@@ -12,6 +12,7 @@
 
   const THEME_KEY = 'theme-tokens';
   const primaryColor = document.querySelector('body').dataset.primary.slice(0, 7);
+  const exactPrimary = document.querySelector('body').hasAttribute('data-exact-primary');
 
   function toneFromPalette(palette, toneValue) {
     return hexFromArgb(palette.tone(toneValue));
@@ -34,8 +35,11 @@
     const primaryHct = Hct.from(baseHct.hue, baseHct.chroma, primaryTone);
     const onPrimaryHct = Hct.from(baseHct.hue, baseHct.chroma, onPrimaryTone);
 
-    const primaryHex = hexFromArgb(primaryHct.toInt());
-    const onPrimaryHex = hexFromArgb(onPrimaryHct.toInt());
+    const isExact = exactPrimary && (isDark ? baseHct.tone >= 40 : baseHct.tone <= 80);
+    const onExactTone = baseHct.tone >= 55 ? 10 : 100;
+
+    const primaryHex = isExact ? primaryColor : hexFromArgb(primaryHct.toInt());
+    const onPrimaryHex = hexFromArgb(isExact ? Hct.from(baseHct.hue, baseHct.chroma, onExactTone).toInt() : onPrimaryHct.toInt());
 
     // PRIMARY CONTAINER
     const containerTone = isDark ? 30 : 90;
@@ -100,7 +104,7 @@
   function loadCachedTheme() {
     try {
       const cached = JSON.parse(localStorage.getItem(THEME_KEY));
-      if (cached?.primaryColor === primaryColor && cached.lightTokens && cached.darkTokens) {
+      if (cached?.primaryColor === primaryColor && Boolean(cached.exactPrimary) === exactPrimary && cached.lightTokens && cached.darkTokens) {
         return cached;
       }
     } catch {}
@@ -108,7 +112,7 @@
   }
 
   function saveTheme(lightTokens, darkTokens) {
-    localStorage.setItem(THEME_KEY, JSON.stringify({ primaryColor, lightTokens, darkTokens }));
+    localStorage.setItem(THEME_KEY, JSON.stringify({ primaryColor, exactPrimary, lightTokens, darkTokens }));
   }
 
   const cached = loadCachedTheme();

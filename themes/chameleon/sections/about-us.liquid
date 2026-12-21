@@ -1,9 +1,15 @@
 {{ 'section.about-us.css' | asset_url | stylesheet_tag }}
 
-<div section="about-us">
-  <div class="section-head">
-    <h2>{{ section.settings.title }}</h2>
-  </div>
+<div
+  section="about-us"
+  data-image-position="{{ section.settings.image_position | default: 'end' }}"
+  {% if settings.enable_global_theme_style and section.settings.theme != 'surface' %}
+    theme="{{ settings.theme_style }}"
+  {% else %}
+    theme="{{ section.settings.theme | default: 'surface' }}"
+  {% endif %}
+>
+  {% render 'ui-section-head', title: section.settings.title %}
   <div class="section-core">
     <div class="content">
       <h2 class="title">{{ section.settings.heading }}</h2>
@@ -50,13 +56,13 @@
       "id": "heading",
       "type": "text",
       "label": "t:common.heading",
-      "default": "Heading"
+      "default": "t:sections.about_us.heading_default"
     },
     {
       "id": "subheading",
       "type": "text",
       "label": "t:common.subheading",
-      "default": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Tenetur possimus non ipsa esse iure ratione aperiam consectetur doloremque accusantium necessitatibus."
+      "default": "t:sections.about_us.subheading_default"
     },
     {
       "id": "button_text",
@@ -100,6 +106,46 @@
         }
       ],
       "default": "fixed_height"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "t:sections.image_with_products.image_position.label",
+      "options": [
+        {
+          "value": "start",
+          "label": "t:sections.about_us.image_position.start"
+        },
+        {
+          "value": "end",
+          "label": "t:sections.about_us.image_position.end"
+        }
+      ],
+      "default": "end"
+    },
+    {
+      "type": "select",
+      "id": "theme",
+      "label": "t:common.theme.label",
+      "options": [
+        {
+          "value": "surface",
+          "label": "t:common.theme.contrast.surface"
+        },
+        {
+          "value": "primary-low",
+          "label": "t:common.theme.contrast.low"
+        },
+        {
+          "value": "primary-high",
+          "label": "t:common.theme.contrast.high"
+        },
+        {
+          "value": "neutral",
+          "label": "t:common.theme.contrast.neutral"
+        }
+      ],
+      "default": "surface"
     }
   ],
   "presets": [

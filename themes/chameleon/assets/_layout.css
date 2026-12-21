@@ -223,7 +223,7 @@
 
 /* Footer */
 [layout="footer"] {
-  margin-block-start: var(--spacing-12);
+  margin-block-start: var(--section-gap, var(--spacing-12));
 
   display: flex;
   gap: var(--spacing-24);
@@ -304,6 +304,25 @@
   }
 }
 
+/* Page width */
+body[data-page-width] {
+  [layout="header"] {
+    padding-inline: calc(var(--page-gutter) + var(--spacing-16));
+  }
+
+  &[data-full-width-banners] [layout="footer"] {
+    padding-inline: calc(var(--page-gutter) + var(--footer-padding, var(--spacing-64)));
+  }
+
+  &:not([data-full-width-banners]) {
+    [layout="announcement-bar"],
+    [layout="footer"] {
+      margin-inline: auto;
+      max-width: var(--page-max-width);
+    }
+  }
+}
+
 /* Responsive */
 @media (max-width: 1280px) {
   [layout="footer"] {
@@ -350,8 +369,10 @@
   }
 
   [layout="footer"] {
+    --footer-padding: var(--spacing-48);
+
     gap: var(--spacing-48);
-    padding: var(--spacing-48);
+    padding: var(--footer-padding);
 
     .general {
       gap: var(--spacing-48);

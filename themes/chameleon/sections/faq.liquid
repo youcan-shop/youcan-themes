@@ -3,10 +3,14 @@
   {{ 'ui.accordion.css' | asset_url | stylesheet_tag }}
 {% endif %}
 
-<div section="faq">
-  <div class="section-head">
-    <h2>{{ section.settings.title }}</h2>
-  </div>
+<div
+  section="faq"
+  data-image-position="{{ section.settings.image_position | default: 'start' }}"
+  {% if section.settings.show_image == false %}
+    data-without-image
+  {% endif %}
+>
+  {% render 'ui-section-head', title: section.settings.title %}
   <div class="section-core">
     <div class="media" data-image-ratio="{{ section.settings.image_ratio }}">
       {% if section.settings.image.src %}
@@ -50,13 +54,13 @@
       "id": "heading",
       "type": "text",
       "label": "t:common.heading",
-      "default": "Heading"
+      "default": "t:sections.faq.heading_default"
     },
     {
       "id": "subheading",
       "type": "text",
       "label": "t:common.subheading",
-      "default": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Tenetur possimus non ipsa esse iure ratione aperiam consectetur doloremque accusantium necessitatibus."
+      "default": "t:sections.faq.subheading_default"
     },
     {
       "id": "image",
@@ -90,6 +94,28 @@
         }
       ],
       "default": "fixed_height"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "t:sections.image_with_products.image_position.label",
+      "options": [
+        {
+          "value": "start",
+          "label": "t:sections.about_us.image_position.start"
+        },
+        {
+          "value": "end",
+          "label": "t:sections.about_us.image_position.end"
+        }
+      ],
+      "default": "start"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "t:sections.faq.show_image",
+      "default": true
     }
   ],
   "blocks": [
@@ -101,13 +127,13 @@
           "id": "question",
           "type": "text",
           "label": "t:sections.faq.blocks.question",
-          "default": "Lorem ipsum dolor sit amet consectetur adipisicing elit."
+          "default": "t:sections.faq.blocks.question_default"
         },
         {
           "id": "answer",
           "type": "richtext",
           "label": "t:sections.faq.blocks.answer",
-          "default": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Molestias impedit illo quam culpa rem eius, eveniet sunt beatae officia consequuntur."
+          "default": "t:sections.faq.blocks.answer_default"
         }
       ]
     }

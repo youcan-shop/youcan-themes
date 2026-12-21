@@ -1,0 +1,106 @@
+{{ 'section.image-with-products.css' | asset_url | stylesheet_tag }}
+
+{% assign collection = section.settings.collection %}
+{% assign button_link = section.settings.button_link | default: collection.url %}
+
+<div section="image-with-products" data-image-position="{{ section.settings.image_position }}">
+  {% render 'ui-section-head',
+    title: section.settings.title,
+    description: section.settings.description,
+    button_text: section.settings.button_text,
+    button_link: button_link
+  %}
+  <div class="section-core">
+    <div class="media">
+        {% if section.settings.image.src %}
+          <img
+            src="{{ section.settings.image.src }}"
+            style="object-position: {{ section.settings.image.presentation.focal_point }}"
+            alt="{{ section.settings.title | escape }}"
+            loading="lazy"
+            height="100%"
+            width="100%"
+          >
+        {% else %}
+          {{ 'hero-3' | placeholder_svg_tag: 'placeholder-hero' }}
+        {% endif %}
+    </div>
+    <ul>
+      {% if collection %}
+        {% for item in collection.products limit: 4 %}
+          {% render 'block-product', product: item %}
+        {% endfor %}
+      {% else %}
+        {% for item in (1..4) %}
+          {% render 'block-product' %}
+        {% endfor %}
+      {% endif %}
+    </ul>
+  </div>
+</div>
+
+{% schema %}
+{
+  "label": "t:sections.image_with_products.label",
+  "templates": [
+    "index",
+    "product"
+  ],
+  "limit": 3,
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:common.content.title",
+      "default": "t:sections.image_with_products.title_default"
+    },
+    {
+      "type": "text",
+      "id": "description",
+      "label": "t:common.content.description"
+    },
+    {
+      "type": "category",
+      "id": "collection",
+      "label": "t:common.collection.label"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "t:common.buttons.button_text"
+    },
+    {
+      "type": "text",
+      "id": "button_link",
+      "label": "t:common.buttons.button_link"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:common.image"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "t:sections.image_with_products.image_position.label",
+      "options": [
+        {
+          "value": "start",
+          "label": "t:sections.image_with_products.image_position.options.start"
+        },
+        {
+          "value": "end",
+          "label": "t:sections.image_with_products.image_position.options.end"
+        }
+      ],
+      "default": "start"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.image_with_products.label",
+      "category": "t:categories.products"
+    }
+  ]
+}
+{% endschema %}

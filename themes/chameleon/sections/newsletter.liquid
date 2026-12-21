@@ -1,0 +1,90 @@
+{{ 'section.newsletter.css' | asset_url | stylesheet_tag }}
+
+<div
+  section="newsletter"
+  {% if settings.enable_global_theme_style %}
+    theme="{{ settings.theme_style }}"
+  {% else %}
+    theme="{{ section.settings.theme }}"
+  {% endif %}
+>
+  <div class="text">
+    {% if section.settings.heading != blank %}
+      <h2 class="title">{{ section.settings.heading }}</h2>
+    {% endif %}
+    {% if section.settings.description != blank %}
+      <p class="description">{{ section.settings.description }}</p>
+    {% endif %}
+  </div>
+  {% form 'customer' %}
+    {% if form.posted_successfully %}
+      <p class="message" role="status">{{ 'newsletter.success' | t }}</p>
+    {% else %}
+      <div class="field">
+        <input type="email" name="email" autocomplete="email" aria-label="{{ 'newsletter.email' | t }}" placeholder="{{ 'newsletter.email' | t }}" required>
+        <button type="submit" ui-button data-variant="primary" data-size="md">{{ 'newsletter.subscribe' | t }}</button>
+      </div>
+      {% if form.errors %}
+        <p class="message" role="alert">{{ form.errors | first | last }}</p>
+      {% endif %}
+    {% endif %}
+  {% endform %}
+</div>
+
+{% schema %}
+{
+  "label": "t:sections.newsletter.label",
+  "templates": [
+    "index",
+    "product",
+    "page",
+    "cart",
+    "404"
+  ],
+  "limit": 1,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:common.heading",
+      "default": "t:sections.newsletter.heading_default"
+    },
+    {
+      "type": "text",
+      "id": "description",
+      "label": "t:common.content.description",
+      "default": "t:sections.newsletter.description_default"
+    },
+    {
+      "type": "select",
+      "id": "theme",
+      "label": "t:common.theme.label",
+      "options": [
+        {
+          "value": "surface",
+          "label": "t:common.theme.contrast.surface"
+        },
+        {
+          "value": "primary-low",
+          "label": "t:common.theme.contrast.low"
+        },
+        {
+          "value": "primary-high",
+          "label": "t:common.theme.contrast.high"
+        },
+        {
+          "value": "neutral",
+          "label": "t:common.theme.contrast.neutral"
+        }
+      ],
+      "default": "surface"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.newsletter.label",
+      "category": "t:categories.text"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,115 @@
+[section="product-set"] {
+  display: grid;
+  gap: var(--spacing-12);
+
+  .section-core {
+    display: grid;
+    gap: var(--spacing-32);
+    grid-template-columns: repeat(var(--columns, 3), 1fr);
+
+    li {
+      min-width: 0;
+      position: relative;
+
+      &:not(:last-child)::after {
+        content: "+";
+        width: var(--spacing-32);
+        text-align: center;
+        position: absolute;
+        inset-block-start: 40%;
+        inset-inline-start: 100%;
+        font: var(--font-headline-sm);
+      }
+    }
+
+    .card {
+      height: 100%;
+      overflow: hidden;
+      border-radius: var(--radius-md);
+      background-color: var(--color-surface-container-low);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .media {
+      position: relative;
+      color: inherit;
+      aspect-ratio: var(--product-image-box-ratio);
+      background-color: var(--color-surface-container);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+      }
+
+      & > [ui-icon] {
+        opacity: 0.3;
+      }
+    }
+
+    .info {
+      padding: var(--spacing-16);
+      display: grid;
+      gap: var(--spacing-4);
+
+      .title {
+        overflow: hidden;
+        color: inherit;
+        white-space: nowrap;
+        text-decoration: none;
+        text-overflow: ellipsis;
+        font: var(--font-title-md);
+      }
+
+      select {
+        width: 100%;
+        height: 40px;
+        color: inherit;
+        font: var(--font-body-md);
+        padding-inline: var(--spacing-12);
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--color-outline-variant);
+        background-color: var(--color-background);
+        margin-block-start: var(--spacing-8);
+      }
+    }
+  }
+
+  .add-set {
+    width: 100%;
+  }
+}
+
+/* Responsive */
+@media (max-width: 769px) {
+  [section="product-set"] .section-core {
+    grid-template-columns: 1fr;
+
+    li:not(:last-child)::after {
+      width: 100%;
+      inset-inline-start: 0;
+      inset-block-start: 100%;
+    }
+
+    .card {
+      flex-direction: row;
+      align-items: center;
+
+      .media {
+        width: 35%;
+        flex-shrink: 0;
+        aspect-ratio: 1 / 1;
+      }
+
+      .info {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+  }
+}
