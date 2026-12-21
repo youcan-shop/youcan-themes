@@ -83,8 +83,9 @@
   margin-right:-9px;
   height:20px;
   width:20px;
-  background-color:var(--yc-primary-color);
+  background-color:var(--yc-nav-badge-background, var(--yc-primary-color));
   color:white;
+  color:var(--yc-nav-badge-color, white);
   align-items:center;
   justify-content:center;
   font-size:12px;
@@ -102,6 +103,22 @@
 @media (min-width: 768px){
   .yc-header .yc-navbar .menu-toggler{
     display:none;
+  }
+}
+.yc-header .yc-navbar .store-name{
+  display:block;
+  color:var(--yc-nav-links-color);
+  max-width:40vw;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:20px;
+  font-weight:700;
+}
+@media (min-width: 768px){
+  .yc-header .yc-navbar .store-name{
+    max-width:240px;
+    font-size:24px;
   }
 }
 .yc-header .yc-navbar .logo img{
@@ -207,6 +224,7 @@
   padding:8px;
   list-style:none;
   border-radius:12px;
+  border-radius:var(--yc-radius, 12px);
   background-color:var(--yc-nav-background);
   box-shadow:var(--yc-main-shadow);
   visibility:hidden;
@@ -265,6 +283,97 @@
 .yc-header .yc-navbar-mobile{
   padding:12px 20px;
   background-color:white;
+}
+
+.yc-header[data-layout=search] .yc-navbar{
+  grid-template:"menu logo corner" auto "search search search" auto/1fr auto 1fr;
+  gap:10px 16px;
+  padding-bottom:14px;
+}
+@media (min-width: 768px){
+  .yc-header[data-layout=search] .yc-navbar{
+    grid-template:"logo search corner" var(--yc-nav-height) "menu menu menu" auto/auto minmax(0, 1fr) auto;
+    gap:0 clamp(24px, 5vw, 72px);
+    padding:0 20px;
+  }
+}
+.yc-header[data-layout=search] .yc-navbar > .logo{
+  grid-area:logo;
+  justify-self:center;
+}
+.yc-header[data-layout=search] .yc-navbar > .menu{
+  grid-area:menu;
+  justify-self:start;
+}
+@media (min-width: 768px){
+  .yc-header[data-layout=search] .yc-navbar > .menu{
+    justify-self:stretch;
+    padding:12px 0 14px;
+    border-top:1px solid color-mix(in srgb, var(--yc-nav-links-color) 18%, transparent);
+  }
+}
+.yc-header[data-layout=search] .yc-navbar > .corner{
+  grid-area:corner;
+  justify-self:end;
+}
+.yc-header[data-layout=search] .yc-navbar .corner .search{
+  display:none;
+}
+.yc-header[data-layout=search] .yc-navbar .menu .menu-list{
+  justify-self:start;
+}
+.yc-header[data-layout=search] .yc-navbar .menu-item a{
+  padding:0;
+  font-size:15px;
+  opacity:1;
+  filter:none;
+}
+.yc-header[data-layout=search] .header-search{
+  display:flex;
+  grid-area:search;
+  align-items:center;
+  justify-self:stretch;
+  height:46px;
+  overflow:hidden;
+  border-radius:4px;
+  border-radius:var(--yc-btn-radius, 4px);
+  background-color:white;
+}
+@media (min-width: 768px){
+  .yc-header[data-layout=search] .header-search{
+    height:50px;
+  }
+}
+.yc-header[data-layout=search] .header-search input{
+  flex:1;
+  min-width:0;
+  height:100% !important;
+  padding-inline:20px 8px !important;
+  border:0;
+  color:#111;
+  background-color:transparent;
+}
+.yc-header[data-layout=search] .header-search button{
+  display:flex;
+  flex-shrink:0;
+  align-items:center;
+  justify-content:center;
+  justify-self:auto;
+  width:54px;
+  height:100%;
+}
+.yc-header[data-layout=search] .header-search ion-icon{
+  color:#111;
+  font-size:21px;
+}
+.yc-header[data-layout=search] .header-search:focus-within{
+  outline:2px solid color-mix(in srgb, var(--yc-nav-links-color) 60%, transparent);
+  outline-offset:2px;
+}
+
+.navigation-drawer[data-layout=search]{
+  --yc-nav-links-color:var(--yc-neutral-color);
+  --yc-drawer-links-color:var(--yc-neutral-color);
 }
 
 #searchInputHolder{
@@ -343,6 +452,10 @@
   width:fit-content;
   -o-object-fit:contain;
      object-fit:contain;
+}
+.navigation-drawer .logo a .store-name{
+  font-size:20px;
+  font-weight:700;
 }
 .navigation-drawer .items{
   padding:20px 16px;
@@ -425,6 +538,7 @@
 .navigation-drawer .mobile-search input{
   border:1px solid #E4E4E4;
   border-radius:4px;
+  border-radius:var(--yc-radius-sm, 4px);
   color:#A8A8A8;
   padding:4px 8px 4px 30px !important;
 }
@@ -465,6 +579,7 @@
   list-style:none;
   border:1px solid #E7E7E7;
   border-radius:5px;
+  border-radius:var(--yc-radius-sm, 5px);
   cursor:pointer;
   -webkit-user-select:none;
      -moz-user-select:none;
@@ -501,6 +616,7 @@
   background:#FFFFFF;
   border:1px solid #E6E6E6;
   border-radius:4px;
+  border-radius:var(--yc-radius-sm, 4px);
   box-shadow:0px 4px 10px 0px rgba(0, 0, 0, 0.22);
 }
 .yc-header .yc-navbar .language-selector li:not(:last-child),
