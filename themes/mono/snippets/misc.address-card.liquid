@@ -1,0 +1,85 @@
+{% comment %}
+  Renders a saved address with its edit drawer and remove form
+
+  Accepts:
+  - address: {Object} The address
+  - confirm_remove, edit_title, save_label: {String} Translated labels
+
+  Usage:
+  {% render 'misc.address-card', address: address, confirm_remove: confirm_remove, edit_title: edit_title, save_label: save_label %}
+{% endcomment %}
+
+{% assign drawer_id = 'address-edit-' | append: address.id %}
+
+<div class="account-card address-card">
+  <div class="card-body">
+    {% if address.default %}
+      <span class="default-badge" ui-slot="status-badge" data-variant="stroke" data-status="primary">
+        {{- 'account.address.default' | t -}}
+      </span>
+    {% endif %}
+    {% render 'misc.address-summary', address: address %}
+  </div>
+  <div class="address-actions">
+    <button
+      type="button"
+      ui-slot="button"
+      data-mode="3d"
+      data-size="sm"
+      popovertarget="{{ drawer_id }}"
+    >
+      {% render 'misc.icon', name: 'hgi-pencil-edit-02' %}
+      <span>{{ 'account.edit' | t }}</span>
+    </button>
+    {% form 'customer_address_remove', address %}
+      <button
+        type="submit"
+        class="danger"
+        ui-slot="button"
+        data-mode="ghost"
+        data-size="sm"
+        data-confirm-message="{{ confirm_remove | escape }}"
+      >
+        {% render 'misc.icon', name: 'hgi-delete-02' %}
+        <span>{{ 'account.address.remove' | t }}</span>
+      </button>
+    {% endform %}
+  </div>
+
+  <div class="account-drawer" ui-slot="drawer-content" id="{{ drawer_id }}" popover>
+    {% form 'customer_address', address %}
+      <div ui-slot="drawer-header">
+        <h3 ui-slot="drawer-title">{{ edit_title }}</h3>
+        <button
+          type="button"
+          ui-slot="button"
+          data-mode="ghost"
+          data-size="md"
+          data-as-icon
+          aria-label="Close"
+          popovertarget="{{ drawer_id }}"
+        >
+          {% render 'misc.icon', name: 'hgi-cancel-01' %}
+        </button>
+      </div>
+      <div ui-slot="drawer-body">
+        {% render 'misc.form-errors', form: form %}
+        {% render 'misc.address-form', address: address, uid: address.id %}
+      </div>
+      <div ui-slot="drawer-footer">
+        <button
+          type="button"
+          ui-slot="button"
+          data-mode="stroke"
+          data-size="lg"
+          popovertarget="{{ drawer_id }}"
+        >
+          {{ 'general.cancel' | t }}
+        </button>
+        <button type="submit" ui-slot="button" data-mode="filled" data-size="lg">
+          {{ save_label }}
+        </button>
+      </div>
+    {% endform %}
+  </div>
+</div>

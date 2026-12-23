@@ -94,6 +94,31 @@
         {% endfor %}
       </ul>
     </div>
+    {%- if store.customer_accounts_enabled -%}
+      <div class="group">
+        <div class="head">
+          <h4 class="title">{{ 'account.title' | t }}</h4>
+        </div>
+        <ul class="links">
+          <li class="link">
+            <a
+              ui-slot="button"
+              data-mode="ghost"
+              data-size="md"
+              data-flip-icon-in-rtl
+              href="{{ routes.account_url | default: '/account' }}"
+            >
+              {% if customer %}
+                {{ 'account.nav_account' | t }}
+              {% else %}
+                {{ 'account.login.title' | t }}
+              {% endif %}
+              {% render 'misc.icon', name: 'hgi-arrow-right-02' %}
+            </a>
+          </li>
+        </ul>
+      </div>
+    {%- endif -%}
     {%- if section.settings.show_language_selector -%}
       {% render 'misc.language-selector' %}
     {%- endif -%}

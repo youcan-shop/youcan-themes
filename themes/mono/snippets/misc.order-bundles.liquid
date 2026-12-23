@@ -1,0 +1,81 @@
+{% comment %}
+  Renders the bundles of an order (thank-you and customer order pages)
+
+  Accepts:
+  - bundles: {Object} order.bundles
+
+  Usage:
+  {% render 'misc.order-bundles', bundles: order.bundles %}
+{% endcomment %}
+
+<div class="bundles">
+  {% assign types = 'single,multi,buyxgety' | split: ',' %}
+
+  {% for t in types %}
+    {% assign type = bundles[t] %}
+
+    {% for bundle in type %}
+      <div class="bundle">
+        <div class="top">
+          <h4 class="title">{{ bundle.title }}</h4>
+          <div class="price">
+            <span class="original">{{ bundle.total_price | money }}</span>
+            {% if bundle.compare_price %}
+              <span class="compare-at">{{ bundle.compare_price | money }}</span>
+            {% endif %}
+          </div>
+        </div>
+        <ul class="items">
+          {% for bundle_item in bundle.items %}
+            <li class="product">
+              <div class="media">
+                {% if bundle_item.image %}
+                  <img
+                    src="{{ bundle_item.image }}"
+                    alt="{{ bundle_item.name }}"
+                    height="60"
+                    width="60"
+                    loading="eager"
+                  >
+                {% else %}
+                  {% render 'misc.image-fallback', type: 'product' %}
+                {% endif %}
+              </div>
+              <div class="info">
+                <a
+                  class="title"
+                  href="{{ bundle_item.url }}"
+                  title="{{ bundle_item.name }}"
+                >
+                  {{ bundle_item.name }}
+                </a>
+                {% if bundle_item.price %}
+                  <div class="price">
+                    <span class="original">{{ bundle_item.price | default: 0 | money }}</span>
+                    {% if bundle_item.compare_at_price %}
+                      <span class="compare-at">{{ bundle_item.compare_at_price | default: 0 | money }}</span>
+                    {% endif %}
+                  </div>
+                {% else %}
+                  <span class="free" ui-slot="status-badge" data-variant="stroke" data-status="completed">
+                    {% render 'misc.icon', name: 'hgi-gift' %}
+                    {{ 'order_summary.free' | t }}
+                  </span>
+                {% endif %}
+              </div>
+              <a
+                ui-slot="button"
+                data-mode="3d"
+                data-size="xs"
+                href="{{ bundle_item.url }}"
+                target="_blank"
+              >
+                {{ 'order_summary.buy_again' | t }}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endfor %}
+  {% endfor %}
+</div>

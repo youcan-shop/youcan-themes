@@ -1,0 +1,126 @@
+{{ 'section.account.css' | asset_url | stylesheet_tag }}
+{{ 'core.express-checkout.css' | asset_url | stylesheet_tag }}
+
+{% if section.settings.custom_color %}
+  {% style %}
+    #youcan-section--{{ section.id }}:has([ui-section="customer-account"]) {
+      --brand-lightness: {{ section.settings.color.lightness | divided_by: 100.0 }};
+      --brand-chroma: {{ section.settings.color.chroma }};
+      --brand-hue: {{ section.settings.color.oklch_hue }};
+      {% render 'misc.solid-color', color: section.settings.color %}
+    }
+  {% endstyle %}
+{% endif %}
+
+{%- liquid
+  assign confirm_remove = 'account.address.confirm_remove' | t
+  assign add_title = 'account.address.add' | t
+  assign edit_title = 'account.address.edit' | t
+  assign save_label = 'account.save' | t
+
+  assign first_address = true
+  for address in customer.addresses
+    assign first_address = false
+  endfor
+-%}
+
+<div
+  ui-section="customer-account"
+  {% if section.settings.custom_color %}
+    data-custom-color
+    data-theme="{{ section.settings.theme }}"
+  {% endif %}
+>
+  <div class="account-shell">
+    {% render 'misc.account-nav', current: 'addresses' %}
+
+    <div class="account-panel">
+      <div class="addresses">
+        {% for address in customer.addresses %}
+          {% if address.default %}
+            {% render 'misc.address-card', address: address, confirm_remove: confirm_remove, edit_title: edit_title, save_label: save_label %}
+          {% endif %}
+        {% endfor %}
+        {% for address in customer.addresses %}
+          {% unless address.default %}
+            {% render 'misc.address-card', address: address, confirm_remove: confirm_remove, edit_title: edit_title, save_label: save_label %}
+          {% endunless %}
+        {% endfor %}
+        <button type="button" class="address-add" popovertarget="address-new">
+          {% render 'misc.icon', name: 'hgi-add-01' %}
+          <span>{{ add_title }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="account-drawer" ui-slot="drawer-content" id="address-new" popover>
+    {% form 'customer_address', customer.new_address %}
+      <div ui-slot="drawer-header">
+        <h3 ui-slot="drawer-title">{{ add_title }}</h3>
+        <button
+          type="button"
+          ui-slot="button"
+          data-mode="ghost"
+          data-size="md"
+          data-as-icon
+          aria-label="Close"
+          popovertarget="address-new"
+        >
+          {% render 'misc.icon', name: 'hgi-cancel-01' %}
+        </button>
+      </div>
+      <div ui-slot="drawer-body">
+        {% render 'misc.form-errors', form: form %}
+        {% render 'misc.address-form', address: customer.new_address, force_default: first_address %}
+      </div>
+      <div ui-slot="drawer-footer">
+        <button
+          type="button"
+          ui-slot="button"
+          data-mode="stroke"
+          data-size="lg"
+          popovertarget="address-new"
+        >
+          {{ 'general.cancel' | t }}
+        </button>
+        <button type="submit" ui-slot="button" data-mode="filled" data-size="lg">
+          {{ save_label }}
+        </button>
+      </div>
+    {% endform %}
+  </div>
+</div>
+
+{{ 'misc.account.js' | asset_url | script_tag_deferred }}
+
+{% schema %}
+{
+  "label": "t:sections.customer_addresses.label",
+  "templates": ["customer-addresses"],
+  "limit": 1,
+  "settings": [
+    { "type": "header", "content": "t:common.headers.appearance" },
+    { "type": "checkbox", "id": "custom_color", "label": "t:common.custom_color.label", "default": false },
+    {
+      "type": "color",
+      "id": "color",
+      "label": "t:common.custom_color.color",
+      "default": "#121212",
+      "visible_if": { "setting_id": "custom_color", "value": true }
+    },
+    {
+      "type": "select",
+      "id": "theme",
+      "label": "t:common.custom_color.theme.label",
+      "options": [
+        { "label": "t:common.custom_color.theme.options.light", "value": "light" },
+        { "label": "t:common.custom_color.theme.options.dark", "value": "dark" },
+        { "label": "t:common.custom_color.theme.options.solid", "value": "solid" }
+      ],
+      "default": "light",
+      "visible_if": { "setting_id": "custom_color", "value": true }
+    }
+  ]
+}
+{% endschema %}
