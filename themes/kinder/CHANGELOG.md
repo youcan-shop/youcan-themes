@@ -1,5 +1,15 @@
 # kinder
 
+## 1.6.0
+
+### Minor Changes
+
+- f8fe20d: Themes > Add presets
+
+### Patch Changes
+
+- b4db818: Themes > Fix page not being interactive below the header when the preview bar is open, and fix carousels getting stuck
+
 ## 1.5.0
 
 ### Minor Changes

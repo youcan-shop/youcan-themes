@@ -1,5 +1,11 @@
 # origins
 
+## 1.7.0
+
+### Minor Changes
+
+- f8fe20d: Themes > Add presets
+
 ## 1.6.0
 
 ### Minor Changes
