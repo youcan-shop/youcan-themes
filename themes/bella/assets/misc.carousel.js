@@ -65,12 +65,14 @@ if (!customElements.get("ui-carousel")) {
 
     swipe(index) {
       const targetIndex = Math.min(Math.max(0, index), Math.max(0, this.TOTAL - this.perPage));
+      const maxScroll = this.wrapper.scrollWidth - this.wrapper.clientWidth;
+      const target = Math.min((this.wrapper.scrollWidth * targetIndex) / this.TOTAL, maxScroll);
 
       cancelAnimationFrame(this.scrollFrame);
 
       this.ignoreScroll = true;
       this.wrapper.scrollTo({
-        left: ((this.wrapper.scrollWidth * targetIndex) / this.TOTAL) * this.isRTL,
+        left: target * this.isRTL,
         behavior: "smooth",
       });
 
@@ -87,6 +89,8 @@ if (!customElements.get("ui-carousel")) {
 
         if (idleFrames >= Carousel.IDLE_FRAMES) {
           this.ignoreScroll = false;
+
+          if (Math.abs(Math.abs(position) - target) > Math.abs(this.slideWidth) / 2) this.onScroll();
         } else {
           this.scrollFrame = requestAnimationFrame(scrollEnd);
         }

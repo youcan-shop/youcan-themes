@@ -1,6 +1,7 @@
 if (!customElements.get("ui-carousel")) {
   class Carousel extends HTMLElement {
     static observedAttributes = ["autoplay", "interval"];
+    static IDLE_FRAMES = 10;
 
     constructor() {
       super();
@@ -8,6 +9,7 @@ if (!customElements.get("ui-carousel")) {
       this.index = 0;
       this.interval = null;
       this.ignoreScroll = false;
+      this.scrollFrame = null;
 
       this.wrapper = this.querySelector('[ui-carousel="wrapper"]');
       this.slides = this.wrapper.querySelectorAll('& > [ui-carousel="item"]');
@@ -62,28 +64,38 @@ if (!customElements.get("ui-carousel")) {
     }
 
     swipe(index) {
-      this.ignoreScroll = true;
+      const targetIndex = Math.min(Math.max(0, index), Math.max(0, this.TOTAL - this.perPage));
+      const target = Math.min(targetIndex * Math.abs(this.slideSize), this.maxScroll);
 
+      cancelAnimationFrame(this.scrollFrame);
+
+      this.ignoreScroll = true;
       this.wrapper.scrollTo({
-        [this.orientation === "vertical" ? "left" : "top"]: index * (this.orientation === "vertical" ? this.slideWidth : this.slideHeight),
+        [this.orientation === "vertical" ? "left" : "top"]: target * Math.sign(this.slideSize),
         behavior: "smooth",
       });
 
-      this.setIndex(index);
+      this.setIndex(targetIndex);
+
+      let lastPosition = this.scrollPosition;
+      let idleFrames = 0;
 
       const scrollEnd = () => {
-        const currentIndex = Math.round(
-          this.orientation === "vertical" ? this.wrapper.scrollLeft / this.slideWidth : this.wrapper.scrollTop / this.slideHeight,
-        );
+        const position = this.scrollPosition;
 
-        if (currentIndex === index) {
+        idleFrames = position === lastPosition ? idleFrames + 1 : 0;
+        lastPosition = position;
+
+        if (idleFrames >= Carousel.IDLE_FRAMES) {
           this.ignoreScroll = false;
+
+          if (Math.abs(Math.abs(position) - target) > Math.abs(this.slideSize) / 2) this.onScroll();
         } else {
-          requestAnimationFrame(scrollEnd);
+          this.scrollFrame = requestAnimationFrame(scrollEnd);
         }
       };
 
-      requestAnimationFrame(scrollEnd);
+      this.scrollFrame = requestAnimationFrame(scrollEnd);
     }
 
     setIndex(index) {
@@ -166,7 +178,7 @@ if (!customElements.get("ui-carousel")) {
 
     autoPlay() {
       this.interval = setInterval(() => {
-        this.swipe(this.canGoNext() ? ++this.index : -1);
+        this.swipe(this.canGoNext() ? this.index + 1 : 0);
       }, this.INTERVAL_DURATION);
     }
 
@@ -187,6 +199,20 @@ if (!customElements.get("ui-carousel")) {
 
     get slideHeight() {
       return this.wrapper.scrollHeight / this.TOTAL;
+    }
+
+    get slideSize() {
+      return this.orientation === "vertical" ? this.slideWidth : this.slideHeight;
+    }
+
+    get maxScroll() {
+      return this.orientation === "vertical"
+        ? this.wrapper.scrollWidth - this.wrapper.clientWidth
+        : this.wrapper.scrollHeight - this.wrapper.clientHeight;
+    }
+
+    get scrollPosition() {
+      return this.orientation === "vertical" ? this.wrapper.scrollLeft : this.wrapper.scrollTop;
     }
 
     get orientation() {
