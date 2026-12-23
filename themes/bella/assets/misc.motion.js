@@ -20,22 +20,12 @@ class Motion extends HTMLElement {
       return;
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries
-          .filter((entry) => entry.isIntersecting)
-          .forEach((entry, i) => {
-            entry.target.style.setProperty("--motion-index", Math.min(i, 8));
-            entry.target.setAttribute("data-motion", "in-view");
-            observer.unobserve(entry.target);
-          });
-      },
-      { threshold: 0.2 },
-    );
+    const observer = this.createObserver(0.2);
+    const carouselObserver = this.createObserver(0);
 
     const watch = (element, type) => {
       element.setAttribute("data-motion-item", type);
-      observer.observe(element);
+      (element.closest('[ui-carousel="item"]') ? carouselObserver : observer).observe(element);
     };
 
     this.sections.forEach((section) => {
@@ -46,6 +36,23 @@ class Motion extends HTMLElement {
     });
 
     this.custom.forEach((element) => watch(element, "fade"));
+  }
+
+  createObserver(threshold) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries
+          .filter((entry) => entry.isIntersecting)
+          .forEach((entry, i) => {
+            entry.target.style.setProperty("--motion-index", Math.min(i, 8));
+            entry.target.setAttribute("data-motion", "in-view");
+            observer.unobserve(entry.target);
+          });
+      },
+      { threshold },
+    );
+
+    return observer;
   }
 
   inIframe() {

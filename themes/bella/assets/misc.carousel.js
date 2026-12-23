@@ -1,6 +1,7 @@
 if (!customElements.get("ui-carousel")) {
   class Carousel extends HTMLElement {
     static observedAttributes = ["autoplay", "interval"];
+    static IDLE_FRAMES = 10;
 
     constructor() {
       super();
@@ -8,6 +9,7 @@ if (!customElements.get("ui-carousel")) {
       this.index = 0;
       this.interval = null;
       this.ignoreScroll = false;
+      this.scrollFrame = null;
 
       this.wrapper = this.querySelector('[ui-carousel="wrapper"]');
       this.slides = this.querySelectorAll('[ui-carousel="item"]');
@@ -62,25 +64,35 @@ if (!customElements.get("ui-carousel")) {
     }
 
     swipe(index) {
+      const targetIndex = Math.min(Math.max(0, index), Math.max(0, this.TOTAL - this.perPage));
+
+      cancelAnimationFrame(this.scrollFrame);
+
       this.ignoreScroll = true;
       this.wrapper.scrollTo({
-        left: ((this.wrapper.scrollWidth * index) / this.TOTAL) * this.isRTL,
+        left: ((this.wrapper.scrollWidth * targetIndex) / this.TOTAL) * this.isRTL,
         behavior: "smooth",
       });
 
-      this.setIndex(index);
+      this.setIndex(targetIndex);
+
+      let lastPosition = this.wrapper.scrollLeft;
+      let idleFrames = 0;
 
       const scrollEnd = () => {
-        const currentIndex = Math.round(this.wrapper.scrollLeft / this.slideWidth);
+        const position = this.wrapper.scrollLeft;
 
-        if (currentIndex === index) {
+        idleFrames = position === lastPosition ? idleFrames + 1 : 0;
+        lastPosition = position;
+
+        if (idleFrames >= Carousel.IDLE_FRAMES) {
           this.ignoreScroll = false;
         } else {
-          requestAnimationFrame(scrollEnd);
+          this.scrollFrame = requestAnimationFrame(scrollEnd);
         }
       };
 
-      requestAnimationFrame(scrollEnd);
+      this.scrollFrame = requestAnimationFrame(scrollEnd);
     }
 
     setIndex(index) {
@@ -160,7 +172,7 @@ if (!customElements.get("ui-carousel")) {
 
     autoPlay() {
       this.interval = setInterval(() => {
-        this.swipe(this.canGoNext() ? ++this.index : -1);
+        this.swipe(this.canGoNext() ? this.index + 1 : 0);
       }, this.INTERVAL_DURATION);
     }
 
