@@ -1,5 +1,11 @@
 # aura
 
+## 4.11.0
+
+### Minor Changes
+
+- f8fe20d: Themes > Add presets
+
 ## 4.10.0
 
 ### Minor Changes

@@ -1,5 +1,11 @@
 # chameleon
 
+## 4.14.0
+
+### Minor Changes
+
+- f8fe20d: Themes > Add presets
+
 ## 4.13.0
 
 ### Minor Changes
