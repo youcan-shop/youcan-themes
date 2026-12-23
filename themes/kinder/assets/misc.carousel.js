@@ -1,6 +1,7 @@
 if (!customElements.get("ui-carousel")) {
   class Carousel extends HTMLElement {
     static observedAttributes = ["autoplay", "interval"];
+    static IDLE_FRAMES = 10;
 
     constructor() {
       super();
@@ -8,6 +9,7 @@ if (!customElements.get("ui-carousel")) {
       this.index = 0;
       this.interval = null;
       this.ignoreScroll = false;
+      this.scrollFrame = null;
 
       // Sections reuse <ui-carousel> as a plain grid when the slideshow is off;
       // in that mode there's no wrapper and no carousel behavior to wire up.
@@ -74,25 +76,39 @@ if (!customElements.get("ui-carousel")) {
     }
 
     swipe(index) {
+      const targetIndex = Math.min(Math.max(0, index), Math.max(0, this.TOTAL - this.perPage));
+      const maxScroll = this.wrapper.scrollWidth - this.wrapper.clientWidth;
+      const target = Math.min((this.wrapper.scrollWidth * targetIndex) / this.TOTAL, maxScroll);
+
+      cancelAnimationFrame(this.scrollFrame);
+
       this.ignoreScroll = true;
       this.wrapper.scrollTo({
-        left: ((this.wrapper.scrollWidth * index) / this.TOTAL) * this.isRTL,
+        left: target * this.isRTL,
         behavior: "smooth",
       });
 
-      this.setIndex(index);
+      this.setIndex(targetIndex);
+
+      let lastPosition = this.wrapper.scrollLeft;
+      let idleFrames = 0;
 
       const scrollEnd = () => {
-        const currentIndex = Math.round(this.wrapper.scrollLeft / this.slideWidth);
+        const position = this.wrapper.scrollLeft;
 
-        if (currentIndex === index) {
+        idleFrames = position === lastPosition ? idleFrames + 1 : 0;
+        lastPosition = position;
+
+        if (idleFrames >= Carousel.IDLE_FRAMES) {
           this.ignoreScroll = false;
+
+          if (Math.abs(Math.abs(position) - target) > Math.abs(this.slideWidth) / 2) this.onScroll();
         } else {
-          requestAnimationFrame(scrollEnd);
+          this.scrollFrame = requestAnimationFrame(scrollEnd);
         }
       };
 
-      requestAnimationFrame(scrollEnd);
+      this.scrollFrame = requestAnimationFrame(scrollEnd);
     }
 
     setIndex(index) {
@@ -187,7 +203,7 @@ if (!customElements.get("ui-carousel")) {
 
     autoPlay() {
       this.interval = setInterval(() => {
-        this.swipe(this.canGoNext() ? ++this.index : -1);
+        this.swipe(this.canGoNext() ? this.index + 1 : 0);
       }, this.INTERVAL_DURATION);
     }
 
