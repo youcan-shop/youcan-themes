@@ -1,0 +1,51 @@
+{% comment %}
+  Renders a saved address with its edit drawer and remove form
+
+  Accepts:
+  - address: {Object} The address
+  - confirm_remove, edit_title, save_label: {String} Translated labels
+
+  Usage:
+  {% render 'account-address-card', address: address, confirm_remove: confirm_remove, edit_title: edit_title, save_label: save_label %}
+{% endcomment %}
+
+<div class="account-card address-card">
+  {% if address.default %}
+    <span class="yc-badge" data-status="default">{{ 'account.address.default' | t }}</span>
+  {% endif %}
+  {% render 'account-address-summary', address: address %}
+  <div class="address-actions">
+    <yc-drawer class="account-drawer" data-hidden="true" data-direction="rtl">
+      <button type="button" class="yc-btn secondary" data-toggle>
+        {% render 'yc-icon', name: 'pencil', size: 16 %}
+        <span>{{ 'account.edit' | t }}</span>
+      </button>
+      <div class="drawer-container">
+        <div class="drawer-box">
+          {% form 'customer_address', address %}
+            <div class="drawer-head">
+              <h2 class="h4">{{ edit_title }}</h2>
+              <button type="button" class="icon" data-size="sm" aria-label="close" data-toggle>
+                {% render 'yc-icon', name: 'x-mark' %}
+              </button>
+            </div>
+            <div class="drawer-body">
+              {% render 'account-form-errors', form: form %}
+              {% render 'account-address-form', address: address, uid: address.id %}
+            </div>
+            <div class="drawer-foot">
+              <button type="submit" class="primary">{{ save_label }}</button>
+            </div>
+          {% endform %}
+        </div>
+        <div class="drawer-overlay overlay" data-toggle></div>
+      </div>
+    </yc-drawer>
+    {% form 'customer_address_remove', address %}
+      <button type="submit" class="yc-btn secondary remove" data-confirm-message="{{ confirm_remove | escape }}">
+        {% render 'yc-icon', name: 'trash', size: 16 %}
+        <span>{{ 'account.address.remove' | t }}</span>
+      </button>
+    {% endform %}
+  </div>
+</div>

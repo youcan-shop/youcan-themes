@@ -1,0 +1,125 @@
+{{ 'account.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign view = 'login'
+  if request.url contains '/account/recover'
+    assign view = 'recover'
+  endif
+  assign recover_url = routes.account_recover_url | default: '/account/recover'
+  assign login_url = routes.account_login_url | default: '/account/login'
+
+  assign heading_fallback = 'account.login.title' | t
+  assign login_heading = section.settings.heading | default: heading_fallback
+  assign login_text = section.settings.text | default: ''
+-%}
+
+<yc-section class="account-section" data-auth>
+  <yc-account-view class="auth" data-view="{{ view }}">
+    <div class="auth-card" data-auth-view="login">
+      <div class="auth-head">
+        <h1 class="h3">{{ login_heading }}</h1>
+        {% if login_text != '' %}
+          <p>{{ login_text }}</p>
+        {% endif %}
+      </div>
+      {% form 'customer_login' %}
+        <input type="hidden" name="return_to" value="{{ routes.account_url | default: '/account' }}#orders">
+        {% render 'account-form-errors', form: form %}
+        <div class="fields">
+          <div class="field">
+            <label for="login-email">{{ 'account.email' | t }}</label>
+            <input
+              id="login-email"
+              type="email"
+              name="email"
+              value="{{ form.email | escape }}"
+              placeholder="{{ 'placeholders.email' | t }}"
+              autocomplete="email"
+              required
+            >
+          </div>
+          <div class="field">
+            <div class="field-row">
+              <label for="login-password">{{ 'account.password' | t }}</label>
+              <a href="{{ recover_url }}" class="link">{{ 'account.login.forgot' | t }}</a>
+            </div>
+            <div class="password-field">
+              <input
+                id="login-password"
+                type="password"
+                name="password"
+                placeholder="{{ 'placeholders.password' | t }}"
+                autocomplete="current-password"
+                required
+              >
+              {% render 'account-password-toggle' %}
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="primary">{{ 'account.login.submit' | t }}</button>
+      {% endform %}
+      <p class="auth-foot">
+        {{ 'account.login.no_account' | t }}
+        <a href="{{ routes.account_register_url | default: '/account/register' }}" class="link">
+          {{- 'account.login.create' | t -}}
+        </a>
+      </p>
+    </div>
+
+    <div class="auth-card" data-auth-view="recover">
+      <div class="auth-head">
+        <h1 class="h3">{{ 'account.recover.title' | t }}</h1>
+        <p>{{ 'account.recover.text' | t }}</p>
+      </div>
+      {% form 'recover_customer_password' %}
+        {% if form.posted_successfully %}
+          <div class="form-feedback" data-status="success" role="status" tabindex="-1">
+            {% render 'yc-icon', name: 'envelope' %}
+            <span>{{ 'account.recover.success' | t }}</span>
+          </div>
+        {% else %}
+          {% render 'account-form-errors', form: form %}
+          <div class="fields">
+            <div class="field">
+              <label for="recover-email">{{ 'account.email' | t }}</label>
+              <input
+                id="recover-email"
+                type="email"
+                name="email"
+                placeholder="{{ 'placeholders.email' | t }}"
+                autocomplete="email"
+                required
+              >
+            </div>
+          </div>
+          <button type="submit" class="primary">{{ 'account.recover.submit' | t }}</button>
+        {% endif %}
+      {% endform %}
+      <p class="auth-foot">
+        <a href="{{ login_url }}" class="link">{{ 'account.recover.back' | t }}</a>
+      </p>
+    </div>
+  </yc-account-view>
+</yc-section>
+
+{{ 'account.js' | asset_url | script_tag_deferred }}
+
+{%- schema -%}
+{
+  "label": "t:sections.customer_login.label",
+  "templates": ["customer-login"],
+  "limit": 1,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.customer_login.heading"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "t:sections.customer_login.text"
+    }
+  ]
+}
+{%- endschema -%}

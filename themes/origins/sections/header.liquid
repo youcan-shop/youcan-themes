@@ -75,6 +75,18 @@
     {%- if section.settings.show_language_selector -%}
       {% render 'localization-form', context: 'header', label_style: section.settings.language_selector_label %}
     {%- endif -%}
+    {%- if store.customer_accounts_enabled -%}
+      {%- liquid
+        if customer
+          assign account_label = 'account.title' | t
+        else
+          assign account_label = 'account.login.title' | t
+        endif
+      -%}
+      <a href="{{ routes.account_url | default: '/account' }}" class="yc-btn icon account-btn" aria-label="{{ account_label }}">
+        {% render 'yc-icon', name: 'user' %}
+      </a>
+    {%- endif -%}
     {% render 'header-search-drawer' %}
     {% render 'header-cart-drawer' %}
   </div>
