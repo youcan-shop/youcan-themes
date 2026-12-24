@@ -1,0 +1,44 @@
+{% comment %}
+  Renders the bundles of an order, shared by the thank you and customer order pages
+
+  Accepts:
+  - bundles: {Object} The order bundles
+
+  Usage:
+  {% render 'order-bundles', bundles: order.bundles %}
+{% endcomment %}
+
+{% if bundles %}
+  <div class="cart-bundles">
+    {% assign bundle_types = 'single,multi,buyxgety' | split: ',' %}
+    {% for t in bundle_types %}
+      {% assign bundle_type = bundles[t] %}
+      {% for bundle in bundle_type %}
+        <div class="bundle-group">
+          <div class="bundle-top">
+            <span class="bundle-title">{{ bundle.title }}</span>
+            <div class="bundle-total">
+              <span>{{ bundle.total_price | money }}</span>
+            </div>
+          </div>
+          <div class="bundle-items">
+            {% for bundle_item in bundle.items %}
+              <div class="bundle-product">
+                <div class="bundle-product-info">
+                  <a href="{{ bundle_item.url }}">{{ bundle_item.name }}</a>
+                  <div class="bundle-product-price">
+                    {% if bundle_item.price %}
+                      <span>{{ bundle_item.price | money }}</span>
+                    {% else %}
+                      <span class="free-badge">{{ 'general.free' | t }}</span>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+    {% endfor %}
+  </div>
+{% endif %}
