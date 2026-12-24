@@ -1,0 +1,55 @@
+{% comment %}
+  Renders a saved address with its edit drawer and remove form
+
+  Accepts:
+  - address: {Object} The address
+
+  Usage:
+  {% render 'address-card', address: address %}
+{% endcomment %}
+
+{% assign confirm_remove = 'account.address.confirm_remove' | t %}
+
+<div class="account-card address-card">
+  {% if address.default %}
+    <span class="default-badge">{{ 'account.address.default' | t }}</span>
+  {% endif %}
+  {% render 'address-summary', address: address %}
+  <div class="card-actions">
+    <button type="button" class="yc-btn-secondary" data-open-drawer="address-drawer-{{ address.id }}">
+      <ion-icon name="create-outline"></ion-icon>
+      {{ 'account.edit' | t }}
+    </button>
+    {% form 'customer_address_remove', address %}
+      <button type="submit" class="yc-btn-secondary remove-btn" data-confirm-message="{{ confirm_remove | escape }}">
+        <ion-icon name="trash-outline"></ion-icon>
+        {{ 'account.address.remove' | t }}
+      </button>
+    {% endform %}
+  </div>
+</div>
+
+<ui-account-drawer
+  id="address-drawer-{{ address.id }}"
+  class="account-drawer"
+  role="dialog"
+  aria-modal="true"
+  aria-label="{{ 'account.address.edit' | t }}"
+  tabindex="-1"
+>
+  {% form 'customer_address', address %}
+    <div class="drawer-head">
+      <h2 class="title">{{ 'account.address.edit' | t }}</h2>
+      <button type="button" class="close-btn" data-close-drawer aria-label="close drawer">
+        <ion-icon name="close-outline"></ion-icon>
+      </button>
+    </div>
+    <div class="drawer-body">
+      {% render 'form-errors', form: form %}
+      {% render 'address-form', address: address, id: address.id %}
+    </div>
+    <div class="drawer-foot">
+      <button type="submit" class="yc-btn w-full">{{ 'account.save' | t }}</button>
+    </div>
+  {% endform %}
+</ui-account-drawer>

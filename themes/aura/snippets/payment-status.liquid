@@ -1,0 +1,22 @@
+{% comment %}
+  Renders the payment status of an order
+
+  Accepts:
+  - status: {String} 'paid', 'unpaid', 'captured', 'refunded' or 'pending'
+
+  Usage:
+  {% render 'payment-status', status: order.paymentStatusSlug %}
+{% endcomment %}
+
+{% case status %}
+  {% when 'paid' %}
+    <span class="payment-status" data-status="{{ status }}">{{ 'thankyou.payment_status.paid' | t }}</span>
+  {% when 'unpaid' %}
+    <span class="payment-status" data-status="{{ status }}">{{ 'thankyou.payment_status.unpaid' | t }}</span>
+  {% when 'captured' %}
+    <span class="payment-status" data-status="{{ status }}">{{ 'thankyou.payment_status.captured' | t }}</span>
+  {% when 'refunded' %}
+    <span class="payment-status" data-status="{{ status }}">{{ 'thankyou.payment_status.refunded' | t }}</span>
+  {% when 'pending' %}
+    <span class="payment-status" data-status="{{ status }}">{{ 'thankyou.payment_status.pending' | t }}</span>
+{% endcase %}
