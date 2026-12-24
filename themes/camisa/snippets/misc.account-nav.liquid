@@ -1,0 +1,99 @@
+{% comment %}
+  Renders the customer account navigation (account / orders tabs, addresses, logout)
+
+  Accepts:
+  - current: {String} 'account' | 'orders' | 'addresses'
+
+  Usage:
+  {% render 'misc.account-nav', current: 'addresses' %}
+{% endcomment %}
+
+{%- liquid
+  assign account_url = routes.account_url | default: '/account'
+  assign addresses_url = routes.account_addresses_url | default: '/account/addresses'
+  assign logout_url = routes.account_logout_url | default: '/account/logout'
+  assign account_href = account_url | append: '#account'
+  assign orders_href = account_url | append: '#orders'
+-%}
+
+{%- capture tab_links -%}
+  <a
+    ui-slot="button"
+    data-variant="primary"
+    data-mode="ghost"
+    data-size="md"
+    href="{{ account_href }}"
+    data-account-tab="account"
+    {% if current == 'account' %}
+      aria-current="page"
+    {% endif %}
+  >
+    {% render 'misc.icon', name: 'hgi-user' %}
+    <span>{{ 'account.nav_account' | t }}</span>
+  </a>
+  <a
+    ui-slot="button"
+    data-variant="primary"
+    data-mode="ghost"
+    data-size="md"
+    href="{{ orders_href }}"
+    data-account-tab="orders"
+    {% if current == 'orders' %}
+      aria-current="page"
+    {% endif %}
+  >
+    {% render 'misc.icon', name: 'hgi-shopping-bag-02' %}
+    <span>{{ 'account.orders' | t }}</span>
+  </a>
+  <a
+    ui-slot="button"
+    data-variant="primary"
+    data-mode="ghost"
+    data-size="md"
+    href="{{ addresses_url }}"
+    {% if current == 'addresses' %}
+      aria-current="page"
+    {% endif %}
+  >
+    {% render 'misc.icon', name: 'hgi-location-01' %}
+    <span>{{ 'account.addresses' | t }}</span>
+  </a>
+{%- endcapture -%}
+
+{%- capture logout_link -%}
+  <a
+    class="logout"
+    ui-slot="button"
+    data-variant="error"
+    data-mode="ghost"
+    data-size="md"
+    data-flip-icon-in-rtl
+    href="{{ logout_url }}"
+  >
+    {% render 'misc.icon', name: 'hgi-logout-03' %}
+    <span>{{ 'account.logout' | t }}</span>
+  </a>
+{%- endcapture -%}
+
+<nav class="account-nav" aria-label="{{ 'account.title' | t }}">
+  <div class="links">
+    {{ tab_links }}
+  </div>
+  {{ logout_link }}
+  <details class="more">
+    <summary
+      ui-slot="button"
+      data-variant="primary"
+      data-mode="ghost"
+      data-size="md"
+      data-as-icon
+      aria-label="{{ 'general.show_more' | t }}"
+    >
+      {% render 'misc.icon', name: 'hgi-more-horizontal' %}
+    </summary>
+    <div class="menu">
+      {{ tab_links }}
+      {{ logout_link }}
+    </div>
+  </details>
+</nav>
