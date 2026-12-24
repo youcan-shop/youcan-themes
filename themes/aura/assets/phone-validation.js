@@ -14,6 +14,8 @@ function initPhoneValidation(fieldset) {
 
   if (!elements.phoneSelectCountryCode || !elements.phoneDisplayedCountryCode || !elements.phoneNumber || !elements.phoneHiddenInput) return;
 
+  let isTouched = false;
+
   function displaySelectedCountryCode() {
     const selectedOption = elements.phoneSelectCountryCode.options[elements.phoneSelectCountryCode.selectedIndex];
     if (selectedOption) {
@@ -58,7 +60,9 @@ function initPhoneValidation(fieldset) {
     const countryCode = elements.phoneSelectCountryCode.value;
     const nationalNumber = elements.phoneNumber.value.trim();
 
-    if (!nationalNumber || !countryCode) return '';
+    if (!nationalNumber) return '';
+    if (nationalNumber.startsWith('+')) return nationalNumber;
+    if (!countryCode) return '';
 
     return `+${countryCode}${nationalNumber}`;
   }
@@ -115,27 +119,55 @@ function initPhoneValidation(fieldset) {
     }
   }
 
+  function applyInitialValue() {
+    const initialValue = (fieldset.dataset.initialValue || '').trim();
+    if (!initialValue) return;
+
+    elements.phoneHiddenInput.value = initialValue;
+    elements.phoneNumber.value = initialValue;
+    syncCountryCodeFromInput();
+  }
+
+  function validatePhone() {
+    if (isTouched || !elements.phoneHiddenInput.value) updatePhoneField();
+
+    const isInvalid = elements.phoneNumber.value.trim() !== '' && elements.phoneHiddenInput.value === '';
+
+    if (isInvalid) {
+      toggleError(true);
+      elements.phoneNumber.focus();
+    }
+
+    return !isInvalid;
+  }
+
   function attachListeners() {
     elements.phoneSelectCountryCode.addEventListener('change', () => {
+      isTouched = true;
       toggleError(false);
       updatePhoneField();
       displaySelectedCountryCode();
     });
 
     elements.phoneNumber.addEventListener('input', () => {
+      isTouched = true;
       toggleError(false);
       syncCountryCodeFromInput();
     });
 
-    elements.phoneNumber.addEventListener('blur', updatePhoneField);
+    elements.phoneNumber.addEventListener('blur', () => {
+      if (isTouched) updatePhoneField();
+    });
   }
 
   async function init() {
     await buildCountryCodeOptions();
     attachListeners();
+    applyInitialValue();
     displaySelectedCountryCode();
   }
 
+  fieldset.validatePhone = validatePhone;
   init();
 }
 
