@@ -130,6 +130,19 @@
                   </form>
                 </div>
               </div>
+              {%- if store.customer_accounts_enabled -%}
+                <a
+                  href="{{ routes.account_url | default: '/account' }}"
+                  class="account"
+                  {% if customer %}
+                    aria-label="{{ 'account.title' | t }}"
+                  {% else %}
+                    aria-label="{{ 'account.login.title' | t }}"
+                  {% endif %}
+                >
+                  <ion-icon name="person-outline"></ion-icon>
+                </a>
+              {%- endif -%}
               <button class="cart relative" id="navbar-cart-icon" onclick='preventCartDrawerOpening("{{ template.name }}")'>
                 <span id="cart-items-badge">
                   {{- cart.count | default: 0 -}}
@@ -184,6 +197,18 @@
         {% render 'menu-drawer-link', item: item %}
       {% endfor %}
     </div>
+    {%- if store.customer_accounts_enabled -%}
+      <a href="{{ routes.account_url | default: '/account' }}" class="drawer-account">
+        <ion-icon name="person-outline"></ion-icon>
+        <span>
+          {%- if customer -%}
+            {{ 'account.title' | t }}
+          {%- else -%}
+            {{ 'account.login.title' | t }}
+          {%- endif -%}
+        </span>
+      </a>
+    {%- endif -%}
     {%- if section.settings.show_language_selector -%}
       {% render 'language-selector', variant: 'drawer' %}
     {%- endif -%}
