@@ -1,9 +1,9 @@
-const DEFAULT_COUNTRY_CODE = 'MA';
-const customerCountryCode = CUSTOMER_COUNTRY_CODE || DEFAULT_COUNTRY_CODE;
-
 function initPhoneValidation(fieldset) {
   if (fieldset._phoneInit) return;
   fieldset._phoneInit = true;
+
+  const DEFAULT_COUNTRY_CODE = 'MA';
+  const customerCountryCode = CUSTOMER_COUNTRY_CODE || DEFAULT_COUNTRY_CODE;
 
   const elements = {
     phoneSelectCountryCode: fieldset.querySelector('[data-phone-select-country-code]'),
