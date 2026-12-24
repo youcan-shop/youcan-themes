@@ -63,6 +63,20 @@
     </ul>
   </div>
   <div ui-slot="sheet-footer">
+    {%- if store.customer_accounts_enabled -%}
+      <a
+        class="account-link"
+        ui-slot="button"
+        data-variant="secondary"
+        data-size="lg"
+        href="{{ routes.account_url | default: '/account' }}"
+      >
+        <span ui-slot="button-front">
+          {% render 'misc.icon', name: 'hgi-user', size: 24 %}
+          <span>{{ 'account.title' | t }}</span>
+        </span>
+      </a>
+    {%- endif -%}
     {% if section.settings.menu_show_social_media_links and has_social_links == true %}
       <div class="social-links">
         <span class="label">{{ 'footer.follow_us' | t }}</span>
