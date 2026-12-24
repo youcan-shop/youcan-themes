@@ -17,6 +17,12 @@
 {% endif %}
 
 {%- style -%}
+  *,
+  ::after,
+  ::before {
+    border-width: 0;
+  }
+
   :root {
     /* main */
     --yc-font-family: {{ settings.font_family }}, sans-serif, yc-sans;
@@ -172,6 +178,21 @@
 </script>
 <script src="https://unpkg.com/@youcan/js@latest/dist/index.umd.js" defer></script>
 {{ 'helper.js' | asset_url | script_tag }}
+
+{% if template.name == 'customer-register' or template.name == 'customer-account' or template.name == 'customer-addresses' %}
+  {% javascript %}
+    if (!window.storeMarketCountries) {
+      window.storeMarketCountries = new Promise((resolve) => {
+        document.addEventListener('DOMContentLoaded', async () => {
+          const data = await youcanjs.misc.getStoreMarketCountries();
+          resolve(data);
+        });
+      });
+      window.storeRegions = {};
+      window.storeCities = {};
+    }
+  {% endjavascript %}
+{% endif %}
 
 {% javascript %}
   const defaultAvatar = "{{ 'avatar.png' | asset_url }}";

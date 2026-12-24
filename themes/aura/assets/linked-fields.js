@@ -1,9 +1,9 @@
-const TYPES = ['country', 'region', 'city'];
-const locale = document.documentElement.lang || 'en';
-
 function initLinkedFields(container) {
   if (container._linkedFieldsInit) return;
   container._linkedFieldsInit = true;
+
+  const TYPES = ['country', 'region', 'city'];
+  const locale = document.documentElement.lang || 'en';
 
   let fields = {};
   let regionCode = null;
@@ -104,10 +104,7 @@ function initLinkedFields(container) {
   }
 }
 
-const linkedFieldEls = document.querySelectorAll('[data-linked-field]');
-const linkedForms = new Set();
-linkedFieldEls.forEach(el => {
+document.querySelectorAll('[data-linked-field]').forEach(el => {
   const form = el.closest('form');
-  if (form) linkedForms.add(form);
+  if (form) initLinkedFields(form);
 });
-linkedForms.forEach(form => initLinkedFields(form));
