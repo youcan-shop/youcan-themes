@@ -1,0 +1,35 @@
+{% comment %}
+  Theme editor only: gives very thin or empty blocks an area big enough to hover and select in the preview.
+  Thin blocks grow over the space after them, so the layout stays the same as on the storefront.
+
+  Usage:
+  {% if request.design_mode %}{% render 'editor-styles' %}{% endif %}
+{% endcomment %}
+
+<style>
+  .divider-block {
+    position: relative;
+    padding-block-end: 16px;
+    margin-block-end: -16px;
+  }
+
+  .spacer-block {
+    --spacer-height: var(--spacer-mobile);
+    position: relative;
+    min-height: 16px;
+    margin-block-end: min(0px, var(--spacer-height) - 16px);
+  }
+
+  @media (min-width: 750px) {
+    .spacer-block { --spacer-height: var(--spacer-desktop); }
+  }
+
+  :is(.social-links, .payment-icons, .menu-block, .accordion-block):not(:has(> *)),
+  .custom-liquid-block[data-empty],
+  .group-block:not(:has(> .layout-panel > *)) {
+    min-width: 120px;
+    min-height: 40px;
+    outline: 1px dashed var(--color-border);
+    outline-offset: -1px;
+  }
+</style>

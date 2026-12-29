@@ -59,8 +59,8 @@ class HotspotComponent extends Component {
 
     const { width, height } = this.#cardSize();
     const gap = 8;
-    const left = point.left - width / 2;
-    const top = point.top - height / 2;
+    const left = point.left + (point.width - width) / 2;
+    const top = point.top + (point.height - height) / 2;
     let shiftX = Math.max(0, bounds.left + gap - left) - Math.max(0, left + width - (bounds.right - gap));
     const shiftY = Math.max(0, bounds.top + gap - top) - Math.max(0, top + height - (bounds.bottom - gap));
     if (document.documentElement.dir === "rtl") shiftX = -shiftX;
