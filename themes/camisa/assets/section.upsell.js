@@ -6,6 +6,7 @@ if (!customElements.get("ui-upsell")) {
       super();
 
       this.actions = this.querySelectorAll('[ui-slot="button"][name]');
+      this.products = [...this.querySelectorAll(".product")];
     }
 
     connectedCallback() {
@@ -16,6 +17,31 @@ if (!customElements.get("ui-upsell")) {
       this.actions.forEach((action) => {
         action.addEventListener("click", () => this.handleChoice(action));
       });
+
+      if (this.products.length) {
+        this.addEventListener("change", () => this.syncProducts());
+        window.addEventListener("pageshow", () => this.syncProducts());
+        this.syncProducts();
+      }
+    }
+
+    syncProducts() {
+      this.products.forEach((product) => {
+        const option = product.querySelector("select")?.selectedOptions[0];
+
+        if (option) {
+          product.querySelector(".price").textContent = option.dataset.price;
+
+          const compareAtPrice = product.querySelector(".compare-at-price");
+
+          if (compareAtPrice) {
+            compareAtPrice.textContent = option.dataset.compareAtPrice;
+            compareAtPrice.hidden = !option.dataset.compareAtPrice;
+          }
+        }
+      });
+
+      this.querySelector('[ui-slot="button"][name="yes"]').disabled = this.selectedProducts.length === 0;
     }
 
     async handleChoice(action) {
@@ -50,7 +76,21 @@ if (!customElements.get("ui-upsell")) {
       return this.getAttribute("order-id");
     }
 
+    get selectedProducts() {
+      return this.products.filter((product) => product.querySelector('[type="checkbox"]')?.checked ?? true);
+    }
+
     get productOffers() {
+      if (this.products.length) {
+        return Object.fromEntries(
+          this.selectedProducts.map((product) => {
+            const { name, value } = product.querySelector(".variant");
+
+            return [name, value];
+          }),
+        );
+      }
+
       try {
         return JSON.parse(this.getAttribute("product-offers"));
       } catch (error) {

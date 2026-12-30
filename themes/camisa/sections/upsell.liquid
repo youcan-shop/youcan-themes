@@ -10,6 +10,28 @@
 }
 {% endcapture %}
 
+{% liquid
+  assign offers = upsell.offers | default: upsell.products
+  assign can_pick = false
+  if upsell.selection == 'pick' and offers.size > 1
+    assign can_pick = true
+  endif
+  assign products_layout = section.settings.products_layout | default: 'list'
+  assign show_compare_at_price = section.settings.show_compare_at_price | default: false
+  assign columns = section.settings.nbr_columns_desktop | default: 3 | at_most: offers.size
+%}
+
+{% capture options %}
+  <div class="options" data-layout="{{ section.settings.buttons_layout | default: 'inline' }}">
+    <button ui-slot="button" data-variant="primary" data-mode="stroke" data-size="lg" name="no">
+      {{ upsell.actions.btn_no.title }}
+    </button>
+    <button ui-slot="button" data-variant="primary" data-mode="filled" data-size="lg" name="yes">
+      {{ upsell.actions.btn_yes.title }}
+    </button>
+  </div>
+{% endcapture %}
+
 <ui-upsell
   id="{{ upsell.id }}"
   order-id="{{ order.id }}"
@@ -23,24 +45,123 @@
     data-scoped-color
     data-intensity="{{ section.settings.color_intensity }}"
   {% endif %}
+  data-text-alignment="{{ section.settings.text_alignment | default: 'inherit' }}"
+  data-heading-size="{{ section.settings.heading_size | default: 'small' }}"
   data-top-spacing="{{ section.settings.top_spacing }}"
   data-bottom-spacing="{{ section.settings.bottom_spacing }}"
 >
   <div ui-slot="head">
-    <h3 class="heading">{{ 'upsell.offer_title' | t }}</h3>
-    <div class="options">
-      <button ui-slot="button" data-variant="primary" data-mode="stroke" data-size="lg" name="no">
-        {{ upsell.actions.btn_no.title }}
-      </button>
-      <button ui-slot="button" data-variant="primary" data-mode="filled" data-size="lg" name="yes">
-        {{ upsell.actions.btn_yes.title }}
-      </button>
-    </div>
+    {% if section.settings.subheading != blank %}
+      <p class="subheading">{{ section.settings.subheading }}</p>
+    {% endif %}
+    <h3 class="heading">
+      {% if section.settings.heading != blank %}
+        {{ section.settings.heading }}
+      {% else %}
+        {{ 'upsell.offer_title' | t }}
+      {% endif %}
+    </h3>
+    {% unless upsell.show_products %}
+      {{ options }}
+    {% endunless %}
   </div>
   {% if upsell.description %}
     <div class="description">
       {{ upsell.description }}
     </div>
+  {% endif %}
+  {% if upsell.show_products %}
+    <ul
+      class="products"
+      style="--columns: {{ columns }}"
+      data-layout="{{ products_layout }}"
+      data-image-size="{{ section.settings.image_size | default: 'medium' }}"
+    >
+      {% for product in offers %}
+        {% assign selected_variant = product.selected_or_first_available_variant %}
+        <li class="product">
+          <label class="summary">
+            {% if can_pick %}
+              <input
+                ui-slot="checkbox"
+                type="checkbox"
+                {% if forloop.first %}
+                  checked
+                {% endif %}
+              >
+            {% endif %}
+            <span class="media">
+              {% if product.preview_image %}
+                <img
+                  src="{{ product.preview_image.medium }}"
+                  alt=""
+                  height="100%"
+                  width="100%"
+                >
+              {% else %}
+                {% render 'misc.image-fallback' %}
+              {% endif %}
+            </span>
+            <span class="info">
+              <span class="name">{{ product.name }}</span>
+              {% if product.variants.size == 1 and selected_variant.is_default_variant == false %}
+                <span class="variant-label">
+                  {% for variation in selected_variant.variations %}
+                    {%- if variation[1] != 'upload-zone' -%}
+                      {% unless forloop.first %} / {% endunless %}{{ variation[1] }}
+                    {%- endif -%}
+                  {% endfor %}
+                </span>
+              {% endif %}
+              <span class="prices">
+                <span class="price">{{ selected_variant.price | money }}</span>
+                {% if show_compare_at_price %}
+                  <s
+                    class="compare-at-price"
+                    {% unless selected_variant.compare_at_price > selected_variant.price %}
+                      hidden
+                    {% endunless %}
+                  >
+                    {{- selected_variant.compare_at_price | default: 0 | money -}}
+                  </s>
+                {% endif %}
+              </span>
+            </span>
+          </label>
+          {% if product.variants.size > 1 %}
+            <select
+              class="variant"
+              ui-slot="input"
+              data-size="md"
+              name="{{ product.id }}"
+              aria-label="{{ product.name | escape }}"
+            >
+              {% for variant in product.variants %}
+                <option
+                  value="{{ variant.id }}"
+                  data-price="{{ variant.price | money | escape }}"
+                  {% if show_compare_at_price and variant.compare_at_price > variant.price %}
+                    data-compare-at-price="{{ variant.compare_at_price | money | escape }}"
+                  {% endif %}
+                  {% if variant.id == selected_variant.id %}
+                    selected
+                  {% endif %}
+                >
+                  {% for variation in variant.variations %}
+                    {%- if variation[1] != 'upload-zone' -%}
+                      {% unless forloop.first %} / {% endunless %}{{ variation[1] }}
+                    {%- endif -%}
+                  {% endfor %}
+                </option>
+              {% endfor %}
+            </select>
+          {% else %}
+            <input class="variant" type="hidden" name="{{ product.id }}" value="{{ selected_variant.id }}">
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+    {{ options }}
   {% endif %}
   {% if upsell.footer %}
     <div class="footer">{{ upsell.footer }}</div>
@@ -79,6 +200,103 @@
         { "label": "t:common.colors.options.as_foreground", "value": "as-foreground" }
       ],
       "default": "as-foreground"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.header"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "t:common.header.subheading"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:common.header.heading"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:sections.upsell.heading_info"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:sections.slideshow.heading_size",
+      "options": [
+        { "label": "t:common.layout.size.small", "value": "small" },
+        { "label": "t:common.layout.size.medium", "value": "medium" },
+        { "label": "t:common.layout.size.large", "value": "large" }
+      ],
+      "default": "small"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.layout"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "t:common.globals.alignment",
+      "options": [
+        { "label": "t:common.layout.alignment.inherit", "value": "inherit" },
+        { "label": "t:common.layout.alignment.start", "value": "start" },
+        { "label": "t:common.layout.alignment.center", "value": "center" },
+        { "label": "t:common.layout.alignment.end", "value": "end" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "buttons_layout",
+      "label": "t:sections.upsell.buttons_layout.label",
+      "options": [
+        { "label": "t:sections.upsell.buttons_layout.options.inline", "value": "inline" },
+        { "label": "t:sections.upsell.buttons_layout.options.stacked", "value": "stacked" }
+      ],
+      "default": "inline"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.upsell.products"
+    },
+    {
+      "type": "select",
+      "id": "products_layout",
+      "label": "t:sections.upsell.products_layout.label",
+      "options": [
+        { "label": "t:sections.upsell.products_layout.options.list", "value": "list" },
+        { "label": "t:sections.upsell.products_layout.options.grid", "value": "grid" }
+      ],
+      "default": "list"
+    },
+    {
+      "type": "select",
+      "id": "image_size",
+      "label": "t:sections.upsell.image_size",
+      "options": [
+        { "label": "t:common.layout.size.small", "value": "small" },
+        { "label": "t:common.layout.size.medium", "value": "medium" },
+        { "label": "t:common.layout.size.large", "value": "large" }
+      ],
+      "default": "medium",
+      "visible_if": { "setting_id": "products_layout", "value": "list" }
+    },
+    {
+      "type": "range",
+      "id": "nbr_columns_desktop",
+      "label": "t:common.globals.number_per_column",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 3,
+      "visible_if": { "setting_id": "products_layout", "value": "grid" }
+    },
+    {
+      "type": "checkbox",
+      "id": "show_compare_at_price",
+      "label": "t:sections.upsell.show_compare_at_price",
+      "default": false
     },
     {
       "type": "header",
