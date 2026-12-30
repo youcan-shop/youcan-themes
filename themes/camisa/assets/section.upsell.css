@@ -11,13 +11,185 @@
     display:flex;
     flex:1;
     flex-direction:column;
+    align-items:var(--text-heading-alignment-desktop);
     gap:var(--spacing-32);
+    text-align:var(--text-heading-alignment-desktop);
   }
-  #youcan-section--upsell ui-upsell [ui-slot=head] .options{
+  #youcan-section--upsell ui-upsell[data-text-alignment=start]{
+    --text-heading-alignment-desktop:start;
+    --text-heading-alignment-mobile:start;
+  }
+  #youcan-section--upsell ui-upsell[data-text-alignment=center]{
+    --text-heading-alignment-desktop:center;
+    --text-heading-alignment-mobile:center;
+  }
+  #youcan-section--upsell ui-upsell[data-text-alignment=end]{
+    --text-heading-alignment-desktop:end;
+    --text-heading-alignment-mobile:end;
+  }
+  #youcan-section--upsell:not(#\#) ui-upsell[data-heading-size=medium] .heading{
+    font-size:calc(32px * var(--font-heading-scale)) !important;
+    line-height:calc(40px * var(--font-heading-scale)) !important;
+  }
+  #youcan-section--upsell:not(#\#) ui-upsell[data-heading-size=large] .heading{
+    font-size:calc(45px * var(--font-heading-scale)) !important;
+    line-height:calc(52px * var(--font-heading-scale)) !important;
+  }
+  #youcan-section--upsell ui-upsell .description,
+  #youcan-section--upsell ui-upsell .footer{
+    width:100%;
+  }
+  #youcan-section--upsell ui-upsell .options{
     display:flex;
     gap:var(--spacing-8);
+  }
+  #youcan-section--upsell ui-upsell .options [ui-slot=button]{
+    width:150px;
+  }
+  #youcan-section--upsell ui-upsell .options[data-layout=stacked]{
+    flex-direction:column-reverse;
+  }
+  #youcan-section--upsell ui-upsell .options[data-layout=stacked] [ui-slot=button]{
+    width:100%;
+    min-width:250px;
+  }
+  #youcan-section--upsell ui-upsell [ui-slot=head] .options{
     margin-block-start:var(--spacing-12);
   }
-  #youcan-section--upsell ui-upsell [ui-slot=head] .options [ui-slot=button]{
-    width:150px;
+  #youcan-section--upsell ui-upsell .products{
+    display:grid;
+    grid-gap:var(--spacing-12);
+    gap:var(--spacing-12);
+    width:100%;
+    max-width:500px;
+    margin:0;
+    padding:0;
+    list-style:none;
+    text-align:start;
+  }
+  #youcan-section--upsell ui-upsell .products[data-image-size=small]{
+    --image-size:56px;
+  }
+  #youcan-section--upsell ui-upsell .products[data-image-size=large]{
+    --image-size:120px;
+  }
+  #youcan-section--upsell ui-upsell .products + .options{
+    width:100%;
+    max-width:500px;
+  }
+  #youcan-section--upsell:not(#\#) ui-upsell .products + .options [ui-slot=button]{
+    height:auto !important;
+  }
+  #youcan-section--upsell ui-upsell .products + .options [ui-slot=button]{
+    flex:1;
+    width:auto;
+    min-height:var(--button-size);
+    padding-block:var(--spacing-8);
+  }
+  #youcan-section--upsell ui-upsell .products + .options[data-layout=stacked] [ui-slot=button]{
+    flex:none;
+  }
+  #youcan-section--upsell ui-upsell .product{
+    display:grid;
+    grid-gap:var(--spacing-12);
+    gap:var(--spacing-12);
+    padding:var(--spacing-16);
+    border:1px solid var(--color-surface-variant);
+    border-radius:var(--radius-product);
+  }
+  #youcan-section--upsell ui-upsell .product:has([ui-slot=checkbox]:checked){
+    border-color:var(--color-primary);
+  }
+  #youcan-section--upsell ui-upsell .product .summary{
+    display:flex;
+    align-items:center;
+    gap:var(--spacing-12);
+  }
+  #youcan-section--upsell ui-upsell .product .summary:has([ui-slot=checkbox]){
+    cursor:pointer;
+  }
+  #youcan-section--upsell ui-upsell .product [ui-slot=checkbox]{
+    flex-shrink:0;
+  }
+  #youcan-section--upsell ui-upsell .product .media{
+    flex-shrink:0;
+    width:80px;
+    width:var(--image-size, 80px);
+    height:80px;
+    height:var(--image-size, 80px);
+    overflow:hidden;
+    border-radius:var(--radius-product);
+  }
+  #youcan-section--upsell ui-upsell .product .media img{
+    -o-object-fit:cover;
+       object-fit:cover;
+  }
+  #youcan-section--upsell ui-upsell .product .info{
+    display:grid;
+    flex:1;
+    grid-gap:var(--spacing-4);
+    gap:var(--spacing-4);
+    min-width:0;
+    font:var(--font-body-md);
+    word-wrap:anywhere;
+  }
+  #youcan-section--upsell ui-upsell .product .prices{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:baseline;
+    gap:var(--spacing-8);
+  }
+  #youcan-section--upsell ui-upsell .product .compare-at-price{
+    opacity:0.5;
+  }
+  #youcan-section--upsell ui-upsell .product .compare-at-price[hidden]{
+    display:none;
+  }
+  #youcan-section--upsell ui-upsell .product .price{
+    font:var(--font-title-md);
+  }
+  #youcan-section--upsell ui-upsell .product .variant-label{
+    color:var(--color-on-surface-variant);
+    font:var(--font-body-sm);
+  }
+  #youcan-section--upsell ui-upsell .products[data-layout=grid]{
+    grid-template-columns:repeat(var(--columns), minmax(0, 1fr));
+    max-width:calc(var(--columns) * 260px);
+  }
+  #youcan-section--upsell ui-upsell .products[data-layout=grid] .product{
+    align-content:start;
+  }
+  #youcan-section--upsell ui-upsell .products[data-layout=grid] .summary{
+    position:relative;
+    flex-direction:column;
+    align-items:stretch;
+  }
+  #youcan-section--upsell:not(#\#) ui-upsell .products[data-layout=grid] [ui-slot=checkbox]{
+    position:absolute !important;
+  }
+  #youcan-section--upsell ui-upsell .products[data-layout=grid] [ui-slot=checkbox]{
+    z-index:1;
+    inset-block-start:var(--spacing-8);
+    inset-inline-start:var(--spacing-8);
+  }
+  #youcan-section--upsell:not(#\#) ui-upsell .products[data-layout=grid] [ui-slot=checkbox]:not(:checked){
+    background-color:var(--color-background) !important;
+  }
+  #youcan-section--upsell ui-upsell .products[data-layout=grid] .media{
+    width:100%;
+    height:auto;
+    aspect-ratio:1;
+  }
+  @media (max-width: 769px){
+    #youcan-section--upsell ui-upsell{
+      align-items:var(--text-heading-alignment-mobile);
+      text-align:var(--text-heading-alignment-mobile);
+    }
+    #youcan-section--upsell:not(#\#) ui-upsell[data-heading-size=medium] .heading, #youcan-section--upsell:not(#\#) ui-upsell[data-heading-size=large] .heading{
+      font-size:calc(28px * var(--font-heading-scale)) !important;
+      line-height:calc(36px * var(--font-heading-scale)) !important;
+    }
+    #youcan-section--upsell ui-upsell .products[data-layout=grid]{
+      grid-template-columns:repeat(min(var(--columns), 2), minmax(0, 1fr));
+    }
   }
