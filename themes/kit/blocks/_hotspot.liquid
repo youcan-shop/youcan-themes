@@ -35,22 +35,24 @@
   .hotspot {
     --card-width: min(400px, var(--canvas-width, 400px) - 16px);
     --card-height: 132px;
+    --marker-size: 56px;
     position: absolute;
     inset-inline-start: var(--x);
     inset-block-start: var(--y);
     z-index: 2;
-    width: 0;
-    height: 0;
+    width: var(--marker-size);
+    height: var(--marker-size);
+    margin: calc(var(--marker-size) / -2);
     background: none;
   }
   [dir="rtl"] .hotspot { inset-inline-start: auto; inset-inline-end: var(--x); }
   .hotspot[data-open] { z-index: 3; }
   .hotspot__box {
     position: absolute;
-    inset-block-start: -28px;
-    inset-inline-start: -28px;
-    width: 56px;
-    height: 56px;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    width: var(--marker-size);
+    height: var(--marker-size);
     overflow: hidden;
     border-radius: min(28px, calc(var(--radius-button) + 10px));
     background-color: rgb(255 255 255 / 0.4);
@@ -59,8 +61,8 @@
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   }
   .hotspot[data-open] .hotspot__box {
-    inset-block-start: calc(var(--card-height) / -2 + var(--shift-y, 0px));
-    inset-inline-start: calc(var(--card-width) / -2 + var(--shift-x, 0px));
+    inset-block-start: calc((var(--marker-size) - var(--card-height)) / 2 + var(--shift-y, 0px));
+    inset-inline-start: calc((var(--marker-size) - var(--card-width)) / 2 + var(--shift-x, 0px));
     width: var(--card-width);
     height: var(--card-height);
     border-radius: var(--radius-box);

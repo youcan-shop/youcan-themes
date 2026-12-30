@@ -6,6 +6,16 @@
 
 {% render 'custom-css', css: section.settings.custom_css, section_id: section.id %}
 
+{% if request.design_mode %}
+  {% assign divider_height = section.settings.padding | times: 2 | plus: section.settings.thickness %}
+  {% if divider_height < 16 %}
+    {% comment %} Keeps a thin divider selectable in the theme editor, without moving the next section {% endcomment %}
+    <style>
+      #youcan-section--{{ section.id }} { position: relative; height: 16px; margin-block-end: {{ divider_height | minus: 16 }}px; }
+    </style>
+  {% endif %}
+{% endif %}
+
 {% stylesheet %}
   .section-divider { border: 0; border-block-start: 1px solid var(--color-border); }
 {% endstylesheet %}
