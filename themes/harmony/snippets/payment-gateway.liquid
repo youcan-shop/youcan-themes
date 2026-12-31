@@ -1,0 +1,22 @@
+{% comment %}
+  Renders the name of a payment gateway
+
+  Accepts:
+  - type: {String} '1' cash on delivery, '2' Stripe, '3' PayPal, '4' custom or '6' YouCan Pay
+
+  Usage:
+  {% render 'payment-gateway', type: order.gatewayType %}
+{% endcomment %}
+
+{%- case type -%}
+  {%- when '1' -%}
+    {{ 'thankyou.payment_method.cod' | t }}
+  {%- when '2' -%}
+    Stripe
+  {%- when '3' -%}
+    PayPal
+  {%- when '4' -%}
+    {{ 'thankyou.payment_method.custom' | t }}
+  {%- when '6' -%}
+    YouCan Pay
+{%- endcase -%}
