@@ -1,5 +1,11 @@
 # kit
 
+## 1.2.1
+
+### Patch Changes
+
+- 17dcd42: Kit > make small and empty blocks selectable in editor preview
+
 ## 1.2.0
 
 ### Minor Changes
