@@ -1,0 +1,163 @@
+{% comment %}
+  Renders the fields of an address, the countries and regions are loaded in address-fields.js
+
+  Accepts:
+  - address: {Object} The saved address, or customer.new_address
+  - id: {String} Prefix of the inputs ids
+  - force_default: {Boolean} (optional) Whether the address has to be the default one
+
+  Usage:
+  {% render 'address-form', address: address, id: address.id %}
+{% endcomment %}
+
+{% assign phone_id = 'address-phone-' | append: id %}
+{% assign phone_label = 'account.address.phone' | t %}
+{% assign phone_placeholder = 'placeholders.phone' | t %}
+
+<ui-address-fields
+  class="address-fields"
+  data-country="{{ address.country_code | escape }}"
+  data-region="{{ address.province | escape }}"
+>
+  <div class="field-grid">
+    <div class="field">
+      <label for="address-first-name-{{ id }}">{{ 'account.address.first_name' | t }}</label>
+      <input
+        id="address-first-name-{{ id }}"
+        type="text"
+        name="first_name"
+        value="{{ address.first_name | escape }}"
+        placeholder="{{ 'placeholders.first_name' | t }}"
+        autocomplete="given-name"
+        class="w-full"
+        required
+      >
+    </div>
+    <div class="field">
+      <label for="address-last-name-{{ id }}">{{ 'account.address.last_name' | t }}</label>
+      <input
+        id="address-last-name-{{ id }}"
+        type="text"
+        name="last_name"
+        value="{{ address.last_name | escape }}"
+        placeholder="{{ 'placeholders.last_name' | t }}"
+        autocomplete="family-name"
+        class="w-full"
+        required
+      >
+    </div>
+  </div>
+  <div class="field">
+    {% render 'phone-validation', name: 'phone', id: phone_id, label: phone_label, placeholder: phone_placeholder, value: address.phone, required: true %}
+  </div>
+  <div class="field">
+    <label for="address-first-line-{{ id }}">{{ 'account.address.address1' | t }}</label>
+    <input
+      id="address-first-line-{{ id }}"
+      type="text"
+      name="first_line"
+      value="{{ address.address1 | escape }}"
+      placeholder="{{ 'placeholders.address1' | t }}"
+      autocomplete="address-line1"
+      class="w-full"
+      required
+    >
+  </div>
+  <div class="field">
+    <label for="address-second-line-{{ id }}">{{ 'account.address.address2' | t }}</label>
+    <input
+      id="address-second-line-{{ id }}"
+      type="text"
+      name="second_line"
+      value="{{ address.address2 | escape }}"
+      placeholder="{{ 'placeholders.address2' | t }}"
+      autocomplete="address-line2"
+      class="w-full"
+    >
+  </div>
+  <div class="field-grid">
+    <div class="field">
+      <label for="address-country-{{ id }}">{{ 'account.address.country' | t }}</label>
+      <div class="select-field">
+        <select
+          id="address-country-{{ id }}"
+          name="country_code"
+          autocomplete="country"
+          class="w-full"
+          data-address-field="country"
+          required
+        >
+          {% if address.country_code != blank %}
+            <option value="{{ address.country_code | escape }}" selected>
+              {{- address.country | default: address.country_code -}}
+            </option>
+          {% endif %}
+        </select>
+      </div>
+    </div>
+    <div class="field" data-address-region>
+      <label for="address-region-{{ id }}">{{ 'account.address.region' | t }}</label>
+      <div class="select-field">
+        <select
+          id="address-region-{{ id }}"
+          name="region"
+          autocomplete="address-level1"
+          class="w-full"
+          data-address-field="region"
+        >
+          {% if address.province != blank %}
+            <option value="{{ address.province | escape }}" selected>{{ address.province }}</option>
+          {% endif %}
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="field-grid">
+    <div class="field">
+      <label for="address-city-{{ id }}">{{ 'account.address.city' | t }}</label>
+      <input
+        id="address-city-{{ id }}"
+        type="text"
+        name="city"
+        value="{{ address.city | escape }}"
+        placeholder="{{ 'placeholders.city' | t }}"
+        autocomplete="address-level2"
+        class="w-full"
+        required
+      >
+    </div>
+    <div class="field">
+      <label for="address-zip-code-{{ id }}">{{ 'account.address.zip' | t }}</label>
+      <input
+        id="address-zip-code-{{ id }}"
+        type="text"
+        name="zip_code"
+        value="{{ address.zip | escape }}"
+        placeholder="{{ 'placeholders.zip' | t }}"
+        autocomplete="postal-code"
+        class="w-full"
+      >
+    </div>
+  </div>
+  <div class="field">
+    <label for="address-company-{{ id }}">{{ 'account.address.company' | t }}</label>
+    <input
+      id="address-company-{{ id }}"
+      type="text"
+      name="company"
+      value="{{ address.company | escape }}"
+      placeholder="{{ 'placeholders.company' | t }}"
+      autocomplete="organization"
+      class="w-full"
+    >
+  </div>
+  <label class="checkbox-field">
+    {% if force_default or address.default %}
+      <input type="hidden" name="default" value="1">
+      <input type="checkbox" checked disabled>
+    {% else %}
+      <input type="checkbox" name="default" value="1">
+    {% endif %}
+    {{ 'account.address.set_default' | t }}
+  </label>
+</ui-address-fields>

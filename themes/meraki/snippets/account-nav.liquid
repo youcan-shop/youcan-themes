@@ -1,0 +1,47 @@
+{% comment %}
+  Renders the customer account navigation, the account and orders tabs are handled in account.js
+
+  Accepts:
+  - current: {String} 'account', 'orders' or 'addresses'
+
+  Usage:
+  {% render 'account-nav', current: 'addresses' %}
+{% endcomment %}
+
+{% assign account_url = routes.account_url | default: '/account' %}
+
+<nav class="account-nav" aria-label="{{ 'account.title' | t }}">
+  <a
+    href="{{ account_url }}#account"
+    data-account-tab="account"
+    {% if current == 'account' %}
+      aria-current="page"
+    {% endif %}
+  >
+    <ion-icon name="person-outline"></ion-icon>
+    <span>{{ 'account.nav_account' | t }}</span>
+  </a>
+  <a
+    href="{{ account_url }}#orders"
+    data-account-tab="orders"
+    {% if current == 'orders' %}
+      aria-current="page"
+    {% endif %}
+  >
+    <ion-icon name="receipt-outline"></ion-icon>
+    <span>{{ 'account.orders' | t }}</span>
+  </a>
+  <a
+    href="{{ routes.account_addresses_url | default: '/account/addresses' }}"
+    {% if current == 'addresses' %}
+      aria-current="page"
+    {% endif %}
+  >
+    <ion-icon name="location-outline"></ion-icon>
+    <span>{{ 'account.addresses' | t }}</span>
+  </a>
+  <a href="{{ routes.account_logout_url | default: '/account/logout' }}" class="logout">
+    <ion-icon name="log-out-outline" flip-rtl></ion-icon>
+    <span>{{ 'account.logout' | t }}</span>
+  </a>
+</nav>
