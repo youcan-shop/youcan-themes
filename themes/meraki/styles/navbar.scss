@@ -80,6 +80,16 @@
       .search {
         font-size: 1.5rem;
       }
+
+      .account {
+        display: none;
+        font-size: 1.5rem;
+
+        @include breakpoint('md') {
+          display: flex;
+        }
+      }
+
       .cart {
         font-size: 1.5rem;
 
@@ -555,8 +565,42 @@
     border-color: rgba(0, 0, 0, 0.1);
   }
 
-  &:has(.language-selector) .items-wrapper {
+  .drawer-account {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 16px 0;
+    padding: 12px 16px;
+    color: #000;
+    font-size: 12px;
+    line-height: 1.2;
+    border: 1px solid #B8B8B8;
+    border-radius: var(--yc-radius-sm, 0);
+
+    &:last-child {
+      margin-bottom: 16px;
+    }
+
+    ion-icon {
+      flex-shrink: 0;
+      color: inherit;
+      font-size: 18px;
+    }
+
+    span {
+      min-width: 0;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &:has(.language-selector) .items-wrapper,
+  &:has(.drawer-account) .items-wrapper {
     max-height: 70vh;
+  }
+
+  &:has(.language-selector):has(.drawer-account) .items-wrapper {
+    max-height: 60vh;
   }
 }
 
@@ -688,8 +732,20 @@
   }
 
   .language-selector__trigger {
+    gap: 10px;
     width: 100%;
     color: #000;
+  }
+
+  .language-selector__icon {
+    flex-shrink: 0;
+    color: inherit;
+    font-size: 18px;
+  }
+
+  .language-selector__label {
+    flex: 1;
+    min-width: 0;
   }
 
   .language-selector__list {
