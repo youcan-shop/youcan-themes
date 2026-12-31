@@ -1,0 +1,67 @@
+{{ 'account.css' | asset_url | stylesheet_tag }}
+
+{% assign is_first_address = true %}
+{% if customer.addresses.size > 0 %}
+  {% assign is_first_address = false %}
+{% endif %}
+
+<div class="yc-account container">
+  <div class="account-layout">
+    {% render 'account-nav', current: 'addresses' %}
+
+    <div class="account-panel addresses">
+      {% for address in customer.addresses %}
+        {% if address.default %}
+          {% render 'address-card', address: address %}
+        {% endif %}
+      {% endfor %}
+      {% for address in customer.addresses %}
+        {% unless address.default %}
+          {% render 'address-card', address: address %}
+        {% endunless %}
+      {% endfor %}
+      <button type="button" class="address-add" data-open-drawer="address-drawer-new">
+        <ion-icon name="add-outline"></ion-icon>
+        {{ 'account.address.add' | t }}
+      </button>
+    </div>
+  </div>
+
+  <ui-account-drawer
+    id="address-drawer-new"
+    class="account-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-label="{{ 'account.address.add' | t }}"
+    tabindex="-1"
+  >
+    {% form 'customer_address', customer.new_address %}
+      <div class="drawer-head">
+        <h2 class="title">{{ 'account.address.add' | t }}</h2>
+        <button type="button" class="close-btn" data-close-drawer aria-label="close drawer">
+          <ion-icon name="close-outline"></ion-icon>
+        </button>
+      </div>
+      <div class="drawer-body">
+        {% render 'form-errors', form: form %}
+        {% render 'address-form', address: customer.new_address, id: 'new', force_default: is_first_address %}
+      </div>
+      <div class="drawer-foot">
+        <button type="submit" class="yc-btn w-full">{{ 'account.save' | t }}</button>
+      </div>
+    {% endform %}
+  </ui-account-drawer>
+</div>
+
+{{ 'https://unpkg.com/libphonenumber-js@1.12.27/bundle/libphonenumber-min.js' | script_tag_deferred }}
+{{ 'phone-validation.js' | asset_url | script_tag_deferred }}
+{{ 'address-fields.js' | asset_url | script_tag_deferred }}
+{{ 'account.js' | asset_url | script_tag_deferred }}
+
+{%- schema -%}
+{
+  "label": "t:sections.main_addresses.label",
+  "templates": ["customer-addresses"],
+  "limit": 1
+}
+{%- endschema -%}
