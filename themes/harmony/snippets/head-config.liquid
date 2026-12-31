@@ -17,6 +17,12 @@
 {% endif %}
 
 {%- style -%}
+  *,
+  ::after,
+  ::before {
+    border-width: 0;
+  }
+
   :root {
     /* main */
     --yc-font-family: {{ settings.font_family }}, sans-serif, yc-sans;
@@ -172,10 +178,6 @@
 <script src="https://unpkg.com/@youcan/js@latest/dist/index.umd.js" defer></script>
 {{ 'helper.js' | asset_url | script_tag }}
 
-{% javascript %}
-  const defaultAvatar = "{{ 'avatar.png' | asset_url }}";
-  const ratings = "{{ 'reviews.ratings' | t }}";
-{% endjavascript %}
 {% if template.name == 'customer-register' or template.name == 'customer-account' or template.name == 'customer-addresses' %}
   {% javascript %}
     if (!window.storeMarketCountries) {
@@ -191,3 +193,7 @@
   {% endjavascript %}
 {% endif %}
 
+{% javascript %}
+  const defaultAvatar = "{{ 'avatar.png' | asset_url }}";
+  const ratings = "{{ 'reviews.ratings' | t }}";
+{% endjavascript %}
