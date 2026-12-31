@@ -1,0 +1,62 @@
+{% comment %}
+  Renders the phone number field with its country code select, handled in phone-validation.js
+
+  Accepts:
+  - name: {String} Name of the hidden input holding the full phone number
+  - type: {String} (optional) Type of the visible input, 'tel' by default
+  - placeholder: {String} (optional) Placeholder of the visible input
+  - label: {String} (optional) Label of the field
+  - id: {String} (optional) Id of the visible input
+  - value: {String} (optional) Saved phone number, kept as is until the customer edits it
+  - required: {Boolean} (optional) Whether the visible input is required
+
+  Usage:
+  {% render 'phone-validation', name: 'phone', label: phone_label, value: customer.phone %}
+{% endcomment %}
+
+{% if label %}
+  <label {% if id %}for="{{ id }}"{% endif %}>{{ label }}</label>
+{% endif %}
+<fieldset
+  class="phone-fieldset"
+  data-phone-fieldset
+  {% if value != blank %}
+    data-initial-value="{{ value | escape }}"
+  {% endif %}
+>
+  <input
+    type="hidden"
+    name="{{ name }}"
+    {% if value != blank %}
+      value="{{ value | escape }}"
+    {% endif %}
+    data-phone-hidden-input
+  >
+  <div class="phone-countries-wrapper">
+    <span class="phone-code" data-phone-displayed-country-code></span>
+    <select
+      class="phone-select-menu"
+      name="phone_country_code"
+      autocomplete="tel-country-code"
+      data-phone-select-country-code
+    ></select>
+  </div>
+  <input
+    type="{{ type | default: 'tel' }}"
+    inputmode="tel"
+    name="phone_number"
+    {% if id %}
+      id="{{ id }}"
+    {% endif %}
+    class="w-full phone-number"
+    placeholder="{{ placeholder }}"
+    autocomplete="tel-national"
+    data-phone-number
+    {% if required %}
+      required
+    {% endif %}
+  >
+</fieldset>
+<div class="validation-error" style="display: none;" data-phone-error>
+  {{ 'errors.invalid_phone_number' | t }}
+</div>
