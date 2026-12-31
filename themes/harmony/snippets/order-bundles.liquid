@@ -1,0 +1,54 @@
+{% comment %}
+  Renders the bundles of an order, shared by the thank you and customer order pages
+
+  Accepts:
+  - bundles: {Object} The order bundles
+
+  Usage:
+  {% render 'order-bundles', bundles: order.bundles %}
+{% endcomment %}
+
+{% if bundles %}
+  <div class="cart-bundles">
+    {% assign bundle_types = 'single,multi,buyxgety' | split: ',' %}
+    {% for t in bundle_types %}
+      {% assign bundle_type = bundles[t] %}
+      {% for bundle in bundle_type %}
+        <div class="bundle-group">
+          <div class="bundle-top">
+            <span class="bundle-title">{{ bundle.title }}</span>
+            <div class="bundle-total">
+              {{ bundle.total_price | money }}
+            </div>
+          </div>
+          <ul class="bundle-items product-list">
+            {% for bundle_item in bundle.items %}
+              <li class="product-item">
+                <img class="product-image" src="{{- bundle_item.image -}}" alt="{{- bundle_item.name -}}">
+                <div class="product-details">
+                  <a class="product-name" href="{{- bundle_item.url -}}" target="_blank">{{- bundle_item.name -}}</a>
+                  {% unless bundle_item.variations == null or bundle_item.variations.default %}
+                    <ul class="product-variations">
+                      {% for variation in bundle_item.variations %}
+                        <li>
+                          <span>{{ variation[0] }}: {{ variation[1] }}</span>
+                        </li>
+                      {% endfor %}
+                    </ul>
+                  {% endunless %}
+                  <span class="product-price">
+                    {% if bundle_item.price %}
+                      {{- bundle_item.price | money -}}
+                    {% else %}
+                      <span class="free-badge">{{ 'general.free' | t }}</span>
+                    {% endif %}
+                  </span>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endfor %}
+    {% endfor %}
+  </div>
+{% endif %}
