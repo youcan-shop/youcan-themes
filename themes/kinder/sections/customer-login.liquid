@@ -1,0 +1,193 @@
+{{ 'section.account.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign view = 'login'
+  if request.url contains '/account/recover'
+    assign view = 'recover'
+  endif
+  assign recover_url = routes.account_recover_url | default: '/account/recover'
+  assign login_url = routes.account_login_url | default: '/account/login'
+
+  assign heading_fallback = 'account.login.title' | t
+  assign login_heading = section.settings.heading | default: heading_fallback
+  assign login_text = section.settings.text | default: ''
+-%}
+
+<style>
+  #youcan-section--{{ section.id }} {
+    --bg-color: {{ section.settings.bg_color.hex }};
+    --fg-color: {{ section.settings.fg_color.hex }};
+    --top-spacing: {{ section.settings.top_spacing }}px;
+    --bottom-spacing: {{ section.settings.bottom_spacing }}px;
+
+    padding-inline: var(--spacing-16);
+    background-color: var(--bg-color);
+    color: var(--fg-color);
+  }
+</style>
+
+<div ui-slot="container">
+  <div ui-section="customer-auth">
+    <ui-account-view class="auth" data-view="{{ view }}">
+      <div class="auth-card" data-auth-view="login">
+        <div class="auth-head">
+          <h1 class="heading">{{ login_heading }}</h1>
+          {% if login_text != '' %}
+            <p class="description">{{ login_text }}</p>
+          {% endif %}
+        </div>
+        {% form 'customer_login' %}
+          <input type="hidden" name="return_to" value="{{ routes.account_url | default: '/account' }}#orders">
+          {% render 'misc.form-errors', form: form %}
+          <div class="fields">
+            <fieldset>
+              <label ui-slot="label" for="login-email">{{ 'account.email' | t }}</label>
+              <input
+                ui-slot="input"
+                data-size="lg"
+                id="login-email"
+                type="email"
+                name="email"
+                value="{{ form.email | escape }}"
+                placeholder="{{ 'placeholders.email' | t }}"
+                autocomplete="email"
+                required
+              >
+            </fieldset>
+            <fieldset>
+              <div class="field-row">
+                <label ui-slot="label" for="login-password">{{ 'account.password' | t }}</label>
+                <a ui-slot="link-button" data-variant="gray" data-size="sm" href="{{ recover_url }}">
+                  {{- 'account.login.forgot' | t -}}
+                </a>
+              </div>
+              <div class="password-field" ui-slot="input-wrapper" data-size="lg">
+                <input
+                  ui-slot="input"
+                  id="login-password"
+                  type="password"
+                  name="password"
+                  placeholder="{{ 'placeholders.password' | t }}"
+                  autocomplete="current-password"
+                  required
+                >
+                {% render 'misc.password-toggle' %}
+              </div>
+            </fieldset>
+          </div>
+          <button ui-slot="button" data-variant="primary" data-mode="filled" data-size="lg" type="submit">
+            <span ui-slot="button-front">{{ 'account.login.submit' | t }}</span>
+          </button>
+        {% endform %}
+        <p class="auth-foot">
+          {{ 'account.login.no_account' | t }}
+          <a ui-slot="link-button" data-variant="primary" data-size="md" data-underline="true" href="{{ routes.account_register_url | default: '/account/register' }}">
+            {{- 'account.login.create' | t -}}
+          </a>
+        </p>
+      </div>
+
+      <div class="auth-card" data-auth-view="recover">
+        <div class="auth-head">
+          <h1 class="heading">{{ 'account.recover.title' | t }}</h1>
+          <p class="description">{{ 'account.recover.text' | t }}</p>
+        </div>
+        {% form 'recover_customer_password' %}
+          {% if form.posted_successfully %}
+            <div class="form-feedback" data-status="success" role="status" tabindex="-1">
+              {% render 'misc.icon', name: 'hgi-checkmark-circle-02' %}
+              <span>{{ 'account.recover.success' | t }}</span>
+            </div>
+          {% else %}
+            {% render 'misc.form-errors', form: form %}
+            <div class="fields">
+              <fieldset>
+                <label ui-slot="label" for="recover-email">{{ 'account.email' | t }}</label>
+                <input
+                  ui-slot="input"
+                  data-size="lg"
+                  id="recover-email"
+                  type="email"
+                  name="email"
+                  placeholder="{{ 'placeholders.email' | t }}"
+                  autocomplete="email"
+                  required
+                >
+              </fieldset>
+            </div>
+            <button ui-slot="button" data-variant="primary" data-mode="filled" data-size="lg" type="submit">
+              <span ui-slot="button-front">{{ 'account.recover.submit' | t }}</span>
+            </button>
+          {% endif %}
+        {% endform %}
+        <p class="auth-foot">
+          <a ui-slot="link-button" data-variant="primary" data-size="md" data-underline="true" href="{{ login_url }}">
+            {{- 'account.recover.back' | t -}}
+          </a>
+        </p>
+      </div>
+    </ui-account-view>
+  </div>
+</div>
+
+{{ 'misc.account.js' | asset_url | script_tag_deferred }}
+
+{% schema %}
+{
+  "label": "t:sections.customer_login.label",
+  "templates": ["customer-login"],
+  "limit": 1,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.customer_login.heading"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "t:sections.customer_login.text"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "t:common.colors.bg_color",
+      "default": "#fef7ee"
+    },
+    {
+      "type": "color",
+      "id": "fg_color",
+      "label": "t:common.colors.fg_color",
+      "default": "#0E0E0E"
+    },
+    {
+      "type": "header",
+      "content": "t:common.headers.spacing"
+    },
+    {
+      "type": "range",
+      "id": "top_spacing",
+      "label": "t:common.spacing.top_spacing",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "bottom_spacing",
+      "label": "t:common.spacing.bottom_spacing",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    }
+  ]
+}
+{% endschema %}

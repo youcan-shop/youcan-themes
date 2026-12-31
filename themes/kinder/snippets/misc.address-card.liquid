@@ -1,0 +1,87 @@
+{% comment %}
+  Renders a saved address with its edit sheet and remove form
+
+  Accepts:
+  - address: {Object} The address
+  - confirm_remove, edit_title, save_label: {String} Translated labels
+
+  Usage:
+  {% render 'misc.address-card', address: address, confirm_remove: confirm_remove, edit_title: edit_title, save_label: save_label %}
+{% endcomment %}
+
+{% assign sheet_id = 'address-edit-' | append: address.id %}
+
+<div class="account-card address-card">
+  {% if address.default %}
+    <span class="default-badge" ui-slot="badge" data-variant="filled" data-size="sm" data-color="primary">
+      {{- 'account.address.default' | t -}}
+    </span>
+  {% endif %}
+  {% render 'misc.address-summary', address: address %}
+  <div class="address-actions">
+    <button
+      type="button"
+      ui-slot="button"
+      data-variant="secondary"
+      data-size="md"
+      popovertarget="{{ sheet_id }}"
+    >
+      <span ui-slot="button-front">
+        {% render 'misc.icon', name: 'hgi-pencil-edit-02' %}
+        <span>{{ 'account.edit' | t }}</span>
+      </span>
+    </button>
+    {% form 'customer_address_remove', address %}
+      <button
+        type="submit"
+        class="remove"
+        ui-slot="button"
+        data-variant="neutral"
+        data-size="md"
+        data-confirm-message="{{ confirm_remove | escape }}"
+      >
+        {% render 'misc.icon', name: 'hgi-delete-02' %}
+        <span>{{ 'account.address.remove' | t }}</span>
+      </button>
+    {% endform %}
+  </div>
+
+  <div class="account-sheet" ui-slot="sheet-content" id="{{ sheet_id }}" popover>
+    {% form 'customer_address', address %}
+      <div ui-slot="sheet-header">
+        <h2 ui-slot="sheet-title">{{ edit_title }}</h2>
+        <button
+          type="button"
+          ui-slot="button"
+          data-variant="secondary"
+          data-size="lg"
+          aria-label="Close"
+          popovertarget="{{ sheet_id }}"
+          data-as-icon
+        >
+          <span ui-slot="button-front">
+            {% render 'misc.icon', name: 'hgi-cancel-01' %}
+          </span>
+        </button>
+      </div>
+      <div ui-slot="sheet-body">
+        {% render 'misc.form-errors', form: form %}
+        {% render 'misc.address-form', address: address, uid: address.id %}
+      </div>
+      <div ui-slot="sheet-footer">
+        <button
+          type="button"
+          ui-slot="button"
+          data-variant="secondary"
+          data-size="lg"
+          popovertarget="{{ sheet_id }}"
+        >
+          <span ui-slot="button-front">{{ 'general.cancel' | t }}</span>
+        </button>
+        <button type="submit" ui-slot="button" data-variant="primary" data-mode="filled" data-size="lg">
+          <span ui-slot="button-front">{{ save_label }}</span>
+        </button>
+      </div>
+    {% endform %}
+  </div>
+</div>
