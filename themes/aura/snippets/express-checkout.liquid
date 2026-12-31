@@ -155,30 +155,7 @@
               ></textarea>
             {% else %}
               {% if field.name == 'phone' and has_phone_validation %}
-                <fieldset class="phone-fieldset" data-phone-fieldset>
-                  <input type="hidden" name="{{ field_name }}" data-phone-hidden-input>
-                  <div class="phone-countries-wrapper">
-                    <span class="phone-code" data-phone-displayed-country-code></span>
-                    <select
-                      class="phone-select-menu"
-                      name="phone_country_code"
-                      autocomplete="tel-country-code"
-                      data-phone-select-country-code
-                    ></select>
-                  </div>
-                  <input
-                    type="{{ field.type }}"
-                    inputmode="tel"
-                    name="phone_number"
-                    class="w-full phone-number"
-                    placeholder="{{ field_name }}"
-                    autocomplete="tel-national"
-                    data-phone-number
-                  >
-                </fieldset>
-                <div class="validation-error" style="display: none;" data-phone-error>
-                  {{ 'errors.invalid_phone_number' | t }}
-                </div>
+                {% render 'phone-validation', name: field_name, type: field.type, placeholder: field_name %}
               {% else %}
                 <input
                   {% if field.name == 'phone' or field.type == 'number' %}

@@ -35,9 +35,14 @@
     {% section 'main-footer' %}
     {%- render 'cart-drawer' -%}
 
+    {% assign form_error = form.errors | first %}
+    {% if template.name contains 'customer-' %}
+      {% assign form_error = '' %}
+    {% endif %}
+
     {% javascript %}
       const FORM = {
-        errors: '{{ form.errors | first }}',
+        errors: '{{ form_error }}',
       };
     {% endjavascript %}
 
